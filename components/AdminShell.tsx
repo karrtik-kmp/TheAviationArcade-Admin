@@ -43,7 +43,7 @@ export function ThemeToggle() {
 /** The Admin's frame for pages outside the workspace itself: gates, sign-out, not found. */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="page-frame">
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -67,6 +67,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

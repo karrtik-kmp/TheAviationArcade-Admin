@@ -657,3 +657,13 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
     - On the live Admin, "Load FAQ from dev" uploads it into the draft and shows the changes against what is live; the
       editor then publishes as usual.
     - Every FAQ screen shows which host it is on, so nobody publishes on the wrong one.
+
+## Footer stays at the bottom of short pages (2026-11-26)
+
+`AdminShell` wraps header, `main` and footer in `.page-frame` (a flex column, `min-height: 100dvh`; `main`
+grows and keeps full width when it is `.wrap`), so on short pages (gates, sign-out, 404) the footer sits at
+the bottom of the window instead of under the content. The workspace (`.admin-app`) is unchanged. Same change
+in the website repo (`PublicShell`).
+
+Verification: typecheck, `npm test` 428/428; local 404 at 1440x900 puts the footer on the window's bottom
+edge. Not verified on the deployed dev Admin until it is redeployed.
