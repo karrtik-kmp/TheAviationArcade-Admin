@@ -25,6 +25,9 @@ with README.md (what was split and which modules are copies) and docs/TASKS.md, 
   client-selected role grants privileges.
 - Keep session-generation guards, the account-change fence and draft base versions. Never retry a
   failed write under a different account or overwrite another editor's version.
+  (User 2026-11-27, `docs/SESSION_COOKIES_PLAN.md`: with server session cookies, the client's background
+  cookie-mirroring tickets and locks may go; the `AccountSession` request serial, the `sessionKey` fence and draft
+  base versions stay.)
 - Publishing needs approval and usage offers; demo content is nonpublishable. Demo admin is view-only.
 - App paths are unprefixed (`/admin`); use `SiteLink`, `sitePath`, `navigateTo`. Links to the public
   website use `PUBLIC_SITE_URL` (`lib/website-url.ts`), never paths on the admin host.

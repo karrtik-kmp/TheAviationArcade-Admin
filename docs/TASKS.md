@@ -461,6 +461,15 @@
 
 ## Next
 
+- [ ] **Firebase session cookies (user 2026-11-27, "update the admin with this too").** Plan:
+      `docs/SESSION_COOKIES_PLAN.md` (review gate passed with changes, folded in 2026-11-27; brief
+      `../docs/briefs/admin-session-cookies.md`; reference `../website/docs/SESSION_COOKIES_PLAN.md`). Replaces the
+      ≤ 1 h ID-token cookie with a 24-hour Firebase session cookie (`aa_admin_session`), renewed server-side by a
+      rotating 2-day refresh token stored at the Backend (user 2026-11-30, D14), Backend as revocation authority,
+      in-memory client, `AUTH_SESSION_KIND` switch read at runtime. Docs only so far; `AGENTS.md` rule note added.
+      Waits on: the cookie-name default (D12), Josh's dev demo sign-off, the website's S3 review, the `admin-session`
+      key and refresh key (user), and the Backend: S1 with the authority-keyed 24 h cap and
+      `../docs/briefs/backend-admin-refresh-tokens.md`.
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [ ] Once the user confirms the D1 backup exists: remove media-export and its whole keep list in one commit
