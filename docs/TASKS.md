@@ -518,13 +518,37 @@
 - [ ] Give the Admin's dev server its own port so both can run side by side.
 - [ ] Decide how the copied common modules are kept in step (README lists them).
 
-## SRS requirements owned by the Admin (from `../docs/SRS.md`, 2026-11-26)
+## SRS requirements owned by the Admin (from `../docs/SRS.md`, 2026-11-26; scope final 2026-12-01)
 
-These come from Kmphitech's proposal, numbered in the root SRS. Nothing in this list has been started. **Blocked** means waiting
-on the open issue named, so don't build it. **Backlog** has no order yet. The status after each ID is checked against this
-repo's code on `main` at `11a7fcf`, not copied from the SRS.
+These come from Kmphitech's proposal, numbered in the root SRS. **Blocked** means waiting on the open issue named, so
+don't build it. **Backlog** has no order yet. The status after each ID was checked against this repo's code on `main` at
+`11a7fcf`, not copied from the SRS.
 
-### §4.1 Picture of the Day (AD-POD), with MG-POD-11/12
+**Scope final (2026-12-01).** The user decided every remaining open issue
+(`../docs/briefs/scope-final-2026-12-01.md`, "Shared" and "Admin"; root `PROJECT_STATE.md` §3, 12-01 rows). No item
+below is blocked on a ruling any more. What only Josh can supply is `../docs/questionnaire-2026-12-01.md` Q1–Q19,
+marked "waits on Josh Qn". The Admin's six items, each built through the normal plan and review gates:
+
+- [ ] **Labels (shared names).** "Plane of the Day" everywhere: `lib/srs-areas.ts` still titles §4.1 "Picture of the
+      Day" (and AD-GAL-01 / AD-SUB-05 notes say it). "Military Aircraft Identifier" is final: drop the working-title
+      comment in `lib/catalog.ts` and the caveat in `docs/ASSET_PROVENANCE.md`. "Tail Identifier" wherever the Tail game
+      is named. Contact `atc@playairplanegames.com`.
+- [ ] **Scope panel.** `lib/srs-areas.ts` still shows OI-09/10/19/25/26/27 items as blocked or open; move them to
+      backlog with the 12-01 ruling as the note.
+- [ ] **Economy settings: read-only view (B3, OI-09).** Values stay in Backend code; later versioned settings never
+      re-rank players. Needs the Backend's read-only economy route.
+- [ ] **No editing of client answers (B4, OI-10).** Content desks never edit answers; corrections come through a
+      client sheet import. The Backend refuses the edit on `PATCH /v1/admin/content/{module}/items/{id}`.
+- [ ] **Staff rank and Pass grants (B5, OI-25).** Grants only, never an edit in place: a required reason, audited; a
+      Pass grant has an end date. Needs the Backend grant routes.
+- [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the
+      photographer's own name and handle stay theirs; staff may only remove them). The archive is entries past their
+      date. Add the optional "airport where taken" field. Needs the Backend fields.
+- [ ] **Aviation Community desk (B11, OI-19).** Like the FAQ desk: a site-only CMS document, admin-only, draft →
+      publish, with the same dev → live copy (export on dev, import into the live draft, publish on live). Needs the
+      Backend document. Entries: waits on Josh Q17.
+
+### §4.1 Plane of the Day (AD-POD), with MG-POD-11/12
 
 - [x] AD-POD-02 / MG-POD-11 Schedule future entries by date. Built: the PotD desk (A3.3), `status: "scheduled"` with a
       `dateKey`. Not yet walked against the real Backend's demo seed (see "Next").
@@ -532,7 +556,7 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
       no upload screen; photos come from photographers on the website. Backlog: decide whether staff upload in the Admin.
 - [ ] AD-POD-03 Manage photographer details. Partial. The PotD entry holds the photographer and Instagram text that staff
       type. The photo's private submission details can only be removed by an admin (0.29.0); only the photographer can
-      set them. Which details are meant is open as **OI-26**.
+      set them. **Ruled 12-01 (B8, OI-26):** staff edit only the entry's credit text; see the scope-final list above.
 - [ ] AD-POD-04 Manage photographer social media links. Partial: one Instagram handle only. Other networks need a
       Backend schema change.
 - [ ] AD-POD-05 Manage aircraft information. Partial: the PotD entry has a single `aircraft` text field. Separate make,
@@ -542,13 +566,13 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
 - [ ] AD-POD-07 Publish and unpublish entries. Partial: the PotD statuses are draft, scheduled, published and archived. Walk
       unpublish (published → archived) against the real Backend.
 - [ ] AD-POD-08 *Optional:* reorder the recent gallery. Backlog; needs a Backend order field.
-- [ ] MG-POD-12 / MG-ADS-05 A sponsor on the Picture of the Day. Backlog. No sponsors are supplied; needs a Backend
+- [ ] MG-POD-12 / MG-ADS-05 A sponsor on the Plane of the Day. Backlog. No sponsors are supplied; needs a Backend
       sponsor model.
 
 ### §4.2 Gallery (AD-GAL)
 
-- [ ] AD-GAL-01 Manage archived images. Backlog; what "archived" means is open as **OI-27** (archived PotD entries or
-      withdrawn photos).
+- [ ] AD-GAL-01 Manage archived images. Backlog. **Ruled 12-01 (B9, OI-27):** the archive is PotD entries past their
+      date, not withdrawn photos.
 - [ ] AD-GAL-02 Set gallery order. Backlog; needs Backend support (with AD-POD-08).
 - [ ] AD-GAL-03 Mark featured images. Backlog: the Admin has no "featured" flag (the website's one was D1-era).
 
@@ -566,7 +590,8 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
 
 ### §4.4 Game content (AD-CNT)
 
-- [ ] AD-CNT-01 Manage questions. **Blocked by OI-10** for editing. Today: the Aircraft Identifier and Military desks
+- [ ] AD-CNT-01 Manage questions. **Ruled 12-01 (B4, OI-10):** no editing of client answers; corrections come through
+      a client sheet import, and the Backend refuses answer edits. Today: the Aircraft Identifier and Military desks
       check photographs and rights; question text and answers come only from client sheets.
 - [ ] AD-CNT-02 Airport database. Backlog; no client data supplied (rule 5).
 - [ ] AD-CNT-03 Aircraft database. Backlog; waits for Josh's attribute grid.
@@ -577,36 +602,38 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
 - [ ] AD-CNT-08 Import and export client sheets. Partial in the Admin: Military releases can be uploaded, made live and
       restored. The xlsx import itself (rules Q1–Q9) runs in the Backend; the Admin has no xlsx import or export screen.
 
-### §4.5 Progression (AD-PRG): all blocked by OI-09
+### §4.5 Progression (AD-PRG): read-only at launch (B3, OI-09 ruled 12-01)
 
-- [ ] AD-PRG-01 Status Point awards. **Blocked by OI-09.**
-- [ ] AD-PRG-02 Miles awards. **Blocked by OI-09.**
-- [ ] AD-PRG-03 Rank thresholds. **Blocked by OI-09.**
-- [ ] AD-PRG-04 Rewards. **Blocked by OI-09.**
-- [ ] AD-PRG-05 Subscription settings. **Blocked by OI-09.**
+- [ ] AD-PRG-01 … AD-PRG-05 (Status Point awards, Miles awards, rank thresholds, rewards, subscription settings).
+      **A read-only view** at launch; values stay in Backend code per `points-progression.md`. No editing: later
+      versioned settings that never re-rank players. Needs the Backend's read-only route.
 
 ### §4.6 First Class Pass (AD-FCP)
 
 - [ ] AD-FCP-01 Subscription benefits. Backlog.
-- [ ] AD-FCP-02 Premium downloadable content. Backlog (OI-17).
+- [ ] AD-FCP-02 Premium downloadable content. Backlog. Josh's own wallpaper collections per aircraft type (OI-17);
+      photos wait on Josh Q6.
 - [ ] AD-FCP-03 Exclusive member content. Backlog.
-- [ ] AD-FCP-04 Partner discount offers. Backlog (OI-18).
-- [ ] AD-FCP-05 In-app premium benefits. **Blocked by OI-09** (multiplier) and **OI-11** (ads).
+- [ ] AD-FCP-04 Partner discount offers. Backlog; stays "coming soon" until a partner offers one (waits on Josh Q19).
+- [ ] AD-FCP-05 In-app premium benefits. Read-only with the economy view (B3); the +50% multiplier and the ad rules
+      (OI-11, settled) stay in code.
 - [ ] AD-FCP-06 *Future-ready:* membership tiers. Backlog.
 
-### §4.7 Marketplace (AD-MKT): all blocked by OI-02
+### §4.7 Marketplace (AD-MKT): in scope, affiliate links out (OI-02 decided 2026-11-26)
 
-- [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish). **Blocked by
-      OI-02.** If OI-02 is decided for it, the rich text must be sanitised before the website renders it.
+- [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish). Backlog;
+      products wait on Josh Q16 (after the live site is up). No member-only items apart from the future discounts. The
+      rich text is sanitised in the Admin and again where the website renders it.
 
 ### §4.8 Users (AD-USR)
 
 - [ ] AD-USR-01 Find and view players. Partial: the Store desk's player view and the Users desk (roles only).
-- [ ] AD-USR-02 Manage a player's rank. Backlog. Waits on OI-25; a manual change is a ledger entry with a reason.
+- [ ] AD-USR-02 Manage a player's rank. Backlog. **Ruled 12-01 (B5, OI-25):** a grant with a required reason, audited,
+      never an edit in place.
 - [ ] AD-USR-03 Monitor achievements. Backlog; needs a Backend read.
-- [ ] AD-USR-04 Statistics dashboard. Backlog; the metrics are not specified (OI-22).
+- [ ] AD-USR-04 Statistics dashboard. Backlog; the metrics are still not specified (B12 set only website targets).
 - [ ] AD-USR-05 First Class Pass memberships. Partial: entitlements are read-only in the Store player view. Manual grants
-      wait on OI-25.
+      are grants with a reason and an end date (B5, OI-25 ruled 12-01).
 - [x] AD-USR-06 Grant and revoke staff and photographer roles: the Users desk and role requests (with
       `ROLES_SOURCE=backend`).
 
@@ -615,10 +642,12 @@ repo's code on `main` at `11a7fcf`, not copied from the SRS.
 - [ ] MG-ADS-04 A sponsor on a game module ("Presented by …"). Backlog. No sponsors are supplied; needs a Backend model.
 - [ ] MG-ADS-05: see MG-POD-12 above.
 
-### §4.9 Content the website needs (owner open, OI-19)
+### §4.9 Content the website needs (OI-19 ruled 12-01)
 
-- [ ] Partner directory (WB-PTR), the contact-form inbox (WB-CON), and the homepage's featured partners and ad placements
-      (WB-HOM-07/08). These wait on OI-19 to decide whether the Admin owns them.
+- [ ] Partner directory (WB-PTR, "Aviation Community"): an Admin desk like the FAQ desk (B11); see the scope-final
+      list above. The contact form sends mail via Resend from the website/Backend to `atc@playairplanegames.com`; no
+      Admin inbox is in the brief (waits on Josh Q15 for the mailbox). No website ads at launch, so WB-HOM-08 has no
+      Admin work. Open: where the homepage's featured partners (WB-HOM-07) are picked; not in the 12-01 brief.
 - [ ] **FAQ desk (WB-FAQ; client request 2026-11-26).** Plan: `../website/docs/briefs/faq-cms-plan.md`, section "Admin".
       **Blocked on Backend contract 0.33.0**, which the Backend builds after the joint dev deploy and announces by commit.
       Don't start until the user says go. **Started 2026-11-26 (user's go).** Built before the contract and not
