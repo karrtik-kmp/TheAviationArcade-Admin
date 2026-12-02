@@ -549,7 +549,8 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [ ] **Aviation Community desk (B11, OI-19).** Like the FAQ desk: a site-only CMS document, admin-only, draft →
       publish, with the same dev → live copy (export on dev, import into the live draft, publish on live). Needs the
       Backend document. Entries: waits on Josh Q17. Name and the seven categories are the client's (2026-11-25); see
-      §4.9.
+      §4.9. **D1 (2026-12-02):** each entry carries a staff-set "featured" flag (Backend adds it to the document
+      shape; the website shows featured entries).
 
 ### §4.1 Plane of the Day (AD-POD), with MG-POD-11/12
 
@@ -678,9 +679,10 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 ### §4.9 Content the website needs (OI-19 ruled 12-01)
 
 - [ ] Partner directory (WB-PTR, "Aviation Community"): an Admin desk like the FAQ desk (B11); see the scope-final
-      list above. The contact form sends mail via Resend from the website/Backend to `atc@playairplanegames.com`; no
-      Admin inbox is in the brief (waits on Josh Q15 for the mailbox). No website ads at launch, so WB-HOM-08 has no
-      Admin work. Open: where the homepage's featured partners (WB-HOM-07) are picked; not in the 12-01 brief.
+      list above. Featured partners (WB-HOM-07) = the entries' "featured" flag (D1, 2026-12-02). **D2 (2026-12-02):**
+      the contact form posts to a Backend route that sends over SMTP with Josh's account to
+      `atc@playairplanegames.com` and logs each message (kept 12 months); no Admin inbox view at launch (SMTP details:
+      Josh Q15). No website ads at launch, so WB-HOM-08 has no Admin work.
   - **Client answer 2026-11-25 (CQ-3; brief `../docs/briefs/client-answers-2026-11-25.md` §1, §1.2):** the partner
     directory is renamed **"Aviation Community"**, with seven categories: Plane Spotting, Simulators, Mobile Games,
     Travel Forums, Aviation Events, Travel Sites, Airplane Information. No entries yet (Josh Q17).
@@ -738,6 +740,10 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     (dev/local, empty draft only): `lib/faq-manual.ts` converts root `docs/flight-manual.md` in the browser, shows a
     report, and sends 5 PATCH requests (`FaqSource.changeMany`) under the admin's own session. 13 categories, 94
     questions; only the 12-01 edits (contact address ×5, refresh line dropped, `/contribute`, `/photo-submission-policy`).
+    **2026-12-02 (root session, under the 12-01 rulings):** the load also renames "Photo(s) of the Day" → "Plane(s) of
+    the Day" (8 lines, heading included) and makes the two "browser or app" lines "app" only (279, 290). The Military
+    section stays out until Josh sends it (Q20). Verification: typecheck clean, `npm test` 435/435 (the full-manual test
+    checks the new edits word for word and that no "Photo of the Day" or "browser" is left). Not walked in the browser.
     Plan gate: senior lead and frontend expert, both APPROVE WITH CHANGES, all adopted.
     - Code review: SHIP AFTER FIXES. Fixed: a stale answer mid-load now closes the dialog and a load runs only into an
       empty draft (it could have resent the manual under another account); a drop ruling counts only when it applies;

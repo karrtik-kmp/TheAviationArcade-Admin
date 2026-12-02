@@ -44,6 +44,7 @@ export const MANUAL_BATCH_BYTES = 12000;
 export const canStartFromManual = (host: FaqHost | null, draft: FaqDoc) => (host === "dev" || host === "local") && draft.categories.length === 0;
 
 const A6 = "A6, 2026-12-01 (docs/PROJECT_STATE.md §3)";
+const NAMES = "Names, 2026-12-01 (docs/PROJECT_STATE.md §3)";
 /** The rulings applied to the text, each found by its exact source text. A ruling whose text isn't found is reported. */
 const RULINGS: { find: string; replace: string | null; ruling: string }[] = [
   {
@@ -58,6 +59,11 @@ const RULINGS: { find: string; replace: string | null; ruling: string }[] = [
     replace: "Photo Submission Terms and Conditions (/photo-submission-policy)",
     ruling: `${A6}: link the LINK TBD spots`,
   },
+  // Applied in the load since 2026-12-02 (root session: the 12-01 rulings cover them, so Josh doesn't redo them by hand).
+  { find: "Photos of the Day", replace: "Planes of the Day", ruling: `${NAMES}: the daily photo is Plane of the Day` },
+  { find: "Photo of the Day", replace: "Plane of the Day", ruling: `${NAMES}: the daily photo is Plane of the Day` },
+  { find: "your browser or app is up to date", replace: "your app is up to date", ruling: `${A6}: the games are app-only, drop "browser"` },
+  { find: "Your browser or app version", replace: "Your app version", ruling: `${A6}: the games are app-only, drop "browser"` },
 ];
 
 /** Left as written and listed: matched on the loaded text, after the rulings. */
@@ -72,11 +78,11 @@ const OPEN: { test: (line: string) => boolean; text: string }[] = [
   },
   {
     test: (line) => /\bPhotos? of the Day\b/.test(line),
-    text: "\"Photo of the Day\": the 12-01 ruling names it Plane of the Day. Rename inside Josh's text, or only in headings?",
+    text: "\"Photo of the Day\" left after the rename: the 12-01 ruling names it Plane of the Day.",
   },
   {
     test: (line) => /\bbrowser\b/i.test(line),
-    text: "Mentions a browser. The A6 ruling says to drop \"refresh the page / browser\"; only the refresh line was dropped.",
+    text: "Mentions a browser, but the games are app-only (A6, 2026-12-01).",
   },
 ];
 
@@ -227,7 +233,7 @@ export function convertFlightManual(markdown: string): ManualPlan {
 
   for (const ruling of RULINGS)
     if (!hits.get(ruling.find)) note(null, `Ruling not applied, its text wasn't found: "${ruling.find}" (${ruling.ruling}).`);
-  note(null, "No Military Aircraft Identifier section: the 12-01 ruling (A6) asks for one, but the manual has no client text for it. Ask Josh.");
+  note(null, "No Military Aircraft Identifier section: the 12-01 ruling (A6) asks for one, but the manual has no client text for it (Josh's Q20).");
   for (const each of sections)
     if (each.level === 3)
       note(each.line, "Each game is its own category (the manual has them under \"Individual Game FAQs\"). Keep, or merge them into one?");

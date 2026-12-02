@@ -32,6 +32,10 @@ Changed, by the rulings of 2026-12-01 (root `docs/PROJECT_STATE.md` §3), and no
 | 278 | "- Refresh the page or restart the game." removed | A6: drop "refresh the page" |
 | 153 | "[Photo Submission page – LINK TBD]" → "Photo Submission page (/contribute)" | A6: link the LINK TBD spots |
 | 195 | "[Photo Submission Terms and Conditions – LINK TBD]" → "Photo Submission Terms and Conditions (/photo-submission-policy)" | A6 (the site's only submission terms: "Photo Submission Policy and Image License Agreement") |
+| 137 (heading), 149, 205, 207, 211, 217, 219 | "Photo of the Day" → "Plane of the Day" | Names, 12-01 (added to the load 2026-12-02) |
+| 215 | "Can I see previous Photos of the Day?" → "Can I see previous Planes of the Day?" | Names, 12-01 (added 2026-12-02) |
+| 279 | "Make sure your browser or app is up to date." → "Make sure your app is up to date." | A6: the games are app-only (added 2026-12-02) |
+| 290 | "Your browser or app version, if available." → "Your app version, if available." | A6: the games are app-only (added 2026-12-02) |
 
 Not loaded, because the FAQ has no place for it (the report lists each line): the conversion note (line 1), the title
 and introduction (lines 3–11, including the intro's "(CONTACT US FORM)"), the "Individual Game FAQs" intro (302–304),
@@ -41,10 +45,8 @@ heading with no answer), and the whole "Still Have Questions?" section (580–59
 Left as Josh wrote it, to settle on the desk before publishing:
 - Lines 127, 131: "[First Class Pass page – LINK TBD]". There's no First Class Pass page yet (WB-FCP-01).
 - Line 281: "Contact our ground crew at (CONTACT US FORM)". The contact form isn't built.
-- "Photo of the Day" (lines 137 heading, 149, 205, 207, 211, 215, 217, 219). The ruling's name is Plane of the Day.
-- Lines 279 and 290 mention "browser" ("Make sure your browser or app is up to date", "Your browser or app version").
-  Only the refresh line was dropped.
-- No Military Aircraft Identifier section. A6 asks for one, but the manual has no client text for it, so none was written.
+- No Military Aircraft Identifier section. A6 asks for one, but the manual has no client text for it, so none was
+  written. It is on Josh's list as Q20 and joins the FAQ when he sends it.
 
 ## Steps for the user (dev only)
 
