@@ -546,7 +546,8 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       date. Add the optional "airport where taken" field. Needs the Backend fields.
 - [ ] **Aviation Community desk (B11, OI-19).** Like the FAQ desk: a site-only CMS document, admin-only, draft →
       publish, with the same dev → live copy (export on dev, import into the live draft, publish on live). Needs the
-      Backend document. Entries: waits on Josh Q17.
+      Backend document. Entries: waits on Josh Q17. Name and the seven categories are the client's (2026-11-25); see
+      §4.9.
 
 ### §4.1 Plane of the Day (AD-POD), with MG-POD-11/12
 
@@ -593,6 +594,10 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [ ] AD-CNT-01 Manage questions. **Ruled 12-01 (B4, OI-10):** no editing of client answers; corrections come through
       a client sheet import, and the Backend refuses answer edits. Today: the Aircraft Identifier and Military desks
       check photographs and rights; question text and answers come only from client sheets.
+  - ⚠️ `mil-a7` (Rockwell B-1B Lancer, `lib/military.ts`) points at `MA_B1b_102326_1.jpg`, which is a C-17 photo
+    (brief `../docs/briefs/client-answers-2026-11-25.md` §2.1 finding 1). The Backend session has been asked to hide
+    it until a real B-1B photo arrives; the C-17 row is re-pointed only after Josh confirms. The Admin follows the
+    Backend; no local fix.
 - [ ] AD-CNT-02 Airport database. Backlog; no client data supplied (rule 5).
 - [ ] AD-CNT-03 Aircraft database. Backlog; waits for Josh's attribute grid.
 - [ ] AD-CNT-04 Call sign database. Backlog; no client data.
@@ -611,8 +616,12 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 ### §4.6 First Class Pass (AD-FCP)
 
 - [ ] AD-FCP-01 Subscription benefits. Backlog.
-- [ ] AD-FCP-02 Premium downloadable content. Backlog. Josh's own wallpaper collections per aircraft type (OI-17);
-      photos wait on Josh Q6.
+- [ ] AD-FCP-02 Premium downloadable content. Backlog. **OI-17 decided by the client (2026-11-25, CQ-6; brief
+      `../docs/briefs/client-answers-2026-11-25.md` §1, §1.2):** the downloads are Josh's own photos only, no
+      photographer-submitted photos. They are wallpapers in desktop and phone sizes, downloaded as a collection per
+      aircraft type (his examples: 737, 747, A320). So the desk manages **collections, not single photos**: one
+      collection per aircraft type, each holding Josh's photos in both sizes. Needs Backend tables (SH-11). Which types
+      and the photos and sizes wait on Josh Q6; none supplied yet.
 - [ ] AD-FCP-03 Exclusive member content. Backlog.
 - [ ] AD-FCP-04 Partner discount offers. Backlog; stays "coming soon" until a partner offers one (waits on Josh Q19).
 - [ ] AD-FCP-05 In-app premium benefits. Read-only with the economy view (B3); the +50% multiplier and the ad rules
@@ -624,6 +633,28 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish). Backlog;
       products wait on Josh Q16 (after the live site is up). No member-only items apart from the future discounts. The
       rich text is sanitised in the Admin and again where the website renders it.
+  - **Client answers 2026-11-25 (CQ-2/CQ-8; brief `../docs/briefs/client-answers-2026-11-25.md` §1, §1.1, §5):**
+    affiliate links only, **no checkout**; the site sells nothing but game items (the Pass). Josh can't set up
+    affiliate programmes until the site is live, because retailers want to see it first. No products and no affiliate
+    accounts yet.
+  - Product fields (Josh): an image (from the link or uploaded), a description / product information, and an outbound
+    "Check it out" link.
+  - Categories, preliminary (Josh: more later). Seed the desk with exactly these, subcategories after the colon:
+    - Apparel: Shirts & Polos; Hats; Sweatshirts and Hoodies
+    - Books: Children's; Historical; Travel; Aviation; Picture
+    - Posters & Prints
+    - Model Aircraft
+    - Gifts & Accessories
+    - Collectables
+    - Aviation Décor
+    - Pilot Equipment
+    - Travel Gear: Luggage; Accessories
+    - Spotter Gear
+    - Travel Credit Cards
+  - ⚠️ Travel Credit Cards is a financial product (brief §1.1): card programmes carry their own disclosure and
+    advertiser-approval wording. Keep the category, but nothing is published in it until Josh has a programme and its
+    required wording.
+  - Needs Backend tables for categories and products (SH-11).
 
 ### §4.8 Users (AD-USR)
 
@@ -648,6 +679,11 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       list above. The contact form sends mail via Resend from the website/Backend to `atc@playairplanegames.com`; no
       Admin inbox is in the brief (waits on Josh Q15 for the mailbox). No website ads at launch, so WB-HOM-08 has no
       Admin work. Open: where the homepage's featured partners (WB-HOM-07) are picked; not in the 12-01 brief.
+  - **Client answer 2026-11-25 (CQ-3; brief `../docs/briefs/client-answers-2026-11-25.md` §1, §1.2):** the partner
+    directory is renamed **"Aviation Community"**, with seven categories: Plane Spotting, Simulators, Mobile Games,
+    Travel Forums, Aviation Events, Travel Sites, Airplane Information. No entries yet (Josh Q17).
+  - Staff upkeep: the 11-25 brief left it open and proposed yes (Josh wants to edit content himself, as with the FAQ).
+    The 12-01 scope ruling (B11) settles it: a staff-edited CMS document, as in the scope-final list above.
 - [ ] **FAQ desk (WB-FAQ; client request 2026-11-26).** Plan: `../website/docs/briefs/faq-cms-plan.md`, section "Admin".
       **Blocked on Backend contract 0.33.0**, which the Backend builds after the joint dev deploy and announces by commit.
       Don't start until the user says go. **Started 2026-11-26 (user's go).** Built before the contract and not
@@ -695,6 +731,12 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     - On the live Admin, "Load FAQ from dev" uploads it into the draft and shows the changes against what is live; the
       editor then publishes as usual.
     - Every FAQ screen shows which host it is on, so nobody publishes on the wrong one.
+  - **Content (client, 2026-11-25 CQ-5, delivered 2026-11-30):** the FAQ text is Josh's Flight Manual,
+    `../docs/flight-manual.md` (95 Q&As, converted verbatim). Josh edits it himself in the Admin, as planned ("I would
+    love the ability to change this myself"). Brief `../docs/briefs/client-answers-2026-11-25.md` §1, §2.4, §3. The
+    brief's review notes on the Manual (§2.4: contact email `atc@airplanegames.com` vs `atc@playairplanegames.com`,
+    "LINK TBD" placeholders, browser wording, no Military section, "Photo of the Day") are client questions; don't
+    reword his text beyond the recorded rulings.
 
 ## Footer stays at the bottom of short pages (2026-11-26)
 
