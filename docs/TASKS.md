@@ -739,7 +739,11 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     report, and sends 5 PATCH requests (`FaqSource.changeMany`) under the admin's own session. 13 categories, 94
     questions; only the 12-01 edits (contact address ×5, refresh line dropped, `/contribute`, `/photo-submission-policy`).
     Plan gate: senior lead and frontend expert, both APPROVE WITH CHANGES, all adopted.
-    - Verified locally: typecheck clean, `npm test` 434/434 (6 new), `npm run build:node` complete. Dry run against the
+    - Code review: SHIP AFTER FIXES. Fixed: a stale answer mid-load now closes the dialog and a load runs only into an
+      empty draft (it could have resent the manual under another account); a drop ruling counts only when it applies;
+      "C#" in a heading is kept; comments mixed with text stop the load; the progress text isn't announced twice. Fixes
+      re-walked: the full load gives the same SHA-256. The stale path is not walked.
+    - Verified locally: typecheck clean, `npm test` 435/435 (7 new), `npm run build:node` complete. Dry run against the
       REAL Backend (local `dist`, API 0.36.0 era, throwaway DB `airplane_games_faqdry_test` on the Backend's Postgres
       container, emulator project, `seedy@sites.test` granted admin via `roles:grant`), Admin dev server with
       `ROLES_SOURCE=backend`. The stored draft's SHA-256 equals the converter's output (twice). Desktop 1440 px and

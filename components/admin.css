@@ -2505,6 +2505,23 @@
   max-height: 40vh;
   overflow: auto;
 }
+/* The Flight Manual report: one scroll region (the dialog's content), not one per list. */
+.faq-desk-manual h3 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+.faq-desk-manual p,
+.faq-desk-manual li {
+  overflow-wrap: anywhere;
+}
+.faq-desk-manual .faq-desk-changes {
+  max-height: none;
+  overflow: visible;
+  list-style: disc;
+}
+.faq-desk-manual li {
+  margin: 0 0 4px;
+}
 .faq-desk-entry .admin-actions button,
 .faq-desk-category .admin-panel-header button {
   min-height: 44px;

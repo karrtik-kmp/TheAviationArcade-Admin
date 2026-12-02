@@ -213,6 +213,8 @@ export type FaqResult<T> =
 export type FaqSource = {
   load(): Promise<FaqResult<FaqState>>;
   change(op: FaqOp, base: number): Promise<FaqResult<FaqState>>;
+  /** Several operations in one request (at most 25, applied together or not at all), e.g. the Flight Manual's parts. */
+  changeMany(ops: FaqOp[], base: number): Promise<FaqResult<FaqState>>;
   discard(base: number): Promise<FaqResult<FaqState>>;
   publish(base: number): Promise<FaqResult<FaqState>>;
   /** The published FAQ as the file the live Admin loads (dev Admin). */

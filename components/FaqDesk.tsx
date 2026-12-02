@@ -36,6 +36,7 @@ import {
   type FaqSource,
   type FaqState,
 } from "@/lib/faq-desk";
+import { canStartFromManual, convertFlightManual, type ManualPlan } from "@/lib/faq-manual";
 
 /**
  * The FAQ desk (website docs/briefs/faq-cms-plan.md, "Admin"): staff edit a draft of categories and questions, one
@@ -65,7 +66,63 @@ type Ask =
   | { kind: "removeEntry"; categoryId: string; id: string; question: string; opener: string }
   | { kind: "publish"; changes: string[]; opener: string }
   | { kind: "discard"; changes: string[]; opener: string }
-  | { kind: "import"; text: string; changes: string[]; unpublished: number; opener: string };
+  | { kind: "import"; text: string; changes: string[]; unpublished: number; opener: string }
+  | { kind: "manual"; plan: ManualPlan; opener: string };
+
+const lineText = (lines: number[]) => (lines.length ? `Line${lines.length === 1 ? "" : "s"} ${lines.join(", ")}: ` : "");
+
+/**
+ * What loading the Flight Manual does (lib/faq-manual.ts): counts, the rulings applied, what isn't loaded and what is
+ * still to decide. Shown in the load dialog and, after a load, above the draft until Reload or Discard.
+ */
+function ManualReport({ plan }: { plan: ManualPlan }) {
+  const questions = plan.ops.length - plan.doc.categories.length;
+  return (
+    <div className="faq-desk-manual">
+      <h3>Summary</h3>
+      <p>
+        {plan.doc.categories.length} categories and {questions} questions, sent in {plan.batches.length} part
+        {plan.batches.length === 1 ? "" : "s"}. The text is Josh&apos;s, word for word, except the changes listed here.
+      </p>
+      {plan.problems.length > 0 && (
+        <>
+          <h3>Problems: nothing can be loaded</h3>
+          <ul className="faq-desk-changes">
+            {plan.problems.map((line, n) => (
+              <li key={n}>{line}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3>Decide before publishing</h3>
+      <ul className="faq-desk-changes">
+        {plan.open.map((item, n) => (
+          <li key={n}>
+            {lineText(item.lines)}
+            {item.text}
+          </li>
+        ))}
+      </ul>
+      <h3>Changed by the rulings of 2026-12-01</h3>
+      <ul className="faq-desk-changes">
+        {plan.applied.map((change, n) => (
+          <li key={n}>
+            Line {change.line}: &ldquo;{change.before}&rdquo; → &ldquo;{change.after}&rdquo; ({change.ruling})
+          </li>
+        ))}
+        {plan.boldLines.length > 0 && <li>{lineText(plan.boldLines)}bold dropped, the words kept (the FAQ is plain text).</li>}
+      </ul>
+      <h3>Not loaded</h3>
+      <ul className="faq-desk-changes">
+        {plan.notLoaded.map((skip, n) => (
+          <li key={n}>
+            Line {skip.line}: &ldquo;{skip.text}&rdquo; {skip.reason}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const hostText: Record<FaqHost, string> = {
   dev: "Dev Admin: Josh edits and publishes here, then the FAQ is copied to live.",
@@ -125,6 +182,11 @@ export function FaqDesk({
   const noticeRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const manualRef = useRef<HTMLInputElement>(null);
+  /** The last Flight Manual load's report, kept above the draft until Reload or Discard. */
+  const [manualReport, setManualReport] = useState<ManualPlan | null>(null);
+  /** "Loading part k of n…" while the manual loads; read out by the dialog's own status line. */
+  const [progress, setProgress] = useState("");
   /** After a render: focus this control (by `data-focus`), or the notice. */
   const focusNext = useRef<string | null>(null);
 
@@ -300,6 +362,7 @@ export function FaqDesk({
 
   async function confirmAsk() {
     if (!ask || !source || !state) return;
+    if (ask.kind === "manual") return loadManual();
     const opener = ask.opener;
     if (ask.kind === "removeCategory" || ask.kind === "removeEntry") {
       const op: FaqOp = ask.kind === "removeCategory" ? { op: "removeCategory", id: ask.id } : { op: "removeEntry", id: ask.id };
@@ -324,6 +387,7 @@ export function FaqDesk({
     }
     const kind = ask.kind;
     setAsk(null);
+    if (kind === "discard" && result.kind === "ok") setManualReport(null);
     const ok = await settle(result, mine, (next) => {
       setState(next);
       setNotice({
@@ -384,8 +448,92 @@ export function FaqDesk({
     });
   }
 
+  /** The Flight Manual file (root docs/flight-manual.md): converted here, then shown in the dialog before anything is sent. */
+  async function pickManual(file: File | undefined) {
+    if (!file || !state) return;
+    if (file.size > 1024 * 1024) {
+      focusNext.current = "notice";
+      return setNotice({ kind: "error", text: "That file is too large to be the Flight Manual." });
+    }
+    setNotice(null);
+    setAsk({ kind: "manual", plan: convertFlightManual(await file.text()), opener: "start-manual" });
+  }
+
+  /**
+   * Sends the manual's parts in order, each with the draft version the previous answer gave. One account check covers
+   * the whole load: a stale or blocked answer stops it at once, and a failed part is never resent. Parts already saved
+   * stay in the draft; after a failure the desk reloads to show exactly what is there.
+   */
+  async function loadManual() {
+    // Only into an empty draft, every time: never again on top of parts an earlier load (or account) saved.
+    if (ask?.kind !== "manual" || !source || !state || busy || ask.plan.problems.length || !canStartFromManual(host, state.draft)) return;
+    const plan = ask.plan;
+    const total = plan.batches.length;
+    const mine = ++generation.current;
+    let version = state.draftVersion;
+    let saved = 0;
+    let last: FaqState | null = null;
+    let failure: Exclude<FaqResult<FaqState>, { kind: "ok" }> | null = null;
+    setBusy(true);
+    try {
+      for (const part of plan.batches) {
+        setProgress(`Loading part ${saved + 1} of ${total}…`);
+        const result = await source.changeMany(part, version);
+        if (mine !== generation.current) {
+          // The account check moved on (sign-out, account change, reload): stop, close, resend nothing.
+          setAsk(null);
+          return;
+        }
+        if (result.kind !== "ok") {
+          failure = result;
+          break;
+        }
+        last = result.value;
+        version = result.value.draftVersion;
+        saved += 1;
+      }
+    } finally {
+      setBusy(false);
+      setProgress("");
+    }
+    setAsk(null);
+    if (failure?.kind === "stale") {
+      focusNext.current = "notice";
+      setNotice({
+        kind: "error",
+        text: `The load stopped because your sign-in changed. ${saved} of ${total} parts were confirmed saved; nothing was resent. Reload to see the draft.`,
+      });
+      return;
+    }
+    if (failure?.kind === "blocked") return onBlocked(failure.status);
+    if (last) setState(last);
+    if (saved) setManualReport(plan);
+    focusNext.current = "notice";
+    if (!failure) {
+      setNotice({
+        kind: "success",
+        text: `The Flight Manual is in the draft: ${plan.doc.categories.length} categories, ${plan.ops.length - plan.doc.categories.length} questions. Settle the points under "Decide before publishing", check the answers, then publish.`,
+      });
+      return;
+    }
+    const reason =
+      failure.kind === "conflict"
+        ? "Someone changed the FAQ during the load."
+        : failure.kind === "inactive"
+          ? failure.message
+          : [failure.message, ...failure.errors].filter(Boolean).join(" ");
+    setNotice({
+      kind: "error",
+      text: `${reason} ${saved} of ${total} parts were confirmed saved; the draft below is reloaded and shows what is there. ${
+        saved ? "To start over, discard the draft, then start from the Flight Manual again." : "Nothing was resent."
+      }`,
+    });
+    await reload();
+  }
+
   // Focus goes back to the control that opened a dialog when it closes without a result.
   function closeAsk() {
+    if (busy) return;
     if (ask) focusNext.current = ask.opener;
     setAsk(null);
   }
@@ -683,7 +831,9 @@ export function FaqDesk({
             : "Publish the FAQ?"
           : ask?.kind === "discard"
             ? "Discard the draft?"
-            : "Load the FAQ from dev into the draft?";
+            : ask?.kind === "manual"
+              ? "Load the Flight Manual into the draft?"
+              : "Load the FAQ from dev into the draft?";
 
   return (
     <div ref={rootRef}>
@@ -696,7 +846,14 @@ export function FaqDesk({
           <p>Questions and answers on the website&apos;s FAQ page. Edit the draft, check the preview, then publish.</p>
         </div>
         <div className="admin-heading-actions">
-          <Button icon={<ArrowClockwise />} disabled={locked} onClick={() => void reload()}>
+          <Button
+            icon={<ArrowClockwise />}
+            disabled={locked}
+            onClick={() => {
+              setManualReport(null);
+              void reload();
+            }}
+          >
             Reload
           </Button>
         </div>
@@ -732,6 +889,23 @@ export function FaqDesk({
               Download FAQ for live
             </Button>
           )}
+          {canStartFromManual(host, state.draft) && (
+            <>
+              <Button data-focus="start-manual" disabled={locked} onClick={() => manualRef.current?.click()}>
+                Start from the Flight Manual
+              </Button>
+              <input
+                ref={manualRef}
+                type="file"
+                accept=".md,text/markdown,text/plain"
+                hidden
+                onChange={(event) => {
+                  void pickManual(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </>
+          )}
           {(host === "live" || host === "local") && (
             <>
               <Button data-focus="load-from-dev" disabled={locked} onClick={() => fileRef.current?.click()}>
@@ -752,13 +926,45 @@ export function FaqDesk({
         </div>
       )}
 
+      {manualReport && !readOnly && source && state && (
+        <section className="admin-panel faq-desk-category" aria-labelledby={`${uid}-manual`}>
+          <div className="admin-panel-header">
+            <h2 id={`${uid}-manual`}>Flight Manual: what was loaded</h2>
+            <div className="admin-actions">
+              <Button
+                size="small"
+                onClick={() => {
+                  setManualReport(null);
+                  focusNext.current = "heading";
+                }}
+              >
+                Hide
+              </Button>
+            </div>
+          </div>
+          <ManualReport plan={manualReport} />
+        </section>
+      )}
+
       {body}
 
       <Dialog open={ask !== null} modalType="alert" onOpenChange={(_, data) => (!data.open ? closeAsk() : undefined)}>
         <DialogSurface>
           <DialogBody>
             <DialogTitle>{askTitle}</DialogTitle>
-            <DialogContent>
+            <DialogContent {...(ask?.kind === "manual" ? { tabIndex: 0, role: "region", "aria-label": "What loading the Flight Manual does" } : {})}>
+              {ask?.kind === "manual" && (
+                <>
+                  <p>
+                    The questions are added to the empty draft in {ask.plan.batches.length} parts, saved under your account.
+                    Nothing is published until you publish.
+                  </p>
+                  <p role="status" className="faq-desk-muted">
+                    {progress}
+                  </p>
+                  <ManualReport plan={ask.plan} />
+                </>
+              )}
               {ask?.kind === "removeCategory" && <p>The category and all its questions leave the draft. The live FAQ changes only when you publish.</p>}
               {ask?.kind === "removeEntry" && (
                 <p>
@@ -792,6 +998,19 @@ export function FaqDesk({
               )}
             </DialogContent>
             <DialogActions>
+              {ask?.kind === "manual" ? (
+                <>
+                  {ask.plan.problems.length === 0 && (
+                    <Button appearance="primary" disabledFocusable={busy} onClick={() => void loadManual()}>
+                      {busy ? "Loading…" : "Load into the draft"}
+                    </Button>
+                  )}
+                  <Button disabledFocusable={busy} onClick={closeAsk}>
+                    {ask.plan.problems.length ? "Close" : "Cancel"}
+                  </Button>
+                </>
+              ) : (
+                <>
               <Button appearance="primary" disabled={busy} onClick={() => void confirmAsk()}>
                 {busy
                   ? "Working…"
@@ -806,6 +1025,8 @@ export function FaqDesk({
               <Button disabled={busy} onClick={closeAsk}>
                 Cancel
               </Button>
+                </>
+              )}
             </DialogActions>
           </DialogBody>
         </DialogSurface>

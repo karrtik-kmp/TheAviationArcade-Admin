@@ -73,6 +73,8 @@ export function createFaqSource(request: Request): FaqSource {
   return {
     load,
     change: async (op: FaqOp, base: number) => state(await request("PATCH", "/api/admin/faq", { draftVersion: base, operations: [op] })),
+    changeMany: async (ops: FaqOp[], base: number) =>
+      state(await request("PATCH", "/api/admin/faq", { draftVersion: base, operations: ops })),
     discard: async (base: number) => state(await request("POST", "/api/admin/faq/discard", { draftVersion: base })),
     publish: async (base: number) => state(await request("POST", "/api/admin/faq/publish", { draftVersion: base })),
     exportForLive: async () =>
