@@ -139,6 +139,44 @@ are kept).
 | A5 | Admin | Docs: `FIREBASE_SETUP.md` (service account, refresh key, install, **rotation runbooks**: service-account key → `install … 0640` → `apm2 restart aviation-web-<devadmin\|admin>` → check logged `private_key_id` + one sign-in → delete the old key in IAM, every 90 days, a leaked key deleted first with 503s on new sign-ins until the new key is in; refresh key rotation = every family becomes undecryptable → everyone signs in once, so rotate it only on leak or with notice), `AUTH_FLOW_REVIEW.md`, `SECURITY_REVIEW.md` (D14 risk, D5, shared Unix user, D1 limit, no COOP), `web.env.example`, README (copied-module list, `auth-policy.ts`). `server/` changes go to the design-docs session as a message (also: `install_from_zip` should refuse `*.json` holding `"type": "service_account"`) | Docs match the code |
 | A6 | verify | Emulator + local Backend with S1 and D14: `npm run test:auth`, `browser-qa.mjs`, `api-qa.mjs`, `role-auth-qa.mjs`, `session-return-qa.mjs`, `demo-admin-qa.mjs`, plus the website's S7 (a)–(f) on the Admin, and: (g) a website 5-day cookie gets no `admin` authority at the Backend, while the website's photographer media routes still work with it; (h) website and Admin dev servers on localhost at once keep separate sessions and the Admin never clears `aa_session`; (i) renewal with an expired session cookie and a draft open: the next request renews, no 401, the draft stays; arriving from an outside link after > 24 h renews (Lax) and is never a cookie clear; two tabs renewing at once both stay signed in; a replayed old refresh cookie after the grace window signs everyone in that family out; (j) a disabled account is refused at the next renewal; (k) a different account still drops drafts with 409, a status-0 write then Save gets the conflict copy; (l) flag flip both ways leaves no stale cookie. **`dev.admin.`:** the user signs in with email and Google, closes the browser, returns after > 24 h (and < 2 days) and is still signed in; after > 2 days unused, signed out; a disabled **test** staff account is refused. **Live:** the user's own sign-in check after the flip | Evidence recorded; live Google claimed only after the user's check |
 
+### Backend contract as shipped (API 0.36.0, live on `dev.api.` 2026-12-02, Backend `ff56752`)
+
+Source: the Backend session's message of 2026-12-02; Backend `docs/openapi.yaml` 0.36.0,
+`docs/plans/admin-session-refresh.md`, `docs/plans/dev-deploy-0.36.md`. A2–A4 build against this, not the brief.
+Where it differs from D14 or the brief, **the contract wins**:
+
+- **Session cookies:** every `/v1/admin/*` route accepts them, except `GET /v1/admin/me` (the Admin does not call
+  it). A cookie with `exp − iat` > 86,400 s, or one that can't be read, carries no `admin` authority. Admin-only
+  routes then answer 401. Mixed routes (the media desk) answer 403 unless the account is also a photographer, and
+  the Admin maps that 403 to its permission-denied state, not to a sign-out.
+- **Register** is `POST /v1/me/admin-refresh-families` (a `/v1/me` route, not `/v1/admin`). It takes a session
+  cookie ≤ 24 h only: an ID token or a longer cookie gets 401, and blocked or demo accounts get 403. The body is
+  strict: lowercase UUID `familyId`, lowercase hex token hash, canonical base64url envelope of 1–4096 bytes, ISO
+  absolute expiry ≤ now + 14 days 5 minutes. It answers 201, or 409 `family_exists`. Past 20 live families per
+  account the oldest are evicted, so an editor on many browsers can lose the oldest renewal; record that in
+  `SECURITY_REVIEW.md`. Check the exact field names in the contract.
+- **Internal routes:** `POST /v1/internal/admin-refresh/rotate` (200), `…/envelope` (204) and
+  `…/families/{familyId}/revoke` (204). They answer only a **loopback** caller that sends **no**
+  `X-Forwarded-For`, `X-Real-IP` or `Forwarded` header and does send **`X-Internal-Key`**. Anything else gets
+  **404**. 401 answers carry `reason`: `idle_expired`, `absolute_expired`, `revoked`, `unknown` or `reused`.
+  Reusing a used token outside the 60 s window revokes the family. An envelope update with a used token answers
+  401 `reused` without revoking.
+- **Change to D14:** possession of the opaque token is not the only credential, because the Backend added a
+  shared internal key. New setting `ADMIN_REFRESH_INTERNAL_KEY_FILE`, installed like the other keys
+  (`install -o root -g aviation -m 0640`). On dev, the user copies it from
+  `/var/www/dev.api.playairplanegames.com/envVar/admin-refresh-internal.key` and never prints it. Add a start
+  refusal in `session-cookie` mode when the setting is missing or unreadable. Log only its fingerprint. Add a rotation note to A5.
+- **The Admin calls the internal routes on `http://127.0.0.1:3001` directly** (dev; prod uses its own loopback
+  port). Use a separate base URL setting `GAME_API_INTERNAL_URL` that the server refuses unless it is loopback
+  http. Never derive it from `GAME_API_BASE_URL` if that one ever points at `https://dev.api…`. Through nginx,
+  `/api/v1/internal` is 404 by design, which looks exactly like a wrong key: the start log says which URL is used.
+- **Mapping:** an internal 404 is a configuration error (503 + an error log), never "unknown token". `reused` is
+  definitive (guest, cookies cleared). Account revocation ends families at the Backend too: revoking an admin
+  role, or blocking or deleting an account.
+- **Verified by the Backend on dev:** contract 0.36.0, health 200, every internal path 404 from outside, register
+  without a cookie 401. **Not verified:** a real cookie and a full refresh round trip. That is runbook step 5, the
+  Admin's A6 on `dev.admin.`.
+
 ## Sequencing
 
 The Admin follows the website: A2–A4 start after the website's S3 is reviewed and, like the website, after Josh's

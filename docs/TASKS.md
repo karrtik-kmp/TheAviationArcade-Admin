@@ -468,8 +468,10 @@
       rotating 2-day refresh token stored at the Backend (user 2026-11-30, D14), Backend as revocation authority,
       in-memory client, `AUTH_SESSION_KIND` switch read at runtime. Docs only so far; `AGENTS.md` rule note added.
       Waits on: the cookie-name default (D12), Josh's dev demo sign-off, the website's S3 review, the `admin-session`
-      key and refresh key (user), and the Backend: S1 with the authority-keyed 24 h cap and
-      `../docs/briefs/backend-admin-refresh-tokens.md`.
+      key and refresh key (user), and the internal key copied to the `dev.admin.` env (user). **Backend done on dev:**
+      API 0.36.0 (`ff56752`, 2026-12-02) has the 24 h admin cap and the refresh store; the plan's "Backend contract as
+      shipped" section records how it differs from the brief (`X-Internal-Key`, `POST /v1/me/admin-refresh-families`,
+      loopback-only internal routes on `http://127.0.0.1:3001`). Full refresh round trip not yet run (runbook step 5 = A6).
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [ ] Once the user confirms the D1 backup exists: remove media-export and its whole keep list in one commit
@@ -731,6 +733,29 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     - On the live Admin, "Load FAQ from dev" uploads it into the draft and shows the changes against what is live; the
       editor then publishes as usual.
     - Every FAQ screen shows which host it is on, so nobody publishes on the wrong one.
+  - [ ] **Flight Manual into the dev draft (2026-12-02, brief `../docs/briefs/admin-faq-flight-manual-on-dev.md`).**
+    Steps, mapping and every change: `docs/FAQ_FLIGHT_MANUAL.md`. The desk gained "Start from the Flight Manual"
+    (dev/local, empty draft only): `lib/faq-manual.ts` converts root `docs/flight-manual.md` in the browser, shows a
+    report, and sends 5 PATCH requests (`FaqSource.changeMany`) under the admin's own session. 13 categories, 94
+    questions; only the 12-01 edits (contact address ×5, refresh line dropped, `/contribute`, `/photo-submission-policy`).
+    Plan gate: senior lead and frontend expert, both APPROVE WITH CHANGES, all adopted.
+    - Verified locally: typecheck clean, `npm test` 434/434 (6 new), `npm run build:node` complete. Dry run against the
+      REAL Backend (local `dist`, API 0.36.0 era, throwaway DB `airplane_games_faqdry_test` on the Backend's Postgres
+      container, emulator project, `seedy@sites.test` granted admin via `roles:grant`), Admin dev server with
+      `ROLES_SOURCE=backend`. The stored draft's SHA-256 equals the converter's output (twice). Desktop 1440 px and
+      375 px: no horizontal overflow, the dialog scrolls in one region and scrolls by keyboard. A simulated 409 on part
+      3 stopped after 3 requests with 2 parts kept, reloaded, focused the alert. Discard cleared the report. No console
+      errors.
+    - Not verified: anything hosted. `dev.admin.` deploys `main` (`11a7fcf`, API 0.30.0), which lacks the connected desk.
+      Its deployed commit can't be seen from outside (`/api/admin/*` answers 401 before routing). Also not verified:
+      Google sign-in, a real (not simulated) mid-load conflict, the dev backend's own history row naming the admin
+      (from the code: `withHistory(..., principal, "edit")`).
+    - Open for the user: the First Class Pass LINK TBD text (lines 127, 131), "(CONTACT US FORM)" (line 281), renaming
+      "Photo of the Day" inside Josh's text, the "browser" lines 279/290, per-game categories, deploying from `main` or a
+      branch zip. The Military Aircraft Identifier section has no client text: client question sent to the website
+      session for `CLIENT_CONTENT_IMPORT.md`.
+    - Remove the button and `lib/faq-manual.ts` after Josh's first dev publish, unless he'll send new manuals.
+    - The user's step: deploy, load, review and publish on dev (`docs/FAQ_FLIGHT_MANUAL.md`).
   - **Content (client, 2026-11-25 CQ-5, delivered 2026-11-30):** the FAQ text is Josh's Flight Manual,
     `../docs/flight-manual.md` (95 Q&As, converted verbatim). Josh edits it himself in the Admin, as planned ("I would
     love the ability to change this myself"). Brief `../docs/briefs/client-answers-2026-11-25.md` §1, §2.4, §3. The
