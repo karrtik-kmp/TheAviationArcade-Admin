@@ -760,6 +760,8 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       session for `CLIENT_CONTENT_IMPORT.md`.
     - Remove the button and `lib/faq-manual.ts` after Josh's first dev publish, unless he'll send new manuals.
     - The user's step: deploy, load, review and publish on dev (`docs/FAQ_FLIGHT_MANUAL.md`).
+    - 2026-12-02, the user's choice "Merge to main first": `feat/a3-desks` fast-forwarded into `main` locally (no
+      merge commit); typecheck, `npm test` and `build:node` re-run on it. Push of `main` waits for the user's go.
   - **Content (client, 2026-11-25 CQ-5, delivered 2026-11-30):** the FAQ text is Josh's Flight Manual,
     `../docs/flight-manual.md` (95 Q&As, converted verbatim). Josh edits it himself in the Admin, as planned ("I would
     love the ability to change this myself"). Brief `../docs/briefs/client-answers-2026-11-25.md` §1, §2.4, §3. The

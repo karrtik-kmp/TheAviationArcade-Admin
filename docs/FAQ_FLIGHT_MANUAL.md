@@ -49,23 +49,20 @@ Left as Josh wrote it, to settle on the desk before publishing:
 ## Steps for the user (dev only)
 
 **1. Deploy an Admin that has the desk.** `dev.admin.` deploys the `main` zip of `karrtik-kmp/TheAviationArcade-Admin`
-(`ADMIN_ZIP_URL`). `main` is `11a7fcf` (API 0.30.0): it has neither the connected FAQ desk (`9b24f4c`) nor this loader.
-First check what runs now:
+(`ADMIN_ZIP_URL`). The user chose to merge first (2026-12-02): `feat/a3-desks` was fast-forwarded into `main`, which
+now carries the connected FAQ desk (`9b24f4c`) and this loader. Before the deploy, `main` must be pushed to GitHub,
+because the server downloads it from there. On the server, check what runs now, deploy, and check again:
 
 ```bash
 sudo cat /var/www/dev.admin.playairplanegames.com/html/.deployed-from
+sudo ./web-deploy.sh devadmin
+sudo cat /var/www/dev.admin.playairplanegames.com/html/.deployed-from
 ```
 
-Then either merge `feat/a3-desks` into `main` and run `sudo ./web-deploy.sh devadmin`, or push the branch and deploy its
-zip to dev only. Note that the 11-17 ruling has the Admin install from `main`.
-
-```bash
-curl -fL -o /tmp/admin-feat-a3-desks.zip \
-  https://github.com/karrtik-kmp/TheAviationArcade-Admin/archive/refs/heads/feat/a3-desks.zip
-sudo ./web-deploy.sh devadmin --zip /tmp/admin-feat-a3-desks.zip
-```
-
-Deploying `main` the normal way would also put it on `admin.` the next time `admin` is deployed.
+`.deployed-from` records the zip's sha256, not the commit. Confirm the commit on GitHub (`main` at the commit given in the
+Admin's report) at the time of the deploy. `admin.` also installs from `main`, so its next `sudo ./web-deploy.sh admin`
+takes this build too. Deploy `admin` only when the live Admin should have it. The live backend must be on API 0.33.0 or
+later for the FAQ desk.
 
 **2. Check the dev Admin's env** (`/var/www/dev.admin.playairplanegames.com/envVar/.env`). The FAQ desk needs the backend
 for roles:
