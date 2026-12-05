@@ -633,9 +633,22 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 
 ### §4.7 Marketplace (AD-MKT): in scope, affiliate links out (OI-02 decided 2026-11-26)
 
-- [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish). Backlog;
-      products wait on Josh Q16 (after the live site is up). No member-only items apart from the future discounts. The
-      rich text is sanitised in the Admin and again where the website renders it.
+- [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish).
+  - **Marketplace desk built 2026-12-05 (Backend API 0.38.0, local only).** `components/MarketplaceDesk.tsx`,
+    `lib/request/marketplace{,-routes}.ts`: import Josh's Bookshop sheet (dry run, then apply with its `planHash`; a
+    `plan_changed` 409 drops the report), category filter with published/total counts, paged product list, publish /
+    unpublish, feature / unfeature, override image from the published photos (or back to the Bookshop cover). Every edit
+    sends the version read; a conflict reloads and nothing is resent. Staff only, `ROLES_SOURCE=backend` only
+    (404 `MARKETPLACE_UNAVAILABLE` on mock roles). Status: 04, 06, 07 built; 01, 02, 05 partial (categories, products
+    and links come only from the sheet: the backend has no create, delete, rename or link-edit route); 03 backlog (text is
+    the client's, plain, changed only by re-import, backend brief M5). Anything more needs new Backend routes.
+  - `contracts/openapi.yaml` re-copied at Backend `a489df7` (0.38.0). The audit parser gained `refresh_reuse`,
+    `marketplace_import`, `marketplace_edit`; the FAQ contract pin moved to 0.38.0.
+  - Verification: typecheck clean; `npm test` 445/445 (new `tests/marketplace-routes.test.mjs`); `npm run build`
+    complete; eslint clean on the new files. **Not run against a backend with 0.38.0, and not walked in the browser**: the
+    Backend's local `.env` is not set up for the auth emulator, and with mock roles the desk is hidden.
+  - Original note: products waited on Josh Q16 (delivered 2026-12-04, 56 Bookshop books). No member-only items apart
+      from the future discounts.
   - **Client answers 2026-11-25 (CQ-2/CQ-8; brief `../docs/briefs/client-answers-2026-11-25.md` §1, §1.1, §5):**
     affiliate links only, **no checkout**; the site sells nothing but game items (the Pass). Josh can't set up
     affiliate programmes until the site is live, because retailers want to see it first. No products and no affiliate

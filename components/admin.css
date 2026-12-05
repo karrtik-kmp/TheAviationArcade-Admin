@@ -3096,3 +3096,56 @@
     transform: rotate(45deg);
   }
 }
+
+/* Marketplace desk (AD-MKT) */
+.marketplace-import,
+.marketplace-report,
+.marketplace-details {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+}
+.marketplace-import {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.marketplace-report p,
+.marketplace-details p {
+  margin: 0;
+}
+.marketplace-report ul {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+}
+.marketplace-warning {
+  color: var(--error);
+}
+.marketplace-filter {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.marketplace-filter select,
+.marketplace-details select {
+  max-width: 100%;
+}
+.marketplace-description {
+  white-space: pre-wrap;
+  max-width: 70ch;
+}
+.marketplace-pages {
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+.admin-app .status-badge + .status-badge {
+  margin-left: 6px;
+}
+@media (max-width: 640px) {
+  .marketplace-import {
+    grid-template-columns: 1fr;
+  }
+}

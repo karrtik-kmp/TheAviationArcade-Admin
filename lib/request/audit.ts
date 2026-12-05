@@ -54,6 +54,9 @@ export const auditActions = [
   "release_restore",
   "media_review",
   "role_self_activate",
+  "refresh_reuse",
+  "marketplace_import",
+  "marketplace_edit",
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 

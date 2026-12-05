@@ -85,7 +85,7 @@ export const invalid = (message: string) => new HttpError(400, message, codes.IN
 const tooLarge = () => new HttpError(413, "That request is too large.", codes.TOO_LARGE);
 
 /** Reads the body, cancelling as soon as it passes `limit`; a lying Content-Length cannot get past this. */
-async function readCounted(request: Request, limit: number) {
+export async function readCounted(request: Request, limit: number) {
   const reader = request.body?.getReader();
   if (!reader) return new Uint8Array(0);
   const chunks: Uint8Array[] = [];

@@ -13,6 +13,7 @@ const desks = [
   "Store",
   "Users",
   "FAQ",
+  "Marketplace",
   "Activity",
 ];
 

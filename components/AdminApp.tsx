@@ -42,6 +42,7 @@ import { StoreDesk } from "@/components/StoreDesk";
 import { UsersDesk } from "@/components/UsersDesk";
 import { ActivityDesk } from "@/components/ActivityDesk";
 import { PotdDesk } from "@/components/PotdDesk";
+import { MarketplaceDesk } from "@/components/MarketplaceDesk";
 import { useReviewCounts, type ReviewCounts } from "@/components/useReviewCounts";
 import { countText, type ReviewCountKey } from "@/lib/review-counts";
 import { saveBody, type PotdForm, type PotdItem } from "@/lib/potd-desk";
@@ -85,8 +86,8 @@ type Notice = { kind: "error" | "success"; text: string } | null;
 /** The desks an account may open: the view-only demo sees the sample drafts; mock roles have no backend desks. */
 function deskVisible(section: DeskSection, readOnly: boolean, manageRoles: boolean) {
   if (readOnly)
-    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Activity"] as DeskSection[]).includes(section);
-  return manageRoles || !(["Users", "Media", "Store", "Submissions"] as DeskSection[]).includes(section);
+    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Activity"] as DeskSection[]).includes(section);
+  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Submissions"] as DeskSection[]).includes(section);
 }
 const ranks = rankNames;
 
@@ -1028,6 +1029,9 @@ export function AdminApp({
                   )}
                   {section === "Users" && !readOnly && manageRoles && (
                     <UsersDesk sessionKey={user.sessionKey} onBlocked={blockAccess} />
+                  )}
+                  {section === "Marketplace" && !readOnly && manageRoles && (
+                    <MarketplaceDesk key={user.sessionKey} sessionKey={user.sessionKey} onBlocked={blockAccess} />
                   )}
                   {section === "FAQ" && (
                     // On the game backend (API 0.33.0); with mock roles there is no backend, so the desk explains.

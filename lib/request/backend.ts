@@ -44,7 +44,13 @@ export class BackendError extends Error {
  * Per-call options. `idempotencyKey` is sent as `Idempotency-Key` and `rightsStatement` as
  * `X-Rights-Statement`, each only when given and valid (an invalid one throws before any request).
  */
-export type SendOptions = { idempotencyKey?: string; rightsStatement?: "v1_own" | "v1_authorised"; timeoutMs?: number };
+export type SendOptions = {
+  idempotencyKey?: string;
+  rightsStatement?: "v1_own" | "v1_authorised";
+  timeoutMs?: number;
+  /** Sent as `X-File-Name` (an import's audit row); the caller passes it already cut to printable ASCII. */
+  fileName?: string;
+};
 const idempotencyKeyPattern = /^[A-Za-z0-9_-]{1,128}$/;
 
 export type BackendClient = {
@@ -96,6 +102,7 @@ export function backendClient(
     if (body !== undefined) headers["Content-Type"] = contentType;
     if (send.idempotencyKey !== undefined) headers["Idempotency-Key"] = send.idempotencyKey;
     if (send.rightsStatement !== undefined) headers["X-Rights-Statement"] = send.rightsStatement;
+    if (send.fileName) headers["X-File-Name"] = send.fileName;
     let response: Response;
     try {
       response = await call(`${base}${path}`, {

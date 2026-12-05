@@ -28,6 +28,7 @@ export type DeskSection =
   | "Store"
   | "Users"
   | "FAQ"
+  | "Marketplace"
   | "Activity";
 
 /** A section with no desk yet: its page lists the area's requirements and what blocks each. */
@@ -36,7 +37,6 @@ export type PlannedSection =
   | "Content databases"
   | "Progression"
   | "First Class Pass"
-  | "Marketplace"
   | "Player tools"
   | "Website content";
 
@@ -157,18 +157,16 @@ export const srsAreas: SrsArea[] = [
     id: "marketplace",
     ref: "§4.7",
     title: "Marketplace",
-    summary: "The affiliate marketplace the website shows.",
-    desks: [],
-    planned: "Marketplace",
-    waitsOn: "Client content (website CQ-2). Product text is sanitised here and again where the website renders it.",
+    summary: "The affiliate marketplace the website shows: affiliate links only, no checkout.",
+    desks: ["Marketplace"],
     requirements: [
-      { id: "AD-MKT-01", text: "Manage product categories", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-02", text: "Manage products", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-03", text: "Edit product text in a rich content editor", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-04", text: "Manage product images", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-05", text: "Manage affiliate links", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-06", text: "Mark featured products", status: "blocked", note: "Client content" },
-      { id: "AD-MKT-07", text: "Publish and unpublish products", status: "blocked", note: "Client content" },
+      { id: "AD-MKT-01", text: "Manage product categories", status: "partial", note: "Categories come from the Bookshop sheet; no rename or reorder route (API 0.38.0)." },
+      { id: "AD-MKT-02", text: "Manage products", status: "partial", note: "Bookshop sheet import with a dry run; no single create or delete." },
+      { id: "AD-MKT-03", text: "Edit product text in a rich content editor", status: "backlog", note: "Text is the client's, plain, and changes only by re-import (backend brief M5)." },
+      { id: "AD-MKT-04", text: "Manage product images", status: "built", note: "The Bookshop cover, or an override from the published photos." },
+      { id: "AD-MKT-05", text: "Manage affiliate links", status: "partial", note: "Links come from the sheet and are checked by the backend; no edit route." },
+      { id: "AD-MKT-06", text: "Mark featured products", status: "built" },
+      { id: "AD-MKT-07", text: "Publish and unpublish products", status: "built" },
     ],
   },
   {

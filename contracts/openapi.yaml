@@ -1,10 +1,87 @@
 openapi: 3.1.0
 info:
   title: Airplane Games backend API
-  version: 0.33.0
+  version: 0.38.0
   description: |
     Contract for the Unity client. The code is the source of truth; `test/openapi.e2e.test.ts` fails when
     this file and the code drift (routes, error codes, enums, sample responses).
+
+    **Changelog 0.38.0 (Marketplace, docs/plans/marketplace.md; migration 0036).** Additive. New tag `marketplace`: the staff import of the
+    client's Bookshop sheet (`POST /v1/admin/marketplace/imports`, dry run + confirm), `GET /v1/admin/marketplace/categories`,
+    `GET /v1/admin/marketplace/products`, `PATCH /v1/admin/marketplace/products/{id}` (publish, feature, override image; no text edits),
+    and the anonymous reads `GET /v1/public/marketplace/categories`, `GET /v1/public/marketplace/products` and
+    `GET /v1/public/marketplace/products/{idOrSlug}`. New audit actions `marketplace_import`, `marketplace_edit`. The sheet's `<script>`
+    widget is never stored or returned; the website builds the Bookshop iframe from `bookshop.affiliateId` + `isbn`.
+
+    **Changelog 0.37.0 (dealer contract v2: hard cap, repeats, Airport Spotter; docs/plans/dealer-v2.md; migration 0035).** **BREAKING for
+    `POST /v1/admin/content/{module}/trip-coverage` (a staff route nothing calls yet; the website must re-copy this file):** each entry of
+    `ranks[]` is now `{ rank, flights, distinct, constraintHeld }` and `dealable` is gone. `flights` is 10, or 0 when nothing at the own
+    rank or below can be dealt; `distinct` is the number of different questions in the Trip (below 10 the Trip repeats questions to fill
+    its ten Flights); `constraintHeld` is false when the per-airport or distinct-answer limit had to relax. Code Search reports
+    `flights = distinct =` boards at the rank (short boards stay client mode, never repeats) and `constraintHeld: true`. The `policy` enum
+    is now `capped` (Aircraft Identifier), `capped-distinct-answer` (Military), `capped-per-airport` (Airport Spotter) and `grid-draw.v1`;
+    `lower-ranks` and `nearest-ranks` are gone. `airport-spotter` now answers instead of 404. **Release gate (Military upload):** the
+    coverage check refuses only a rank with no approved question at its rank or below (422 `content_invalid`, one reason per rank); a thin
+    pool is no longer refused (staff see `distinct` under 10 on the coverage route), and a pool with no Trainee question is now refused.
+    New releases store the rule `capped-distinct-answer`; migration 0035 widens the `deal_rule` CHECK, and older releases keep
+    `nearest-ranks`. The release request and response shapes are unchanged. Dealer contract `contracts/dealer.v2.json` replaces
+    `dealer.v1.json`. No game route changes.
+
+    **Changelog 0.36.0 (the Admin's session cookies and refresh-token store; docs/plans/admin-session-refresh.md; ADDITIVE for the game
+    and for every existing client; migration 0034).** **Session cookies on every Admin route:** the `firebaseSessionCookie` scheme is now
+    an alternative on every `/v1/admin` operation except `GET /v1/admin/me` (accounts, audit, content, documents, editorial, media
+    including review, publish and withdraw, role requests, store products, purchases and entitlements), plus the new register route.
+    No other `/v1/me/*` route takes a cookie. **24 h authority cap:** a session cookie whose lifetime (`exp - iat`) is over 86,400 s, or
+    has no lifetime, loses the `admin` role for that request (the account's row is untouched; `GET /v1/me/roles` still lists it). On an
+    admin-only route that answers 401 `unauthorized` (sign in again); on a route that also admits a photographer (the media desk) the
+    request continues as a non-admin: it passes only with an active `photographer` role, else 403 `forbidden`. ID tokens are not capped.
+    **Register:** `POST /v1/me/admin-refresh-families` (`registerAdminRefreshFamily`) records one refresh-token family at Admin
+    sign-in; the bearer must be a session cookie living 24 h or less (an ID token or a longer cookie is 401); a blocked account and the
+    shared demo account are 403; a duplicate family id or token hash is 409 new code `family_exists`. **Internal routes (tag `internal`,
+    for the Admin's server only):** `POST /v1/internal/admin-refresh/rotate`, `POST /v1/internal/admin-refresh/envelope` and
+    `POST /v1/internal/admin-refresh/families/{familyId}/revoke`. They answer only to a loopback caller with no proxy header and the
+    right `X-Internal-Key`; every other caller gets 404, as if the routes did not exist. A refused rotate or envelope call is 401 with a
+    `reason` beside `error`. New audit action `refresh_reuse` (actor `system:admin-refresh`). Migration 0034 adds two tables and widens
+    the audit CHECK. The Backend never decrypts the envelope and never mints a token.
+
+    **Changelog 0.35.0 (Apple accounts and Firebase session cookies for the website; user ruling 2026-11-27;
+    docs/plans/session-cookies.md; ADDITIVE: no request, response or game behaviour changes).** **Apple:** an `apple.com` ID token
+    (`sign_in_provider: apple.com`) is an account like email/password and Google (it can buy and, with a verified email, submit
+    photos; landed in 696fe9e). An `anonymous` token whose `firebase.identities` hold `apple.com` (besides `email` or
+    `google.com`) is a linked account whatever `FIREBASE_ANONYMOUS_PLAYERS` says. **Session cookies (website only):** the website
+    may send a Firebase session cookie value as `Authorization: Bearer` (new security scheme `firebaseSessionCookie`), accepted
+    ONLY on nine operations: `getMyRoles` (`GET /v1/me/roles`), `requestPhotographerRole` (`POST /v1/me/roles/photographer`),
+    `getProgress` (`GET /v1/me/progress`), `listMedia` (`GET /v1/admin/media`), `getMedia` (`GET /v1/admin/media/{mediaId}`),
+    `uploadMedia` (`POST /v1/admin/media`), `uploadMediaVersion` (`POST /v1/admin/media/{mediaId}/versions`), `editMedia`
+    (`PATCH /v1/admin/media/{mediaId}`) and `stateMediaRights` (`PUT /v1/admin/media/{mediaId}/rights`); each lists both schemes
+    as alternatives. Any other route answers 401 `unauthorized` to a session cookie (review, publish and withdraw stay ID-token
+    only). A cookie has issuer `https://session.firebase.google.com/<projectId>`, the same audience, RS256, and a lifetime of at most
+    14 days; providers `password`, `google.com` and `apple.com` only (a guest or a linked-anonymous cookie is 401, flag or not).
+    The server checks the account on every request (Firebase Admin lookup, cached up to 60 s): a disabled, unknown or revoked account
+    (`auth_time` before the account's `validSince`) is 401, and a disable or revoke can take up to 60 s to bite. Fail closed with
+    503 `auth_unavailable`: Google (keys or account lookup) unreachable or slow, `Retry-After: 5`; or no Firebase Admin credential
+    configured on the server, `Retry-After: 60`. The worst case for one request is about 6 s (3 s key refresh plus 3 s lookup).
+    Cookie requests count against the same per-principal rate limit. Game ID tokens and every other behaviour are unchanged.
+
+    **Changelog 0.34.0 (server-backed guests and Callsigns, user rulings 2026-11-26; docs/plans/guest-callsign.md; requests ADDITIVE,
+    RESPONSES BREAKING for strict `PUT /v1/me` readers and strict error parsers; migration 0033).** **Guests:** with
+    `FIREBASE_ANONYMOUS_PLAYERS=true` (local and hosted dev) a Firebase Anonymous token (`sign_in_provider: anonymous`, no `email` /
+    `google.com` entry in `firebase.identities`) is a player like any other; with it off (the default) such a token is 401 as before.
+    An `anonymous` token whose identities DO hold `email` or `google.com` is a linked account whatever the flag says (the uid is kept on
+    link, so the principal and all progress stay). A guest's first `PUT /v1/me` counts against a per-IP limit of new guests (default 20
+    per hour; IPv6 per /64): over it the answer is 429 `rate_limited` with `Retry-After` and nothing is written. Guests get the new code
+    **403 `account_required`** on `POST /v1/purchases`, `POST /v1/shop/miles-hint-pack` and `POST /v1/me/roles/photographer` (link the
+    account first; nothing is written). **`PUT /v1/me`** (200 and 201) now returns the new schema `SignInEnvelope` = `{ progress,
+    profile }`; `profile` is `PlayerProfile` `{ callsign, guest }` (`callsign` null until claimed: show the Callsign screen). Progress,
+    `ProgressEnvelope` (progress, active-rank) and the UGS copy are unchanged. **Callsigns:** new routes `GET
+    /v1/callsigns/{value}/availability` (200 `CallsignAvailability` `{ value, normalized, available, status }`, `status` one of
+    `available | yours | taken | reserved | invalid`; an invalid value is 200, never an error) and `POST /v1/callsigns/claim` (body
+    `CallsignClaimRequest` `{ callsign }`; 200 `CallsignClaim` `{ callsign, claimedAt, changed }`). The retired Worker's paths and
+    availability fields are kept; its `deviceId` body field is gone (identity comes from the token: a body naming it is 400). Rules:
+    trim, then 3-16 ASCII letters or digits, stored upper case, unique across players ignoring case; a few names are reserved; the
+    first claim and the first change are free, later changes need 30 days since the last change. New error codes `account_required`
+    (403), `callsign_invalid` (422), `callsign_taken` (409, held by another player or reserved) and `callsign_change_too_soon` (409,
+    body `CallsignChangeTooSoon` with root `changeableAt`). Deleting the player frees the Callsign.
 
     **Changelog 0.33.0 (FAQ managed in the CMS, client request 2026-11-26; docs/plans/faq-cms.md; ADDITIVE for the game and for every
     request; migration 0032).** The website FAQ becomes a SITE document named `faq` (format `faq.v1`: categories of question and answer
@@ -113,7 +190,7 @@ info:
     **Changelog 0.27.0 (Aircraft Identifier import, slice I3; docs/plans/demo-seed.md; staff-only, no change for the game, no API schema change; migration 0025 only widens `media_imports.source_system` for the operator demo seed).**
     Built: the module `identifier` (commercial Aircraft Identifier) becomes importable, exportable, listable and editable on the
     existing `/v1/admin/content/{module}/...` routes (imports, export, items, item edit, retire, restore, media link), and
-    `POST .../identifier/trip-coverage` now answers (policy `lower-ranks`). No new route and no schema change. Its ids come from the
+    `POST .../identifier/trip-coverage` now answers (policy `lower-ranks`, since 0.37.0 `capped`). No new route and no schema change. Its ids come from the
     sheet (the corrected photo file's stem, `ai-a<N>`, plus `-<k>` for the k-th kept question on one photo), not from a sequence:
     the client's sheet gives `ai-a1`..`ai-a31` without `ai-a8` and `ai-a14` and with `ai-a11-2` and `ai-a18-2`, the same ids Unity
     imports. The release routes stay Military-only (404 for `identifier`).
@@ -143,8 +220,8 @@ info:
     selection (409 `version_conflict` otherwise: "Packages changed since this preview"). Every chosen item must be `approved` and not
     stale (item `version` equals `prep_version`) and must have a linked photo (`mediaId`) whatever its `photoSource`: that photo must be
     PUBLISHED and not owned by the shared demo account, and no two items may share a photo file (`sha256`). A Trip must be fillable at
-    every rank by the backend dealer over the chosen items (`nearest-ranks`; the website's own-rank rule is not the gate, see
-    `ownRankCounts`). Every reason is listed in `errors[]` (422 `content_invalid`). A selection that repeats an id or names a retired item
+    every rank by the backend dealer over the chosen items (`nearest-ranks` when this was written, since 0.37.0 `capped-distinct-answer`:
+    only a rank with no question at its rank or below is refused; the website's own-rank rule is not the gate, see `ownRankCounts`). Every reason is listed in `errors[]` (422 `content_invalid`). A selection that repeats an id or names a retired item
     is 422 `content_invalid`; an id the module does not store is 422 `unknown_item_ids`. A basis equal to the CURRENT release's is 409
     `nothing_to_publish` (it already exists; the same basis as an older release is allowed). An upload freezes, per item, the item
     version, rank, Card key, the photo's media version, file hash and credit, and the question as it would be dealt; a missing Card key is
@@ -411,6 +488,8 @@ info:
       instead of a build number and is exempt. That is a compatibility label, not a credential: the token is still verified, and the app
       must never send it.
     - Retry guidance: 503 and 429 carry `Retry-After` (seconds). Never retry any other 4xx unchanged.
+    - A session cookie that lives more than 24 h (or has no lifetime) carries no `admin` authority (0.36.0): 401 on admin-only routes, 403
+      on routes that also admit a photographer unless the caller holds `photographer`.
     - Admin routes (`/v1/admin/*`, tag `admin`) need the `admin` role and are called by the website admin, not the
       app: the verified principal must hold an ACTIVE `admin` row in the backend's `account_roles` table and the token's
       email must be verified (403 `forbidden` otherwise; Backend ADR-0002). Roles are read on every request, so a revoke
@@ -444,6 +523,10 @@ tags:
     description: Images with their licence, rights statement and description; upload, edit and publish for staff; batch reads of published images (signed-in and guest).
   - name: editorial
     description: Staff editorial desks (Aircraft Identifier, Plane of the Day) and the public Plane of the Day read.
+  - name: marketplace
+    description: Affiliate-only Marketplace products (no checkout); the staff Bookshop import and desk, and the public reads.
+  - name: internal
+    description: The Admin's refresh-token routes. Loopback and `X-Internal-Key` only; 404 otherwise. Not for the game or the browser.
 
 paths:
   /v1/health:
@@ -486,9 +569,13 @@ paths:
       operationId: signIn
       summary: Sign-in handshake
       description: |
-        Call after every Firebase sign-in. Creates the player on first call (201), otherwise 200.
-        Idempotent. No request body. Every call also makes sure the account holds the informational `player` role (inserted
-        once, audited once; a revoked row is left as it is).
+        Call after every Firebase sign-in, and again right after a guest links an account. Creates the player on first call (201),
+        otherwise 200. Idempotent. No request body. Every call also makes sure the account holds the informational `player` role
+        (inserted once, audited once; a revoked row is left as it is). Firebase Anonymous guests are players too when the server runs
+        with `FIREBASE_ANONYMOUS_PLAYERS=true` (0.34.0): a guest's FIRST call counts against the per-IP limit of new guests (429
+        `rate_limited` with `Retry-After`, nothing written); later calls, and every account's calls, are never counted. A call with
+        an account token clears the server's guest mark on a row a guest created (the link kept the uid). The response carries the
+        `profile` (Callsign and guest flag) beside the progress.
       parameters:
         - $ref: "#/components/parameters/XClientVersion"
       responses:
@@ -499,15 +586,15 @@ paths:
             Cache-Control: { $ref: "#/components/headers/NoStore" }
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/ProgressEnvelope" }
+              schema: { $ref: "#/components/schemas/SignInEnvelope" }
         "201":
-          description: Player created at zero, with the 5 starter hints.
+          description: Player created at zero, with the 5 starter hints and no Callsign.
           headers:
             X-Request-Id: { $ref: "#/components/headers/XRequestId" }
             Cache-Control: { $ref: "#/components/headers/NoStore" }
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/ProgressEnvelope" }
+              schema: { $ref: "#/components/schemas/SignInEnvelope" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "413": { $ref: "#/components/responses/BodyRejected" }
         "415": { $ref: "#/components/responses/BodyRejected" }
@@ -536,6 +623,96 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
+  /v1/callsigns/{value}/availability:
+    get:
+      tags: [player]
+      operationId: checkCallsignAvailability
+      summary: Is this Callsign free?
+      description: |
+        0.34.0. Any signed-in caller, guest or account; needs no player row. The usual per-principal rate limit applies (the app
+        debounces typing by 500 ms). Never an error for the value itself: a value that breaks the format is 200 with `status: invalid`.
+        `yours` means the caller already holds it. Matching ignores case.
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: The typed value, URL-encoded. Longer than 64 characters is `invalid` (and echoed cut to 64).
+          schema: { type: string }
+        - $ref: "#/components/parameters/XClientVersion"
+      responses:
+        "200":
+          description: The verdict.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CallsignAvailability" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "426": { $ref: "#/components/responses/ClientUpdateRequired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/callsigns/claim:
+    post:
+      tags: [player]
+      operationId: claimCallsign
+      summary: Claim or change my Callsign
+      description: |
+        0.34.0. Any signed-in player, guest or account (call `PUT /v1/me` first). The value is trimmed, checked (3 to 16 ASCII letters
+        or digits) and stored upper case, unique across players ignoring case. Claiming the value the caller already holds is 200
+        `changed: false` and writes nothing (safe to retry). The first claim is free, and so is the first change; after that a change
+        needs 30 days since the last change (409 `callsign_change_too_soon` with `changeableAt`). A Callsign is a profile field: no
+        progress `version` bump, not in Progress or the UGS copy. It survives a guest's link (same uid) and is freed when the player is
+        deleted. Idempotency-Key is not used.
+      parameters:
+        - $ref: "#/components/parameters/XClientVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CallsignClaimRequest" }
+      responses:
+        "200":
+          description: "Claimed or changed (`changed: true`), or already held (`changed: false`)."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CallsignClaim" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/PlayerNotFound" }
+        "409":
+          description: |
+            `callsign_taken`: another player holds it (any case), or it is reserved. `callsign_change_too_soon`: the Callsign changed less
+            than 30 days ago; the body is `CallsignChangeTooSoon`. Nothing is written.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [callsign_taken, callsign_change_too_soon]
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/Error" }
+                  - { $ref: "#/components/schemas/CallsignChangeTooSoon" }
+        "413": { $ref: "#/components/responses/BodyRejected" }
+        "415": { $ref: "#/components/responses/BodyRejected" }
+        "422":
+          description: The value breaks the format (3 to 16 ASCII letters or digits after trimming).
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [callsign_invalid]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "426": { $ref: "#/components/responses/ClientUpdateRequired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
   /v1/me/roles:
     get:
       tags: [roles]
@@ -544,6 +721,9 @@ paths:
       description: |
         Any signed-in caller. Every role row of the caller in any state (`player`, `photographer`, `admin`, in that order). A
         `pending`, `rejected`, `revoked` or `blocked` row grants nothing. No query parameters (any is 400).
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The caller's rows (empty before the first `PUT /v1/me`).
@@ -571,6 +751,9 @@ paths:
         `changed: true`, audit action `role_self_activate`, `decidedBy` = the caller); an `active` row is never touched (200,
         `changed: false`). An account whose `photographer` row is `blocked` gets 403 `forbidden` and nothing is written (a block is
         per principal, never matched by email); so does the shared demo account.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Already `active`; nothing changed.
@@ -590,10 +773,76 @@ paths:
               schema: { $ref: "#/components/schemas/PhotographerRequestResult" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { $ref: "#/components/responses/Forbidden" }
+        "403":
+          description: |
+            `account_required`: the caller is a Firebase Anonymous guest (0.34.0; link the account first). `forbidden`: the token's email
+            is not verified, the account is blocked, or it is the shared demo account. Nothing is written.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [forbidden, account_required]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "413": { $ref: "#/components/responses/BodyRejected" }
         "415": { $ref: "#/components/responses/BodyRejected" }
         "426": { $ref: "#/components/responses/ClientUpdateRequired" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/me/admin-refresh-families:
+    post:
+      tags: [roles]
+      operationId: registerAdminRefreshFamily
+      summary: Register an Admin refresh-token family (Admin sign-in)
+      description: |
+        For the Admin's server at sign-in. The bearer must be a Firebase **session cookie** whose lifetime (`exp - iat`) is 24 h or
+        less; an ID token, a longer cookie or no lifetime is 401 (checked before the body is validated). The cookie is verified like any
+        other, revocation included. The principal comes from the cookie, never from the body. The shared demo account and an account
+        whose `photographer` row is `blocked` are 403 `forbidden`. Strict body: `familyId` a UUID (stored lower case), `tokenHash`
+        the lower-case hex SHA-256 of the 32 decoded token bytes, `envelope` canonical unpadded base64url of 1 to 4096 bytes (opaque to
+        the Backend: it is never decrypted), `absoluteExpiresAt` an ISO time with offset, in the future and at most 14 days and 5 minutes
+        ahead (otherwise 400). The first idle deadline is two days ahead, never past `absoluteExpiresAt`. A principal keeps at most 20
+        active families; past that the oldest is revoked (`evicted`). A duplicate `familyId` or `tokenHash` is 409 `family_exists`;
+        nothing is written. Needs no `X-Client-Version`.
+      security:
+        - firebaseSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRefreshRegisterRequest" }
+      responses:
+        "201":
+          description: The family is recorded.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRefreshRegistered" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: "`forbidden`: the account is blocked, or it is the shared demo account. Nothing is written."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [forbidden]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: "`family_exists`: that `familyId` or `tokenHash` is already stored. Nothing was written."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [family_exists]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413": { $ref: "#/components/responses/BodyRejected" }
+        "415": { $ref: "#/components/responses/BodyRejected" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
@@ -608,6 +857,9 @@ paths:
         `GET /v1/me/logbook`, not here (contract round 2).
       parameters:
         - $ref: "#/components/parameters/XClientVersion"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Progress.
@@ -1391,6 +1643,7 @@ paths:
               schema: { $ref: "#/components/schemas/PurchaseResponse" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AccountRequired" }
         "404": { $ref: "#/components/responses/PlayerNotFound" }
         "409":
           description: Fewer than 5,000 Miles.
@@ -1473,6 +1726,7 @@ paths:
               schema: { $ref: "#/components/schemas/StorePurchaseResponse" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/AccountRequired" }
         "404": { $ref: "#/components/responses/PlayerNotFound" }
         "409":
           description: |
@@ -1577,6 +1831,9 @@ paths:
       description: |
         Admin only. All products in any status, with `title` (a staff label, never shown to players), `demo`, `status` and the
         `version` the edit routes check. Exempt from the client version gate.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Every product.
@@ -1612,6 +1869,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminStoreProductRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The product as it is now (an edit, or no change).
@@ -1680,6 +1940,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/StoreProductVersionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The product as it is now.
@@ -1723,6 +1986,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/StoreProductVersionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The product as it is now.
@@ -1798,6 +2064,9 @@ paths:
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: A page of purchases (possibly none).
@@ -1826,6 +2095,9 @@ paths:
         player; 400 for a malformed principal or any query parameter. Exempt from the client version gate.
       parameters:
         - $ref: "#/components/parameters/AccountPrincipal"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The player's entitlements.
@@ -1971,6 +2243,9 @@ paths:
         `changes.attributionText`, `changes.sourceUrl` and `changes.licenceUrl`; staff typed `note` on role and content writes,
         `changes.description` on `content_publish`, `diff` values and `fileName`. `actor` is a principal, never an email or a name.
         Exempt from the client version gate.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The newest audit events.
@@ -2011,6 +2286,9 @@ paths:
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: A page of rows.
@@ -2048,6 +2326,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/RoleDecisionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The row as it is now.
@@ -2087,6 +2368,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/RoleDecisionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The row as it is now.
@@ -2127,6 +2411,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/RoleDecisionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The row as it is now.
@@ -2179,6 +2466,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminGrantRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The row as it is now.
@@ -2217,6 +2507,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/AdminEmailEditRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The row as it is now.
@@ -2279,10 +2572,14 @@ paths:
         Two kinds of file. A **client sheet** has no `Id` column (the client's own spreadsheet) and is
         authoritative: each row is matched to a stored item by its natural key (Military: the trimmed `file`
         value, exact match); unmatched rows are created with the next free id (`mil-a<highest + 1>`, in sheet
-        order; into an empty module that is simply row order, `mil-a1`...); a matched row whose rank or data
+        order; into an empty module that is row order, and for Military Unity's row number, below); a matched row whose rank or data
         differ is updated (version + 1, source `client_sheet`); stored items the file no longer lists are
-        retired (status `retired`, version + 1); a retired item listed again comes back as `approved`. A missing
-        or repeated `file` value is a row error, into an empty module too (never guessed). An **admin
+        retired (status `retired`, version + 1); a retired item listed again comes back as `approved`. A missing or
+        repeated `file` value is a row error, into an empty module too (never guessed), with one exception: a
+        Military client-sheet row with answers but no `file` is left out with a `warning` naming its Unity number
+        (no `id`). Into an empty module Military rows are created as `mil-a<P>`, Unity's row number (P = the sheet row
+        counted from the first non-blank row under the header; blank, placeholder and left-out rows use up a number),
+        so a left-out row's number stays unused. An **admin
         export** has an `Id` column (our export, edited): the id is the identity; without a `Version` a new
         id is created, identical content is unchanged and different content is a conflict; with a `Version`
         the id must exist at exactly that version, then it is updated (version + 1, source `admin`) or
@@ -2327,6 +2624,9 @@ paths:
         content:
           application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
             schema: { type: string, format: binary }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: A dry-run plan, a dry run that would replay the latest import, or a replay of it.
@@ -2421,11 +2721,15 @@ paths:
       operationId: contentTripCoverage
       summary: Trip coverage of a module's content
       description: |
-        Admin only. For each rank, how many Flights a Trip would hold if dealt from the module's **approved**
-        items (draft or retired items are not counted), capped at `flightsPerTrip`; below that the content
-        cannot fill a Trip at that rank. Computed by the same dealer the dealer contract publishes, under the
-        module's deal policy, over the items in natural id order. An item without a photo (blank `sourceFile`
-        for Military) is not dealable. Read-only; answers 200, not 201.
+        Admin only. For each rank, what a Trip would hold if dealt from the module's **approved** items (draft
+        or retired items are not counted): `flights` (10, or 0 when no item at the rank or below is dealable),
+        `distinct` (different questions in the Trip; below `flightsPerTrip` the Trip repeats questions to fill
+        its ten Flights) and `constraintHeld` (false when the per-airport or distinct-answer limit had to relax).
+        Computed by the same dealer the dealer contract (`dealer.v2.json`) publishes, under the module's deal
+        policy, over the items in natural id order; a Trip never takes a question above the pilot's rank. An item
+        without a photo (blank `sourceFile` for Military) is not dealable. Code Search (policy `grid-draw.v1`)
+        reports the boards at the rank in `flights` and `distinct` (capped at ten, never repeated) and
+        `constraintHeld` true. Read-only; answers 200, not 201.
 
         `itemIds` (optional, at most 2000, each 1 to 64 characters) restricts the count to those items, for
         "what if only these were live". A repeated id counts once. An id the module does not store at all is
@@ -2433,8 +2737,8 @@ paths:
         empty body, `{}` and `{ "itemIds": [] }` are valid (the last counts nothing). Any other field is 400.
 
         Only modules with a content mapping AND a deal policy answer (today `aircraft-identifier-military`,
-        `identifier` and `code-search`, whose policy is `grid-draw.v1`: boards at the rank, capped at ten); any other module is 404 `not_found` (`airport-spotter` is importable but has no deal policy yet, so it is
-        404 here). Order of checks: auth (401, 403), body size (413), body validation
+        `airport-spotter`, `identifier` and `code-search`, whose policy is `grid-draw.v1`: boards at the rank, capped at ten); any other
+        module is 404 `not_found`. Order of checks: auth (401, 403), body size (413), body validation
         (400, then 415), and only then the module (404): a bad body for an unmapped module is 400, not 404.
       parameters:
         - $ref: "#/components/parameters/ContentModule"
@@ -2443,6 +2747,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/TripCoverageRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Coverage per rank, in rank order.
@@ -2508,6 +2815,9 @@ paths:
         included (see `status`).
       parameters:
         - $ref: "#/components/parameters/ContentModule"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Items.
@@ -2552,6 +2862,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentItemEditRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now. `changed: false` means nothing was written (no version bump, no audit row)."
@@ -2616,6 +2929,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentItemVersionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now. `changed: false` means nothing was written (no version bump, no audit row)."
@@ -2670,6 +2986,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentItemVersionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now. `changed: false` means nothing was written (no version bump, no audit row)."
@@ -2720,6 +3039,9 @@ paths:
         linked image, `med-<n>`, or blank) are informational and are ignored on import; an export never retires anything.
       parameters:
         - $ref: "#/components/parameters/ContentModule"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The spreadsheet.
@@ -2748,6 +3070,9 @@ paths:
         version players are served (`publishedVersion`, null for `clipper-cards` before it was first sealed), the draft
         revision (`draftVersion`, 0 = no draft yet), whether a publish would change anything and the pending edits.
         Nothing here is visible to players until it is published.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The three documents.
@@ -2818,6 +3143,9 @@ paths:
         content:
           application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
             schema: { type: string, format: binary }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "A dry-run plan, or an apply of a sheet that changes nothing (`applied: false`)."
@@ -2912,6 +3240,9 @@ paths:
         differs per host), so identical content has the same digest on every host. `sourceHost` is the host of this request,
         informational only. Answers with `Content-Disposition: attachment; filename="faq-v<sourceVersion>.json"`. 404 `not_found`
         before the first publish.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The export file.
@@ -2962,6 +3293,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/FaqImportRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The draft after the import (without `body`; read the draft for the preview), as `PATCH` returns it.
@@ -2997,6 +3331,9 @@ paths:
         until the first publish. The FAQ is not in `GET /v1/admin/content/documents`.
       parameters:
         - $ref: "#/components/parameters/ContentDocumentNamePath"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The draft and the preview.
@@ -3059,6 +3396,9 @@ paths:
                 - { $ref: "#/components/schemas/ClipperCardsDraftEdit" }
                 - { $ref: "#/components/schemas/AircraftTagsDraftEdit" }
                 - { $ref: "#/components/schemas/FaqEditRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The draft after the edit (without `body`; read the draft for the preview).
@@ -3100,6 +3440,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentDraftVersion" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The draft after the discard.
@@ -3161,6 +3504,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentPublishRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "201":
           description: Published.
@@ -3245,6 +3591,9 @@ paths:
             schema: { type: string, format: binary, maxLength: 5242880 }
           image/png:
             schema: { type: string, format: binary, maxLength: 5242880 }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Replay of an `Idempotency-Key` this caller already used with the same bytes; the item as it stands now.
@@ -3326,6 +3675,9 @@ paths:
           in: query
           required: false
           schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: A page of items.
@@ -3354,6 +3706,9 @@ paths:
         No query parameters. Exempt from the client version gate.
       parameters:
         - $ref: "#/components/parameters/MediaIdPath"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The item.
@@ -3427,6 +3782,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MediaEditRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The item as it is now.
@@ -3514,6 +3872,9 @@ paths:
             schema: { type: string, format: binary, maxLength: 5242880 }
           image/png:
             schema: { type: string, format: binary, maxLength: 5242880 }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Replay of an `Idempotency-Key` this caller already used for the same operation, item and bytes; the item as it stands now.
@@ -3594,6 +3955,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MediaRightsRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The item as it is now.
@@ -3670,6 +4034,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MediaReviewRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now (`review` set, replaced, or null after `decision: null`)."
@@ -3719,6 +4086,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MediaRevisionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The item as it is now.
@@ -3773,6 +4143,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/MediaRevisionRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The item as it is now.
@@ -3814,6 +4187,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentItemMediaRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now (with `mediaId`). `changed: false` means nothing was written."
@@ -3880,6 +4256,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ContentItemPreparationRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now. `changed: false` means nothing was written."
@@ -3933,6 +4312,9 @@ paths:
         (number descending) and `ownRankCounts` (per rank, non-retired items whose preparation is approved and current; non-blocking, C13).
       parameters:
         - $ref: "#/components/parameters/ContentModule"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The pointer, the releases and the counts.
@@ -3958,7 +4340,9 @@ paths:
         retire. `basis` must be the sorted `<id>:<version>` of the chosen items joined by `,`. Takes the release try-lock, then the module
         write lock. Every chosen item must be approved and current (not stale), have a linked photo whatever its `photoSource`, whose
         photo is published (read FOR SHARE in id order) and not demo-owned; no two items may share a photo file; and the backend dealer
-        (`nearest-ranks`) must be able to fill a Trip at every rank from the chosen items, computed in the same transaction. A missing
+        (`capped-distinct-answer`, the rule stored on the release; releases before 0.37.0 hold `nearest-ranks`) must be able to deal a Trip
+        at every rank from the chosen items, computed in the same transaction: a rank with no chosen question at its rank or below is
+        refused, one reason per rank (a thin pool is not refused; the Trip repeats questions). A missing
         Card key is frozen into the release row only; the item and its version are never touched. One `release_create` audit row
         (`{ release, itemCount, basis }`).
       parameters:
@@ -3968,6 +4352,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ReleaseUploadRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "201":
           description: The new release, status `uploaded`.
@@ -4034,6 +4421,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ReleasePointerRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The pointer and the newest releases as they are now.
@@ -4091,6 +4481,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/ReleasePointerRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: The pointer and the newest releases as they are now.
@@ -4212,6 +4605,364 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
+  /v1/admin/marketplace/imports:
+    post:
+      tags: [marketplace]
+      operationId: importMarketplaceBookshop
+      summary: Import the client's Bookshop sheet into the Marketplace
+      description: |
+        Admin only (docs/plans/marketplace.md). The body is the client's Bookshop sheet, raw `.xlsx` (at most 5 MB; the same unpack
+        and cell-reference guards as the content import). The first worksheet is read; its header is `Title`, `Author`, `Category`,
+        `Subcategory`, `Affiliate Link`, `Image`, `Description` (any order, case-insensitive).
+
+        Each row is checked and a bad row is **rejected** (listed in `rejected`, the rest still import): every cell must be text;
+        Title, Author, Category, Subcategory, Affiliate Link and Description are required and plain text (no `<tag`, `<!`, `<?` or
+        `</`, no control characters; only the Description may hold line breaks and tabs); the link must be
+        `https://bookshop.org/a/<affiliate id>/<ISBN-13>` with a valid ISBN-13 checksum; the Image cell (Bookshop's widget
+        `<script>`) must carry exactly one `data-sku` equal to that ISBN; an ISBN repeated in the sheet is rejected after its
+        first row. **The Image cell is never stored or returned**: only the ISBN is compared. Cells are trimmed; `\r\n` becomes `\n`.
+
+        Rows are upserted by ISBN. A new ISBN is a new product, **unpublished and not featured**, with a slug set once
+        (`<title>-<isbn>`, never changed by a later import). A known ISBN is updated when its title, author, category, link or
+        description differ (`version` + 1); `published`, `featured` and the image are never touched by an import. Products missing
+        from the sheet stay as they are (counted in `notInSheet`). Categories and subcategories are created from the sheet's names
+        (slugged) on first use, appended in sheet order. A category is matched by its slug, so a
+        later sheet that only re-cases or re-spaces a name keeps the stored name; renames are not supported.
+
+        `dryRun=true` returns the report with its `planHash` (200) and writes nothing. An import that would add or change anything
+        must be applied with `confirm=<planHash>` from a dry run of the same sheet: without it 422 `import_invalid`; if the products
+        changed since the dry run (another import) it is 409 `plan_changed` and nothing is written. Imports serialise. A sheet that
+        changes nothing answers 200 `applied: false`. One `marketplace_import` audit row per applied import.
+      parameters:
+        - name: dryRun
+          in: query
+          required: false
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+        - name: confirm
+          in: query
+          required: false
+          description: The `planHash` of a dry run of the same sheet. Required to apply an import that adds or changes anything; not accepted together with `dryRun=true`.
+          schema: { type: string, pattern: "^[0-9a-f]{64}$" }
+        - name: X-File-Name
+          in: header
+          required: false
+          description: Original file name for the audit row. Sanitised and cut to 200 characters; never used as a path.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema: { type: string, format: binary }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
+      responses:
+        "200":
+          description: "A dry-run report (`dryRun: true`), or an apply of a sheet that changes nothing (`applied: false`)."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplaceImportReport" }
+        "201":
+          description: "The products were written (`applied: true`)."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplaceImportReport" }
+        "400":
+          description: Not an `.xlsx` (wrong content type, unreadable, missing header), a bad `dryRun` or `confirm`, or too large once unpacked or too many rows or columns.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [invalid_request]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: "`plan_changed`: the `confirm` hash no longer matches the plan. Nothing was written; run a new dry run."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [plan_changed]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: Upload over 5 MB.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [invalid_request]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: "`import_invalid`: the import would add or change products and `confirm` is missing. Do a dry run first. Nothing was written."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [import_invalid]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/admin/marketplace/categories:
+    get:
+      tags: [marketplace]
+      operationId: listMarketplaceCategoriesAdmin
+      summary: Every Marketplace category with product counts (staff)
+      description: Admin only. Every category and subcategory in display order, with `total` products and how many are `published`.
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
+      responses:
+        "200":
+          description: The category tree.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplaceAdminCategories" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/admin/marketplace/products:
+    get:
+      tags: [marketplace]
+      operationId: listMarketplaceProductsAdmin
+      summary: List Marketplace products, published or not (staff)
+      description: Admin only. Ordered by category, subcategory, title. Filter by a subcategory id from the categories route.
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema: { type: string, pattern: "^[1-9][0-9]{0,14}$" }
+        - name: page
+          in: query
+          required: false
+          schema: { type: string, pattern: "^[1-9][0-9]{0,3}$", default: "1" }
+        - name: pageSize
+          in: query
+          required: false
+          description: 1 to 100.
+          schema: { type: string, pattern: "^[1-9][0-9]{0,2}$", default: "50" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
+      responses:
+        "200":
+          description: One page of products.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [products, page, pageSize, total]
+                properties:
+                  products: { type: array, items: { $ref: "#/components/schemas/MarketplaceAdminProduct" } }
+                  page: { type: integer, minimum: 1 }
+                  pageSize: { type: integer, minimum: 1 }
+                  total: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/admin/marketplace/products/{id}:
+    patch:
+      tags: [marketplace]
+      operationId: editMarketplaceProduct
+      summary: Publish, unpublish, feature or set the override image of a product (staff)
+      description: |
+        Admin only. Title, author and description are the client's text and change only by a re-import (brief M5), so they are not
+        accepted here. `version` is the version you read: a stale one is 409 `version_conflict` and nothing changes. `imageMediaId`
+        (M6, an override for the Bookshop iframe) must name a **published** media item (else 422 `content_invalid`); `null` clears it.
+        If that image is later withdrawn the public read shows no image (`imageLive: false` here). A request that changes nothing
+        writes nothing. One `marketplace_edit` audit row per change.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[1-9][0-9]{0,14}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              minProperties: 2
+              properties:
+                version: { type: integer, minimum: 1 }
+                published: { type: boolean }
+                featured: { type: boolean }
+                imageMediaId: { oneOf: [{ type: string, pattern: "^med-[1-9][0-9]{0,14}$" }, { type: "null" }] }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
+      responses:
+        "200":
+          description: The product as it now is.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplaceAdminProduct" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: "`not_found`: no such product."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [not_found]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: "`version_conflict`: the product changed since you read it. Nothing was changed."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [version_conflict]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: "`content_invalid`: `imageMediaId` is not a published media item. Nothing was changed."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [content_invalid]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/public/marketplace/categories:
+    get:
+      tags: [marketplace]
+      operationId: getPublicMarketplaceCategories
+      summary: Marketplace categories that have published products, anonymously
+      description: |
+        For guests on the public website. No token; an `Authorization` header is ignored; not version gated. Only categories and
+        subcategories with at least one published product, in display order, with their published `count`. Every other category
+        is "coming soon" on the website. Always `Cache-Control: no-store`. Rate limit: the per-IP public tier, so the website caches
+        this on its server.
+      security: []
+      responses:
+        "200":
+          description: The published category tree.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplacePublicCategories" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/public/marketplace/products:
+    get:
+      tags: [marketplace]
+      operationId: getPublicMarketplaceProducts
+      summary: Published products of a category or subcategory, paged, anonymously
+      description: |
+        For guests on the public website (same rules as the categories route). Published products only, featured first, then by
+        title. `subcategory` needs `category` (subcategory slugs are unique only under their category). Unknown slugs give an empty
+        page. No prices: the Bookshop iframe shows its own.
+      security: []
+      parameters:
+        - name: category
+          in: query
+          required: true
+          schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 80 }
+        - name: subcategory
+          in: query
+          required: false
+          schema: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 80 }
+        - name: page
+          in: query
+          required: false
+          schema: { type: string, pattern: "^[1-9][0-9]{0,3}$", default: "1" }
+        - name: pageSize
+          in: query
+          required: false
+          description: 1 to 60.
+          schema: { type: string, pattern: "^[1-9][0-9]?$", default: "24" }
+      responses:
+        "200":
+          description: One page of published products.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [products, page, pageSize, total]
+                properties:
+                  products: { type: array, items: { $ref: "#/components/schemas/MarketplaceProduct" } }
+                  page: { type: integer, minimum: 1 }
+                  pageSize: { type: integer, minimum: 1, maximum: 60 }
+                  total: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/public/marketplace/products/{idOrSlug}:
+    get:
+      tags: [marketplace]
+      operationId: getPublicMarketplaceProduct
+      summary: One published product by id or slug, anonymously
+      description: For guests on the public website (same rules as the categories route). Digits only is an id; anything else a slug. An unpublished or unknown product is 404.
+      security: []
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: The product.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MarketplaceProduct" }
+        "404":
+          description: "`not_found`: no published product with that id or slug."
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          x-error-codes: [not_found]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
   /v1/public/faq:
     get:
       tags: [content]
@@ -4322,6 +5073,9 @@ paths:
         `kind` is 404.
       parameters:
         - $ref: "#/components/parameters/EditorialKind"
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: Items.
@@ -4352,6 +5106,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/EditorialCreateRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "201":
           description: The new draft.
@@ -4405,6 +5162,9 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/EditorialSaveRequest" }
+      security:
+        - firebaseBearer: []
+        - firebaseSessionCookie: []
       responses:
         "200":
           description: "The item as it is now. `changed: false` means nothing was written."
@@ -4432,6 +5192,133 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/ServiceUnavailable" }
 
+  /v1/internal/admin-refresh/rotate:
+    post:
+      tags: [internal]
+      operationId: rotateAdminRefreshToken
+      summary: Exchange the current refresh token for its successor
+      description: |
+        Loopback and `X-Internal-Key` only; 404 `not_found` otherwise (the route looks absent). All of these must hold: the TCP peer is 127.0.0.1, ::1 or ::ffff:127.0.0.1; no `X-Forwarded-For`, `X-Real-IP` or `Forwarded` header (even an empty one); `X-Internal-Key` equals the environment's key. A caller that fails them is not counted and gets the same 404 as an unknown path. No bearer token. These routes do not count against the player rate limit or the client version gate; they have their own 600 per minute bucket (429 `rate_limited` with `Retry-After`). Not for browsers or the game.
+
+        Strict body: `token` (43 base64url characters, canonical) and `successorHash` (lower-case hex SHA-256 of the successor's 32 bytes;
+        equal to the token's own hash is 400). Possession of the token is the credential. A `current` token of an active, unexpired family
+        becomes `used` and the successor becomes `current`; the answer carries the family's envelope (never decrypted here) and the
+        `uid` for the Admin to mint a session. The same call repeated within 60 s with the same `successorHash`, while the successor is
+        still `current`, gets the same answer. Any other use of a `used` token (later, another successor, successor already rotated)
+        revokes the whole family and is 401 with reason `reused`. The idle deadline moves to two days ahead, never past the absolute one.
+      security:
+        - internalKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRefreshRotateRequest" }
+      responses:
+        "200":
+          description: The successor is current.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRefreshRenewal" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401":
+          description: |
+            The token cannot be used. `reason` says why: `idle_expired` (not used for two days), `absolute_expired` (past the family's absolute deadline),
+            `revoked` (signed out or ended by an account change), `unknown` (no such token) or `reused` (an old token was presented).
+            For a rotate, `reused` and `revoked` after a reuse mean the whole family was just revoked and a `refresh_reuse` audit row written;
+            that revocation is kept. Never retry unchanged.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+            WWW-Authenticate: { $ref: "#/components/headers/WWWAuthenticate" }
+          x-error-codes: [unauthorized]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRefreshRefusal" }
+        "404": { $ref: "#/components/responses/UnknownRoute" }
+        "413": { $ref: "#/components/responses/BodyRejected" }
+        "415": { $ref: "#/components/responses/BodyRejected" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/internal/admin-refresh/envelope:
+    post:
+      tags: [internal]
+      operationId: updateAdminRefreshEnvelope
+      summary: Replace the family's envelope
+      description: |
+        Loopback and `X-Internal-Key` only; 404 `not_found` otherwise (the route looks absent). All of these must hold: the TCP peer is 127.0.0.1, ::1 or ::ffff:127.0.0.1; no `X-Forwarded-For`, `X-Real-IP` or `Forwarded` header (even an empty one); `X-Internal-Key` equals the environment's key. A caller that fails them is not counted and gets the same 404 as an unknown path. No bearer token. These routes do not count against the player rate limit or the client version gate; they have their own 600 per minute bucket (429 `rate_limited` with `Retry-After`). Not for browsers or the game.
+
+        Strict body: `token` (the family's `current` token) and `envelope` (canonical unpadded base64url, 1 to 4096 bytes). Only the
+        current token of an active, unexpired family may replace the envelope; an old (`used`) token is refused with reason `reused`
+        and nothing is revoked.
+      security:
+        - internalKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRefreshEnvelopeRequest" }
+      responses:
+        "204":
+          description: The envelope was replaced.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "401":
+          description: |
+            The token cannot be used for this. `reason` says why: `idle_expired` (not used for two days), `absolute_expired` (past the family's absolute deadline),
+            `revoked` (signed out or ended by an account change), `unknown` (no such token) or `reused` (an old token was presented).
+            For a rotate, `reused` and `revoked` after a reuse mean the whole family was just revoked and a `refresh_reuse` audit row written;
+            that revocation is kept. Never retry unchanged.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+            WWW-Authenticate: { $ref: "#/components/headers/WWWAuthenticate" }
+          x-error-codes: [unauthorized]
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminRefreshRefusal" }
+        "404": { $ref: "#/components/responses/UnknownRoute" }
+        "413": { $ref: "#/components/responses/BodyRejected" }
+        "415": { $ref: "#/components/responses/BodyRejected" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/internal/admin-refresh/families/{familyId}/revoke:
+    post:
+      tags: [internal]
+      operationId: revokeAdminRefreshFamily
+      summary: Sign out (revoke a family)
+      description: |
+        Loopback and `X-Internal-Key` only; 404 `not_found` otherwise (the route looks absent). All of these must hold: the TCP peer is 127.0.0.1, ::1 or ::ffff:127.0.0.1; no `X-Forwarded-For`, `X-Real-IP` or `Forwarded` header (even an empty one); `X-Internal-Key` equals the environment's key. A caller that fails them is not counted and gets the same 404 as an unknown path. No bearer token. These routes do not count against the player rate limit or the client version gate; they have their own 600 per minute bucket (429 `rate_limited` with `Retry-After`). Not for browsers or the game.
+
+        No body. Marks an active family `revoked` (reason `signed_out`). Idempotent: 204 also for an unknown or already ended family, and
+        a family revoked for reuse keeps its reason. Anyone holding the internal key can revoke a family whose id they know.
+      security:
+        - internalKey: []
+      parameters:
+        - name: familyId
+          in: path
+          required: true
+          description: The family id (UUID). Anything else is 400.
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: The family is revoked or was never active. Nothing else is said.
+          headers:
+            X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+            Cache-Control: { $ref: "#/components/headers/NoStore" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "404": { $ref: "#/components/responses/UnknownRoute" }
+        "413": { $ref: "#/components/responses/BodyRejected" }
+        "415": { $ref: "#/components/responses/BodyRejected" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
 components:
   securitySchemes:
     firebaseBearer:
@@ -4439,8 +5326,27 @@ components:
       scheme: bearer
       bearerFormat: Firebase ID token
       description: |
-        Firebase ID token (email/password or Google). The server derives the player from the verified token
+        Firebase ID token (email/password, Google or Apple). The server derives the player from the verified token
         only; no ID, role or name is ever read from a request.
+    firebaseSessionCookie:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        A Firebase session cookie value (website only; issuer `https://session.firebase.google.com/<projectId>`), sent as
+        `Authorization: Bearer`. Offered as an alternative to `firebaseBearer` on `GET /v1/me/roles`, `POST /v1/me/roles/photographer`,
+        `GET /v1/me/progress` and every `/v1/admin` operation except `GET /v1/admin/me` (0.36.0), and alone on `POST /v1/me/admin-refresh-families`;
+        on any other route it is 401. **A cookie that lives more than 24 h (`exp - iat` over 86,400 s) or has no lifetime carries no `admin`
+        authority:** 401 on admin-only routes, and on the media desk it works only for an account that holds `photographer`. Providers password, google.com and apple.com only. The server
+        looks the account up on every request (cached up to 60 s): disabled or revoked is 401; Google or the server's Firebase Admin
+        credential unavailable is 503 `auth_unavailable`. Game clients keep using `firebaseBearer`.
+    internalKey:
+      type: apiKey
+      in: header
+      name: X-Internal-Key
+      description: |
+        The per-environment shared secret of the Admin's server, for `/v1/internal/**` only. Valid only from a loopback socket with no proxy
+        header; otherwise the route answers 404. Not a user credential: it names no account.
 
   parameters:
     XClientVersion:
@@ -4636,7 +5542,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     Unauthorized:
-      description: Missing, malformed, expired or wrongly issued token.
+      description: Missing, malformed, expired or wrongly issued token; a session cookie on a route that does not take one; or (0.36.0) a session cookie that lives more than 24 h on an admin-only route.
       headers:
         X-Request-Id: { $ref: "#/components/headers/XRequestId" }
         Cache-Control: { $ref: "#/components/headers/NoStore" }
@@ -4655,11 +5561,22 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     Forbidden:
-      description: Signed in, but without the required ACTIVE role in `account_roles`, or the role needs a verified email and the token's is not (Backend ADR-0002); or an admin who does not own the item on an owner-only route (new file version, rights statement).
+      description: Signed in, but without the required ACTIVE role in `account_roles` (a session cookie over 24 h counts as holding no `admin` role, so on a route that also admits a photographer it needs `photographer`), or the role needs a verified email and the token's is not (Backend ADR-0002); or an admin who does not own the item on an owner-only route (new file version, rights statement).
       headers:
         X-Request-Id: { $ref: "#/components/headers/XRequestId" }
         Cache-Control: { $ref: "#/components/headers/NoStore" }
       x-error-codes: [forbidden]
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    AccountRequired:
+      description: |
+        The caller is a Firebase Anonymous guest (0.34.0). Guests cannot buy or submit photos: link the account (email/password or
+        Google; the uid is kept) and retry. Nothing was written.
+      headers:
+        X-Request-Id: { $ref: "#/components/headers/XRequestId" }
+        Cache-Control: { $ref: "#/components/headers/NoStore" }
+      x-error-codes: [account_required]
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -4850,7 +5767,9 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
     ServiceUnavailable:
       description: |
-        `auth_unavailable`: the Google signing keys could not be fetched (on the UGS link route, the UGS keys too). `service_unavailable`: database
+        `auth_unavailable`: the Google signing keys could not be fetched (on the UGS link route, the UGS keys too); for a session cookie
+        (0.35.0) also the account lookup failed or timed out (`Retry-After: 5`) or the server has no Firebase Admin credential
+        (`Retry-After: 60`). `service_unavailable`: database
         unreachable or timed out (also readiness failing). Both carry `Retry-After`; retry later with the
         same token and the same request.
       headers:
@@ -4981,6 +5900,11 @@ components:
                 - purchase_revoked
                 - purchase_owned_by_other
                 - submission_limit
+                - account_required
+                - callsign_invalid
+                - callsign_taken
+                - callsign_change_too_soon
+                - family_exists
             message:
               type: string
               description: For logs, not for display or logic.
@@ -5009,8 +5933,8 @@ components:
         action:
           type: string
           description: One of the audit actions; the list is pinned to `ADMIN_AUDIT_ACTIONS` by a test.
-          enum: [content_import, content_publish, content_edit, content_retire, content_restore, role_request, role_approve, role_reject, role_grant, role_revoke, role_block, role_unblock, role_email_edit, media_upload, media_version, media_edit, media_publish, media_withdraw, content_media_link, media_rights, media_import, store_product_create, store_product_edit, store_product_retire, store_product_restore, editorial_create, editorial_save, content_prepare, release_create, release_activate, release_restore, media_review, role_self_activate]
-        actor: { type: string, description: "The stored actor string as-is: `firebase:<project>:<uid>`, `operator:<os user>`, `system:signup` or `system:self-serve-0031`. Never an email or a name." }
+          enum: [content_import, content_publish, content_edit, content_retire, content_restore, role_request, role_approve, role_reject, role_grant, role_revoke, role_block, role_unblock, role_email_edit, media_upload, media_version, media_edit, media_publish, media_withdraw, content_media_link, media_rights, media_import, store_product_create, store_product_edit, store_product_retire, store_product_restore, editorial_create, editorial_save, content_prepare, release_create, release_activate, release_restore, media_review, role_self_activate, refresh_reuse, marketplace_import, marketplace_edit]
+        actor: { type: string, description: "The stored actor string as-is: `firebase:<project>:<uid>`, `operator:<os user>`, `system:signup`, `system:self-serve-0031` or `system:admin-refresh` (the Admin's refresh store, action `refresh_reuse`, entity = the principal, detail `{ familyId }`). Never an email or a name." }
         detail:
           type: object
           additionalProperties: true
@@ -5333,8 +6257,8 @@ components:
         module: { $ref: "#/components/schemas/ModuleId" }
         policy:
           type: string
-          enum: [lower-ranks, nearest-ranks, grid-draw.v1]
-          description: The module's deal policy (`modulePolicy` in `contracts/dealer.v1.json`; `grid-draw.v1` for Code Search, `contracts/grid.v1.json`).
+          enum: [capped, capped-distinct-answer, capped-per-airport, grid-draw.v1]
+          description: The module's deal policy (`modulePolicy` in `contracts/dealer.v2.json`; `grid-draw.v1` for Code Search, `contracts/grid.v1.json`).
         flightsPerTrip: { type: integer, const: 10 }
         ranks:
           type: array
@@ -5342,10 +6266,12 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [rank, dealable]
+            required: [rank, flights, distinct, constraintHeld]
             properties:
               rank: { type: string, enum: [trainee, first-officer, captain, check-airman, chief-pilot] }
-              dealable: { type: integer, minimum: 0, maximum: 10, description: "Flights a Trip at this rank would hold (below flightsPerTrip: the content cannot fill one)." }
+              flights: { type: integer, minimum: 0, maximum: 10, description: "Flights a Trip at this rank would hold: 10, or 0 when no item at the rank or below can be dealt (choice modules). For Code Search it is the board count at the rank (at most 10)." }
+              distinct: { type: integer, minimum: 0, maximum: 10, description: "Different questions in that Trip. Below `flightsPerTrip` the Trip repeats questions to fill its ten Flights." }
+              constraintHeld: { type: boolean, description: "False when the per-airport (Airport Spotter) or distinct-answer (Military) limit had to relax to fill the Trip. Repeats do not count against it." }
     ContentDraftVersion:
       type: object
       additionalProperties: false
@@ -5815,6 +6741,115 @@ components:
       required: [progress]
       properties:
         progress: { $ref: "#/components/schemas/Progress" }
+    SignInEnvelope:
+      type: object
+      additionalProperties: false
+      required: [progress, profile]
+      description: The `PUT /v1/me` answer (0.34.0). Other progress routes keep `ProgressEnvelope`.
+      properties:
+        progress: { $ref: "#/components/schemas/Progress" }
+        profile: { $ref: "#/components/schemas/PlayerProfile" }
+    PlayerProfile:
+      type: object
+      additionalProperties: false
+      required: [callsign, guest]
+      properties:
+        callsign:
+          description: The player's Callsign (upper case), or null until claimed; the app shows the Callsign screen when null.
+          oneOf:
+            - { type: string, pattern: "^[A-Z0-9]{3,16}$" }
+            - { type: "null" }
+        guest:
+          type: boolean
+          description: This request's token is a Firebase Anonymous guest (cannot buy or submit photos until linked).
+    CallsignAvailability:
+      type: object
+      additionalProperties: false
+      required: [value, normalized, available, status]
+      properties:
+        value: { type: string, maxLength: 64, description: The value as sent (cut to 64 characters). }
+        normalized:
+          type: string
+          description: Trimmed and upper case; empty when `status` is `invalid`.
+          pattern: "^([A-Z0-9]{3,16})?$"
+        available: { type: boolean, description: "True for `available` and `yours`." }
+        status:
+          type: string
+          enum: [available, yours, taken, reserved, invalid]
+    CallsignClaimRequest:
+      type: object
+      additionalProperties: false
+      required: [callsign]
+      properties:
+        callsign: { type: string, maxLength: 64, description: "Any case; trimmed. 3 to 16 ASCII letters or digits." }
+    CallsignClaim:
+      type: object
+      additionalProperties: false
+      required: [callsign, claimedAt, changed]
+      properties:
+        callsign: { type: string, pattern: "^[A-Z0-9]{3,16}$" }
+        claimedAt: { type: string, format: date-time, description: When the current Callsign was claimed (database clock). }
+        changed: { type: boolean, description: False when the caller already held this Callsign (nothing written). }
+    AdminRefreshRegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [familyId, tokenHash, envelope, absoluteExpiresAt]
+      properties:
+        familyId: { type: string, format: uuid, description: A new family id chosen by the Admin; stored lower case. }
+        tokenHash: { type: string, pattern: "^[0-9a-f]{64}$", description: Lower-case hex SHA-256 of the first token's 32 decoded bytes. }
+        envelope:
+          type: string
+          pattern: "^[A-Za-z0-9_-]+$"
+          minLength: 1
+          maxLength: 5462
+          description: Canonical unpadded base64url of 1 to 4096 bytes. Opaque to the Backend; it is never decrypted, logged or returned except to the internal rotate call.
+        absoluteExpiresAt: { type: string, format: date-time, description: With an offset. In the future and at most 14 days and 5 minutes ahead. }
+    AdminRefreshRegistered:
+      type: object
+      additionalProperties: false
+      required: [familyId, idleExpiresAt, absoluteExpiresAt]
+      properties:
+        familyId: { type: string, format: uuid }
+        idleExpiresAt: { type: string, format: date-time, description: Two days after registration, never past `absoluteExpiresAt`. }
+        absoluteExpiresAt: { type: string, format: date-time }
+    AdminRefreshRotateRequest:
+      type: object
+      additionalProperties: false
+      required: [token, successorHash]
+      properties:
+        token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$", description: The current token, canonical base64url of 32 bytes. Never logged. }
+        successorHash: { type: string, pattern: "^[0-9a-f]{64}$", description: Lower-case hex SHA-256 of the successor's 32 decoded bytes. Not the token's own hash. }
+    AdminRefreshRenewal:
+      type: object
+      additionalProperties: false
+      required: [uid, familyId, envelope, idleExpiresAt, absoluteExpiresAt]
+      properties:
+        uid: { type: string, description: The Firebase uid of the family's account (this project's principal, without the prefix). }
+        familyId: { type: string, format: uuid }
+        envelope: { type: string, pattern: "^[A-Za-z0-9_-]+$", description: The family's current envelope, exactly as stored. }
+        idleExpiresAt: { type: string, format: date-time }
+        absoluteExpiresAt: { type: string, format: date-time }
+    AdminRefreshEnvelopeRequest:
+      type: object
+      additionalProperties: false
+      required: [token, envelope]
+      properties:
+        token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+        envelope: { type: string, pattern: "^[A-Za-z0-9_-]+$", minLength: 1, maxLength: 5462 }
+    AdminRefreshRefusal:
+      type: object
+      additionalProperties: false
+      required: [error, reason]
+      properties:
+        error: { $ref: "#/components/schemas/Error/properties/error" }
+        reason: { type: string, enum: [idle_expired, absolute_expired, revoked, unknown, reused], description: Why the refresh token was refused. }
+    CallsignChangeTooSoon:
+      type: object
+      additionalProperties: false
+      required: [error, changeableAt]
+      properties:
+        error: { $ref: "#/components/schemas/Error/properties/error" }
+        changeableAt: { type: string, format: date-time, description: The first instant a change is allowed. }
     UgsLinkRequest:
       type: object
       additionalProperties: false
@@ -6735,6 +7770,188 @@ components:
           type: array
           maxItems: 30
           items: { $ref: "#/components/schemas/FaqCategory" }
+    MarketplaceImportReport:
+      type: object
+      additionalProperties: false
+      description: "The importer's report. `dryRun: true` on a dry run; `applied` on an apply."
+      required: [planHash, counts, affiliateIds, categoriesAdded, added, changed, rejected]
+      properties:
+        dryRun: { type: boolean, const: true }
+        applied: { type: boolean }
+        planHash: { type: string, pattern: "^[0-9a-f]{64}$" }
+        counts:
+          type: object
+          additionalProperties: false
+          required: [rows, added, changed, unchanged, rejected, notInSheet]
+          properties:
+            rows: { type: integer, minimum: 0 }
+            added: { type: integer, minimum: 0 }
+            changed: { type: integer, minimum: 0 }
+            unchanged: { type: integer, minimum: 0 }
+            rejected: { type: integer, minimum: 0 }
+            notInSheet: { type: integer, minimum: 0, description: Stored products whose ISBN is not in this sheet (left as they are). }
+        affiliateIds:
+          type: array
+          description: Every Bookshop affiliate id the accepted rows use. More than one is worth a look before confirming.
+          items: { type: string, pattern: "^[0-9]{1,10}$" }
+        categoriesAdded:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [category, subcategory]
+            properties:
+              category: { type: string }
+              subcategory: { type: string }
+        added:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [row, isbn, title]
+            properties:
+              row: { type: integer, minimum: 1 }
+              isbn: { type: string, pattern: "^[0-9]{13}$" }
+              title: { type: string }
+        changed:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [row, isbn, title, fields]
+            properties:
+              row: { type: integer, minimum: 1 }
+              isbn: { type: string, pattern: "^[0-9]{13}$" }
+              title: { type: string }
+              fields: { type: array, items: { type: string, enum: [title, author, category, affiliateUrl, description] } }
+        rejected:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [row, message]
+            properties:
+              row: { type: integer, minimum: 1, description: The sheet row (1 = the header). }
+              message: { type: string }
+    MarketplaceProduct:
+      type: object
+      additionalProperties: false
+      description: |
+        A published affiliate product. All text is plain (render as text, never HTML); `description` keeps `\n` line breaks (a blank
+        line is a paragraph break). For a Bookshop product build the cover iframe from `bookshop` with a fixed template
+        (`https://bookshop.org/widgets/book/book/<affiliateId>/<isbn>`); never load Bookshop's script. `imageMediaId`, when set,
+        overrides the iframe: resolve it through `GET /v1/public/media`. Link out to `affiliateUrl` with `rel="sponsored noopener"`.
+      required: [id, slug, title, author, category, subcategory, retailer, affiliateUrl, isbn, bookshop, description, imageMediaId, featured]
+      properties:
+        id: { type: integer, minimum: 1 }
+        slug: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", description: Set once when the product is first imported; never changes. }
+        title: { type: string, minLength: 1, maxLength: 300 }
+        author: { type: string, minLength: 1, maxLength: 300 }
+        category: { $ref: "#/components/schemas/MarketplaceCategoryRef" }
+        subcategory: { $ref: "#/components/schemas/MarketplaceCategoryRef" }
+        retailer: { type: string, enum: [bookshop] }
+        affiliateUrl: { type: string, pattern: "^https://" }
+        isbn: { type: [string, "null"], pattern: "^[0-9]{13}$" }
+        bookshop:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [affiliateId, isbn]
+              properties:
+                affiliateId: { type: string, pattern: "^[0-9]{1,10}$" }
+                isbn: { type: string, pattern: "^[0-9]{13}$" }
+            - type: "null"
+        description: { type: string, minLength: 1, maxLength: 10000 }
+        imageMediaId: { type: [string, "null"], pattern: "^med-[1-9][0-9]{0,14}$", description: Only while that image is published. }
+        featured: { type: boolean }
+    MarketplaceAdminProduct:
+      allOf:
+        - { $ref: "#/components/schemas/MarketplaceProduct" }
+      type: object
+      unevaluatedProperties: false
+      description: The staff view. `imageMediaId` is the stored link even when that image is no longer published (`imageLive` false).
+      required: [imageLive, published, version, sourceRow, createdAt, updatedAt]
+      properties:
+        id: true
+        slug: true
+        title: true
+        author: true
+        category: true
+        subcategory: true
+        retailer: true
+        affiliateUrl: true
+        isbn: true
+        bookshop: true
+        description: true
+        imageMediaId: { type: [string, "null"], pattern: "^med-[1-9][0-9]{0,14}$" }
+        featured: true
+        imageLive: { type: boolean }
+        published: { type: boolean }
+        version: { type: integer, minimum: 1 }
+        sourceRow: { type: [integer, "null"], minimum: 1, description: The sheet row of the last import that wrote it. }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    MarketplaceCategoryRef:
+      type: object
+      additionalProperties: false
+      required: [slug, name]
+      properties:
+        slug: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        name: { type: string }
+    MarketplacePublicCategories:
+      type: object
+      additionalProperties: false
+      required: [categories]
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [slug, name, count, subcategories]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+              count: { type: integer, minimum: 1 }
+              subcategories:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [slug, name, count]
+                  properties:
+                    slug: { type: string }
+                    name: { type: string }
+                    count: { type: integer, minimum: 1 }
+    MarketplaceAdminCategories:
+      type: object
+      additionalProperties: false
+      required: [categories]
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, slug, name, published, total, subcategories]
+            properties:
+              id: { type: integer, minimum: 1 }
+              slug: { type: string }
+              name: { type: string }
+              published: { type: integer, minimum: 0 }
+              total: { type: integer, minimum: 0 }
+              subcategories:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [id, slug, name, published, total]
+                  properties:
+                    id: { type: integer, minimum: 1 }
+                    slug: { type: string }
+                    name: { type: string }
+                    published: { type: integer, minimum: 0 }
+                    total: { type: integer, minimum: 0 }
     FaqPublic:
       description: The FAQ version in force, as served by `GET /v1/public/faq`. Plain text only; render it as text, never as HTML.
       type: object

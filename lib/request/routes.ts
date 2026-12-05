@@ -14,6 +14,7 @@ import { potdRoutes } from "./potd-routes.ts";
 import { faqRoutes } from "./faq-routes.ts";
 import { storeRoutes } from "./store-routes.ts";
 import { storePurchaseRoutes } from "./store-purchase-routes.ts";
+import { marketplaceRoutes } from "./marketplace-routes.ts";
 
 /** Literal paths come before parameter paths that could match them. */
 export const routes: Route[] = [
@@ -26,4 +27,5 @@ export const routes: Route[] = [
   ...mediaRoutes,
   ...storeRoutes,
   ...storePurchaseRoutes,
+  ...marketplaceRoutes,
 ];
