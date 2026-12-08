@@ -184,6 +184,12 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
 
   return (
     <div>
+      <div className="admin-heading">
+        <div>
+          <p className="eyebrow">WEBSITE</p>
+          <h1>Marketplace</h1>
+        </div>
+      </div>
       <div className="admin-heading store-view-heading">
         <p>
           Affiliate products the website lists, from the client&apos;s Bookshop sheet. Titles, authors, links and descriptions

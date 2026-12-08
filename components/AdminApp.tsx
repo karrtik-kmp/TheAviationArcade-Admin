@@ -739,6 +739,23 @@ export function AdminApp({
     }
   }
 
+  // The section lives in ?section= so a reload or a copied link opens the same desk. Read once, on arrival.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("section");
+    if (!asked || !Object.hasOwn(sectionIcons, asked)) return;
+    const next = asked as Section;
+    // The address bar exists only after hydration, so this can't be the useState initializer.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isPlanned(next) || deskVisible(next, readOnly, manageRoles)) setSection(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- arrival only; later changes come from the sidebar
+  }, []);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (section === "Overview") url.searchParams.delete("section");
+    else url.searchParams.set("section", section);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [section]);
+
   const view = sectionView(section, sources);
   const canOpen = (desk: DeskSection) => deskVisible(desk, readOnly, manageRoles);
   const SectionIcon = sectionIcons[section];
@@ -975,7 +992,8 @@ export function AdminApp({
                   )}
                   {section === "Submissions" && !readOnly && manageRoles && (
                     <MediaDesk
-                      key={user.sessionKey}
+                      // Media renders a MediaDesk too: a shared key would make React reuse one desk for both.
+                      key={`submissions:${user.sessionKey}`}
                       sessionKey={user.sessionKey}
                       onBlocked={blockAccess}
                       only={["unverified", "changes", "sentBack", "declined"]}
@@ -1045,7 +1063,7 @@ export function AdminApp({
                   )}
                   {section === "Media" && !readOnly && manageRoles && (
                     <MediaDesk
-                      key={user.sessionKey}
+                      key={`media:${user.sessionKey}`}
                       sessionKey={user.sessionKey}
                       onBlocked={blockAccess}
                       only={["published", "withdrawn", "all"]}

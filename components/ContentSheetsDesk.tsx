@@ -243,6 +243,12 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
 
   return (
     <div>
+      <div className="admin-heading">
+        <div>
+          <p className="eyebrow">GAME CONTENT</p>
+          <h1>Content sheets</h1>
+        </div>
+      </div>
       <div className="admin-heading store-view-heading">
         <p>
           The client&apos;s content spreadsheets for the games that take one. Check a sheet first: nothing is written until you

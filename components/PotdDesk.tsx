@@ -183,7 +183,7 @@ export function PotdDesk({
           <section className="admin-panel detail-placeholder">
             <ImageSquare size={28} />
             <b>No Plane of the Day drafts yet</b>
-            <p>Publish their photos in the Media desk, then run the content seed again.</p>
+            <p>Start one below from a published photo, or from a photo you publish in Submissions.</p>
           </section>
           {creator}
         </>

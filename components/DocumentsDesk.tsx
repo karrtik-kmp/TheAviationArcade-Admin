@@ -246,6 +246,12 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
 
   return (
     <div>
+      <div className="admin-heading">
+        <div>
+          <p className="eyebrow">GAME CONTENT</p>
+          <h1>Game documents</h1>
+        </div>
+      </div>
       <div className="admin-heading store-view-heading">
         <p>
           The game documents players are served: Field Awards, Clipper Cards and Aircraft Tags. Review the pending changes, then

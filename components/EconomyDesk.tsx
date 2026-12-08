@@ -98,6 +98,12 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
 
   return (
     <div>
+      <div className="admin-heading">
+        <div>
+          <p className="eyebrow">GAME ECONOMY</p>
+          <h1>Progression</h1>
+        </div>
+      </div>
       <div className="admin-heading store-view-heading">
         <p>The economy numbers the game awards by. They come from the game backend&apos;s code and are not editable here.</p>
         <div className="admin-heading-actions">

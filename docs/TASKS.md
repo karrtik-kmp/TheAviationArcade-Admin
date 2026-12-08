@@ -607,13 +607,22 @@
   - Store → Player pass: both dev accounts answer "No player with that id", so the grant forms (T13) could not be shown
     on dev. They need a player who has played a Round on dev; until then they are covered only by the unit tests.
   - No console errors other than the expected 404 from a player lookup.
-  - Findings, not fixed:
-    - Switching desks keeps the last desk's state: the Media detail stays open and the Published filter stays on after
-      going to Submissions and back.
-    - The address bar keeps the `?section=` it was opened with (here `FAQ`) while another desk shows. The Admin reads
-      the param but never writes it, so reload and links go to the wrong desk.
-    - The empty Plane of the Day state tells staff to "run the content seed again", which is developer wording.
-    - Marketplace has no page heading, only the breadcrumb (the other desks have one).
+  - Findings, fixed the same day (not yet deployed):
+    - Media → Submissions kept the open Media detail. Both desks are `<MediaDesk key={sessionKey}>` among the same
+      children, so React matched them by key and reused one instance. Each now has its own key (`media:…`,
+      `submissions:…`). Not re-walked: it needs the backend desks, so check it on `dev.admin.` after the deploy.
+    - The Admin ignored `?section=`, so the address bar kept whatever it was opened with and a reload always went to
+      Overview. Now the section is read once on arrival (only a known section this account may open; anything else
+      falls back to Overview) and written with `history.replaceState` on every change (Overview clears it). Walked
+      locally (mock roles, Auth emulator, `seedy@sites.test`): FAQ, Military readiness and Overview update the URL;
+      `?section=FAQ` opens FAQ; `?section=Users` (not allowed under mock roles) and `?section=constructor` open
+      Overview and clear the param; `?section=Gallery` opens the planned page.
+    - Plane of the Day's empty state now says to start a draft below from a published photo, not "run the content seed
+      again".
+    - Marketplace, Progression, Content sheets and Game documents had no `<h1>`; each now has an eyebrow and heading
+      like the Store desk. Not seen in a browser (backend desks only).
+    - Checks: `npm run typecheck` clean; `npm test` 523 pass; `npm run build` completes; eslint on the six files leaves
+      only the error at `AdminApp.tsx:356` that was there before.
 
 ## Priority (2026-12-08)
 
