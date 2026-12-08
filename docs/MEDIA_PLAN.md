@@ -202,25 +202,8 @@ Breaking for uploads. The website adopts it as follows (fixed for both slices):
 
 ## Migrating D1 proposals (operator)
 
-`npm run media:export` turns the D1 photo proposals into a bundle (`manifest.json`, `export-state.json`, one photo
-file per proposal) for the game backend's `media:import` (Backend `docs/plans/media-import.md`, "Manifest format
-(final)"). It only reads. Rulings: every status except `rejected`; no licence (the photographer grants one later);
-`credit` carries over; the contact email, photographer name and review note are never read; the owner is the stored
-account id. A photo over 5,242,880 bytes or 4096 px on a side is left out and listed as needing re-upload.
-
-```
-npm run media:export -- --out outputs/media-export/<UTC stamp> [--persist-to <state dir>]
-npm run media:export -- --verify <bundle dir>
-```
-
-`--out` makes only the last folder (the parent must exist) and refuses a non-empty one. Inside this repo the folder must
-be git-ignored (`outputs/` is). Outside the repo it is allowed with a warning: the bundle holds private photos, so don't
-use a cloud-synced folder. `--remote` (live D1 and Bunny, read-only) exists but is not for use until the backend runs on
-the cloud Firebase project; it defaults `--project` to `airplane-games-auth-20261022`, the local run to
-`demo-airplane-games`. Exit codes: 0 done (skipped rows are normal), 1 unexpected failure (no manifest written),
-2 refused before reading anything (bad arguments, unsafe folder, no local state), 3 written but some photos could not
-be read (`read_error`), 4 `--verify` found drift. The report prints counts and proposal ids per reason, never emails,
-credits, text, owners or storage keys.
+The D1 export tool (`npm run media:export`, `scripts/media-export/`) was removed on 2026-12-08 after the user
+confirmed the D1 backup exists. The steps below are history; the tool no longer exists.
 
 1. **Export.** Stop `npm run dev` first (the export opens the same local state). Create `outputs/media-export` once
    (`--out` makes only the last folder), then run `--out outputs/media-export/<UTC stamp>`. If the run fails (exit 1),

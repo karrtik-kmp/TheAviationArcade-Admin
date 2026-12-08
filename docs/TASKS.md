@@ -711,7 +711,13 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       loopback-only internal routes on `http://127.0.0.1:3001`). Full refresh round trip not yet run (runbook step 5 = A6).
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
-- [ ] Once the user confirms the D1 backup exists: remove media-export and its whole keep list in one commit
+- [x] **Done 2026-12-08 (T40, user's ruling: "cloudflare d1 export code can be removed").** Removed as listed below, plus
+      `tests/support/fixtures.mjs` and `scripts/check-bunny-storage.mjs` (only the removed tooling used them; `bunny:check`
+      went with it), `reviewError`, the `miniflare.sharp` override and the D1Database hosting test. Kept: the
+      `ReviewChecks` type (the live `Submission` type uses it), `lib/bunny-storage.ts`, the `.wrangler` ignores.
+      Checks: typecheck clean; `npm test` 473 pass (68 media-export, review and D1 tests removed); `npm run build` and
+      `npm run build:node` complete. `.wrangler/state` untouched.
+      Was: once the user confirms the D1 backup exists: remove media-export and its whole keep list in one commit
       (`scripts/media-export/*`, `scripts/export-d1-media.mjs`, `lib/submissions/{export,d1}.ts`, `lib/d1/`,
       `drizzle/`, `tests/support/d1-sqlite.mjs`, the media-export tests, `reviewError`/`ReviewChecks` if unused,
       wrangler and miniflare, `@cloudflare/workers-types`, `drizzle-orm`, `drizzle-kit`,

@@ -1,3 +1,5 @@
+> Removed 2026-12-08: `.dev.vars.cloudflare.example`, `config/cloudflare-prototype.json`, `npm run bunny:check` and the D1 export. This page is Cloudflare-era history.
+
 # Bunny Storage for the Cloudflare prototype
 
 | Setting | Selected value |

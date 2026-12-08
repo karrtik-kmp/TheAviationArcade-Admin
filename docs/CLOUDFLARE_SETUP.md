@@ -1,3 +1,5 @@
+> Removed 2026-12-08: `.dev.vars.cloudflare.example`, `config/cloudflare-prototype.json`, `npm run bunny:check` and the D1 export. This page is Cloudflare-era history.
+
 # Direct Cloudflare deployment — 2026-10-23
 
 > **Retired (2026-11-13).** The Admin no longer builds or deploys to Cloudflare Workers; it runs as a Node

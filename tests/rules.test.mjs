@@ -4,7 +4,6 @@ import {
   editorialErrors,
   imageInfo,
   localDay,
-  reviewError,
   submissionSchema,
   validDate,
 } from "../lib/rules.ts";
@@ -121,21 +120,6 @@ test("submission schema rejects unsafe links, missing consent, and invalid right
   const unknownOrigin = validSubmission();
   unknownOrigin.imageOrigin = "downloaded";
   assert.ok(submissionSchema.safeParse(unknownOrigin).error.flatten().fieldErrors.imageOrigin);
-});
-
-test("approval requires all review checks, rights evidence, source, and non-generated photography", () => {
-  const data = validSubmission();
-  const allChecks = { identity: true, quality: true, credit: true, rights: true, category: true };
-  assert.match(reviewError(data, "pending", "approved", {}, "") ?? "", /five verification checks/);
-  assert.match(reviewError(data, "pending", "approved", { ...allChecks, rights: false }, "") ?? "", /five verification checks/);
-  assert.match(reviewError({ ...data, rightsEvidence: "short" }, "pending", "approved", allChecks, "") ?? "", /permission or license evidence/);
-  assert.match(reviewError({ ...data, factualSource: "" }, "pending", "approved", allChecks, "") ?? "", /factual source/);
-  assert.match(reviewError({ ...data, imageOrigin: "generated" }, "pending", "approved", allChecks, "") ?? "", /Generated artwork/);
-  assert.equal(reviewError(data, "pending", "approved", allChecks, ""), null);
-  assert.match(reviewError(data, "pending", "rejected", allChecks, "no reason") ?? "", /at least 10 characters/);
-  assert.equal(reviewError(data, "pending", "rejected", allChecks, "Rights could not be verified."), null);
-  assert.match(reviewError(data, "rejected", "approved", allChecks, "" ) ?? "", /cannot be approved/);
-  assert.match(reviewError(data, "pending", "pending", allChecks, "") ?? "", /resubmit/);
 });
 
 test("editorial checks reject repeated choices after case and whitespace normalization", () => {

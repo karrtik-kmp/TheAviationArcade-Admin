@@ -2,9 +2,6 @@ import { z } from "zod";
 import { rankNames } from "./catalog.ts";
 import type {
   EditorialData,
-  ReviewChecks,
-  SubmissionData,
-  SubmissionStatus,
 } from "./types";
 export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
 export const categoryNames = {
@@ -130,36 +127,6 @@ export function localDay(timeZone: string, now = new Date()): string {
   } catch {
     throw new Error("Choose a valid IANA timezone.");
   }
-}
-export function reviewError(
-  data: SubmissionData,
-  current: SubmissionStatus,
-  next: SubmissionStatus,
-  checks: Partial<ReviewChecks>,
-  note: string,
-): string | null {
-  if (!["pending", "changes_requested", "approved", "rejected"].includes(next))
-    return "Unknown review action.";
-  if (current === "rejected")
-    return "A rejected submission cannot be approved. Ask the contributor to submit a new proposal.";
-  if (next === "pending") return "Contributors resubmit their own proposals.";
-  if (next === "changes_requested" || next === "rejected")
-    return note.trim().length >= 10
-      ? null
-      : "Explain the requested change or rejection in at least 10 characters.";
-  if (data.imageOrigin === "generated")
-    return "Generated artwork cannot be approved as factual game photography.";
-  if (data.rightsEvidence.trim().length < 10)
-    return "Record permission or license evidence before approval.";
-  if (!data.factualSource)
-    return "Add an https factual source before approval.";
-  if (
-    !["identity", "quality", "credit", "rights", "category"].every(
-      (key) => checks[key as keyof ReviewChecks] === true,
-    )
-  )
-    return "Complete all five verification checks before approval.";
-  return null;
 }
 export function editorialErrors(
   kind: "identifier" | "potd",
