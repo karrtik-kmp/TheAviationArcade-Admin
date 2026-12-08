@@ -472,6 +472,11 @@
     real data, light theme, keyboard-only use of the toggle.
   - Follow-up: the PotD "New draft" panel had no padding (`.admin-panel` sets none), so its content sat on the border;
     `.potd-create` now has 24 px padding and a 16 px grid gap. Checked with the panel's markup in the demo at 1280.
+  - Review follow-up (ponytail-review): `:where(.admin-content) h3` is 18 px (Player pass "Subscriptions" and the FAQ
+    "theirs" question were 30 px from the website's global h3). Every font size under 11 px in `admin.css` (53) is
+    now 11 px. The nav "planned" dot is visually hidden at ≤900 px instead of `display: none`, so its screen-reader
+    text stays; in the collapsed sidebar it sits in the icon's corner. Two Users-table undo rules removed. Checked in
+    the demo at 1280 (open and collapsed), 860 and 375 (no sideways scroll); typecheck clean, `npm test` 454/454.
 
 ## Next
 

@@ -142,7 +142,7 @@
   color: var(--muted);
   background: var(--panel);
   padding: 12px 18px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-table td {
   padding: 16px 18px;
@@ -168,7 +168,7 @@
 }
 .admin-row-photo small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-split {
   display: grid;
@@ -185,7 +185,7 @@
   margin: 20px 0;
 }
 .admin-metadata dt {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .admin-metadata dd {
@@ -216,7 +216,7 @@
   padding: 2px 9px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .status-badge.approved,
@@ -285,7 +285,7 @@
   font-size: 12px;
 }
 .audit-list small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .photo-preview-label {
@@ -312,7 +312,7 @@
   margin-bottom: 20px;
 }
 .admin-demo-note {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 @media (max-width: 1150px) {
@@ -335,7 +335,7 @@
     font-size: 15px;
   }
   .admin-nav-item {
-    font-size: 10px;
+    font-size: 11px;
     padding: 10px 8px;
   }
   .admin-record-grid {
@@ -370,7 +370,7 @@
   }
   .admin-topbar {
     height: 56px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .admin-heading {
     flex-direction: column;
@@ -437,13 +437,13 @@
 .admin-brand-caption {
   margin-left: 56px;
   color: #a6b5c0;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.04em;
 }
 .admin-nav-caption {
   padding: 0 12px 4px;
   color: #8296a2;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
@@ -467,7 +467,7 @@
   border-radius: 99px;
   background: #a93825;
   color: #fff9ee;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 .admin-side-bottom {
@@ -478,7 +478,7 @@
 }
 .admin-side-bottom small {
   color: #a6b5c0;
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-topbar {
   position: sticky;
@@ -523,7 +523,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-content {
   width: 100%;
@@ -543,7 +543,7 @@
 .admin-heading .eyebrow {
   margin: 0 0 8px;
   color: #a93825;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -581,7 +581,7 @@
 }
 .admin-stat .stat-label {
   color: var(--muted, #68757b);
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-stat strong {
   grid-column: 2;
@@ -592,7 +592,7 @@
 .admin-stat small {
   grid-column: 1 / -1;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.6;
 }
 .admin-split {
@@ -608,7 +608,7 @@
 .admin-panel-header p {
   margin-top: 5px;
   color: var(--muted, #68757b);
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-panel-header h2 {
   font-size: 23px;
@@ -658,7 +658,7 @@
 }
 .admin-app .queue-copy small {
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .queue-arrow {
   color: var(--muted, #68757b);
@@ -668,7 +668,7 @@
   background: transparent;
   color: #a93825;
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
   /* Keep "View all →" on one line; a flex header otherwise squeezes it into a column. */
   flex: none;
@@ -697,7 +697,7 @@
 .admin-empty span,
 .detail-placeholder p {
   margin: 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
 }
 .overview-shortcuts > button {
@@ -729,7 +729,7 @@
 }
 .overview-shortcuts small {
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-app .shortcut-icon {
   display: grid;
@@ -813,12 +813,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 11px;
 }
 .media-desk-table td:nth-child(2) small {
   margin-top: 4px;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-app .status-badge {
   padding: 4px 8px;
@@ -864,7 +864,7 @@
 .content-editor .eyebrow {
   margin: 0 0 6px;
   color: #a93825;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
 }
@@ -878,7 +878,7 @@
   background: transparent;
   color: #a93825;
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
 }
 .admin-photo-link {
@@ -894,7 +894,7 @@
   display: block;
   margin-top: 6px;
   color: #a93825;
-  font-size: 9px;
+  font-size: 11px;
   text-align: right;
 }
 .admin-metadata {
@@ -908,12 +908,12 @@
   display: block;
   margin-bottom: 4px;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-metadata > div > b {
   display: block;
   overflow-wrap: anywhere;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 1.55;
 }
@@ -927,7 +927,7 @@
 .admin-detail-copy p {
   margin: 5px 0;
   overflow-wrap: anywhere;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 .admin-detail-copy a {
@@ -944,7 +944,7 @@
   padding: 5px 8px;
   border-radius: 99px;
   background: var(--raised, #f2eee7);
-  font-size: 9px;
+  font-size: 11px;
 }
 .review-form {
   margin-top: 20px;
@@ -954,7 +954,7 @@
 .review-divider {
   margin-bottom: 14px;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -1022,7 +1022,7 @@
 .admin-total,
 .editor-version {
   color: var(--muted, #68757b);
-  font-size: 10px;
+  font-size: 11px;
 }
 /* A short count ("0 / 31 approved") beside a heading: never break it over lines. */
 .admin-total {
@@ -1032,7 +1032,7 @@
   justify-content: space-between;
 }
 .admin-check-inline {
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-content-empty {
   display: grid;
@@ -1098,11 +1098,11 @@
   white-space: nowrap;
 }
 .admin-record-list .admin-record b {
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-record-list .admin-record small {
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .content-editor {
   display: grid;
@@ -1145,7 +1145,7 @@
   border-radius: 4px;
   background: #071724d9;
   color: #fff9ee;
-  font-size: 8px;
+  font-size: 11px;
 }
 .admin-app .admin-fieldset {
   min-width: 0;
@@ -1175,7 +1175,7 @@
   padding: 0;
   border: 0;
   color: var(--muted, #68757b);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 .admin-app .answer-preview > div {
@@ -1186,7 +1186,7 @@
   padding: 8px 10px;
   border: 1px solid var(--line, #e4dfd6);
   border-radius: 6px;
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-app .answer-preview > div b {
   display: grid;
@@ -1196,7 +1196,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--raised, #f2eee7);
-  font-size: 8px;
+  font-size: 11px;
 }
 .admin-load-error {
   padding: 28px;
@@ -1247,11 +1247,11 @@
 .admin-app .audit-event small {
   overflow-wrap: anywhere;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
 }
 .admin-app .audit-event time {
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
   text-align: right;
 }
 .admin-app .audit-list,
@@ -1274,12 +1274,12 @@
   border-radius: 99px;
   background: #fff0d5;
   color: #784d05;
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-app .audit-detail summary {
   cursor: pointer;
   color: var(--muted, #68757b);
-  font-size: 10px;
+  font-size: 11px;
 }
 .admin-app .audit-detail pre {
   max-height: 240px;
@@ -1288,7 +1288,7 @@
   overflow: auto;
   border-radius: 6px;
   background: var(--raised, #f2eee7);
-  font-size: 10px;
+  font-size: 11px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1317,7 +1317,7 @@
 }
 .admin-gate-card .eyebrow {
   color: #a93825;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -1340,7 +1340,7 @@
 .admin-local-note {
   padding-top: 13px;
   border-top: 1px solid var(--line, #e4dfd6);
-  font-size: 10px !important;
+  font-size: 11px !important;
 }
 
 @media (min-width: 1200px) {
@@ -1445,10 +1445,10 @@
     padding: 12px;
   }
   .admin-stat .stat-label {
-    font-size: 9px;
+    font-size: 11px;
   }
   .admin-stat small {
-    font-size: 8px;
+    font-size: 11px;
   }
   .admin-split {
     gap: 14px;
@@ -1524,7 +1524,7 @@
   .admin-nav-item {
     gap: 7px;
     padding: 9px 8px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .admin-topbar {
     gap: 8px;
@@ -1602,7 +1602,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 400;
 }
 .military-table td {
@@ -1620,7 +1620,7 @@
   padding: 10px 14px 6px;
   border-bottom: 1px solid var(--line, #e4dfd6);
   color: var(--brass);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1641,7 +1641,7 @@
   border: 1px solid var(--line, #e4dfd6);
   border-radius: 99px;
   color: var(--muted, #68757b);
-  font-size: 10px;
+  font-size: 11px;
 }
 .military-stepper li.done {
   color: var(--success);
@@ -1851,7 +1851,6 @@
 }
 .admin-table.users-table th:first-child,
 .admin-table.users-table td:first-child {
-  width: auto;
   min-width: 200px;
 }
 .admin-table.users-table tbody tr {
@@ -1930,8 +1929,7 @@
     border-bottom: 1px solid var(--line);
   }
   .admin-table.users-table td,
-  .admin-table.users-table td:first-child,
-  .admin-table.users-table td:nth-child(3) {
+  .admin-table.users-table td:first-child {
     display: block;
     min-width: 0;
     padding: 4px 14px;
@@ -2263,7 +2261,7 @@
 }
 .store-fieldset legend {
   padding: 0 0 7px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 .store-facts {
@@ -3012,8 +3010,14 @@
     font-size: 13px;
     padding: 8px 10px;
   }
+  /* Visually hidden, not display:none: it carries the ", planned, no desk yet" screen-reader text. */
   .admin-nav-planned {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    border: 0;
   }
   .srs-area > summary {
     grid-template-columns: 56px minmax(0, 1fr) 16px;
@@ -3161,6 +3165,9 @@
 :where(.admin-content) h2 {
   font-size: 24px;
 }
+:where(.admin-content) h3 {
+  font-size: 18px;
+}
 
 /* Collapsible sidebar (desktop and tablet; the phone layout is a strip, so the toggle is hidden there). */
 .admin-sidebar-toggle {
@@ -3180,7 +3187,6 @@
   .admin-layout[data-sidebar="collapsed"] .brand-name,
   .admin-layout[data-sidebar="collapsed"] .admin-brand-caption,
   .admin-layout[data-sidebar="collapsed"] .admin-nav-caption,
-  .admin-layout[data-sidebar="collapsed"] .admin-nav-planned,
   .admin-layout[data-sidebar="collapsed"] .admin-side-bottom span {
     display: none;
   }
@@ -3206,6 +3212,17 @@
     position: absolute;
     top: 2px;
     right: 2px;
+  }
+  /* The planned dot sits in the icon's corner (overrides the 900px rule that hides it). */
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-planned {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    overflow: visible;
+    clip: auto;
+    border: 1.5px dashed #8296a2;
   }
   .admin-layout[data-sidebar="collapsed"] .admin-side-bottom {
     display: flex;
