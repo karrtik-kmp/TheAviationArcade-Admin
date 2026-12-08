@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import {
+  accountMatchesFirebase,
   isAccountCacheFresh,
   safeAccountReturn,
   shouldRecheckOnReturn,
@@ -141,11 +142,14 @@ export function AccountSessionProvider({
       if (active.current && !stale()) {
         confirmedFirebaseUid.current = next.user ? firebaseUid : null;
         lastConfirmed.current = Date.now();
-        writeCache({
-          account: next,
-          uid: confirmedFirebaseUid.current,
-          at: lastConfirmed.current,
-        });
+        // Shown for this page either way; saved only when it agrees with Firebase (sign-out race).
+        if (accountMatchesFirebase(next, firebaseUid))
+          writeCache({
+            account: next,
+            uid: confirmedFirebaseUid.current,
+            at: lastConfirmed.current,
+          });
+        else writeCache(null);
         setAccount(next);
         setState("ready");
       }

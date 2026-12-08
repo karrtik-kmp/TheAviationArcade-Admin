@@ -566,6 +566,14 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       reload made no `/api/auth/*` or `/api/account` request and showed the workspace; a saved account aged past
       60 min made one `/api/account` check; sign-out cleared the staff account and the fingerprint. Not run:
       `test:auth`, `browser-qa.mjs`, Google sign-in, or a hosted check. Not deployed.
+      **Sign-out race fix (from the Website's 475314e):** `signOut` fires `onIdTokenChanged` before the cookie DELETE
+      finishes, so a check could read the old user with no Firebase uid and save it; the next page trusted it. Now
+      only an answer that agrees with Firebase is saved (`accountMatchesFirebase` in `lib/account.ts`, unit-tested);
+      the other is shown for that page only. Verified: typecheck, `npm test` (454 pass), eslint (no new problems), and
+      a Playwright run on the emulator (sign in, sign out through the menu, fresh `/admin` load) 5/5 clean with the
+      fix. The same run was also 5/5 clean without it, so the race did not reproduce here; the unit test covers the
+      rule. `npm run test:auth` is stale in this repo: it waits for the Website's "Photo submissions aren't open
+      yet" page, which the Admin does not have, so it fails at its second check on any code (left as is).
 - [ ] **Staff rank and Pass grants (B5, OI-25).** Grants only, never an edit in place: a required reason, audited; a
       Pass grant has an end date. Needs the Backend grant routes.
 - [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the

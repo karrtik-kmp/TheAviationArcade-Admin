@@ -11,11 +11,22 @@ import {
   contributorPath,
   decideAccess,
   isCommunityRole,
+  accountMatchesFirebase,
   isAccountCacheFresh,
   safeAccountReturn,
   shouldRecheckOnReturn,
   signInPath,
 } from "../lib/account.ts";
+
+test("only an account that agrees with Firebase is saved (sign-out race)", () => {
+  const user = { user: { displayName: "Editor" }, isStaff: true, sessionKey: "k" };
+  const guest = { user: null, isStaff: false, sessionKey: null };
+  assert.equal(accountMatchesFirebase(user, "uid-1"), true);
+  assert.equal(accountMatchesFirebase(guest, null), true);
+  // Firebase signed out but the cookie was not deleted yet: the old user must not be saved.
+  assert.equal(accountMatchesFirebase(user, null), false);
+  assert.equal(accountMatchesFirebase(guest, "uid-1"), false);
+});
 
 test("a saved account skips the page-load check for under an hour only", () => {
   const now = 10_000_000;
