@@ -478,6 +478,36 @@
     text stays; in the collapsed sidebar it sits in the icon's corner. Two Users-table undo rules removed. Checked in
     the demo at 1280 (open and collapsed), 860 and 375 (no sideways scroll); typecheck clean, `npm test` 454/454.
 
+- 2026-12-08: SRS wave on Backend API 0.40.0 (`docs/SRS_WAVE_PLAN.md`; plan gate: senior lead, backend and frontend
+  experts, all APPROVE WITH CHANGES, adopted; built by three parallel implementers, wired by the lead).
+  - **Content sheets desk** (AD-CNT-08, AD-CNT-07): `components/ContentSheetsDesk.tsx`, `lib/request/content-sheet{,-routes}.ts`,
+    `lib/content-sheet-desk.ts`. Import a client sheet for `identifier`, `aircraft-identifier-military`, `airport-spotter`,
+    `code-search` (dry run → report with row errors, diffs, retirements, warnings → apply, with `confirm=<planHash>` only when
+    the plan asks; a retirement needs a confirm dialog; `plan_changed` drops the report; `import_in_progress` is 503 BUSY), and
+    export the backend's xlsx. Military is dry-run only on `dev.admin.` (ruling 12-02), refused by the route too.
+  - **Game documents desk** (AD-CNT-03 partial): `components/DocumentsDesk.tsx`, `lib/request/documents{,-routes}.ts`,
+    `lib/documents-desk.ts`. `field-awards`, `clipper-cards`, `aircraft-tags`: pending changes as plain lines, discard, publish
+    (draft version fenced; `acknowledgeCardRemoval` checkbox for a Card removal; `nothing_to_publish` is not a reload), and the
+    Field Awards sheet import (dry run → apply, on top of pending edits). No hand editing. An applied award with
+    `targetNeedsRuling` disables Publish with a warning; staff never type a target.
+  - **Plane of the Day** (AD-POD-06, AD-GAL-01): an approximate preview of the saved entry (public fields only, `LinkedPhoto`
+    for players; never the staff credit note or answers) and an "Archive (past dates)" filter (published or archived, before
+    today UTC, newest first; `isPast`/`archiveOf` in `lib/potd-desk.ts`).
+  - Shared: `BackendClient.getFile` and `BackendError.body` in `lib/request/backend.ts` (additive; copied module, the website
+    copies them when needed); `lib/request/xlsx-upload.ts` (query check, audit file name, xlsx body), Marketplace moved onto it
+    unchanged. Labels: "Plane of the Day", "Military Aircraft Identifier" final; the scope panel shows the 12-01/12-02 rulings
+    (only AD-COM-01 stays blocked).
+  - Code review (code-reviewer agent): SHIP AFTER FIXES. Fixed: the Field Awards import dialog said it "replaces" pending
+    edits (it merges); the ruling block came from an unapplied dry run; the apply dialog did nothing when the draft read had
+    failed; the apply answer passed the backend's storage path (`blobKey`) to the browser; `getFile` had no client test;
+    the dev Military rule was browser-only.
+  - Verification (local, Windows): `npx tsc --noEmit` clean; `npm test` 492/492 (new `tests/content-sheet-routes.test.mjs`,
+    `tests/documents-routes.test.mjs`, `tests/potd-desk.test.mjs`, two `getFile` cases); eslint clean on every changed file;
+    `npm run build` and `npm run build:node` complete. **Not walked in a browser** (the desks need `ROLES_SOURCE=backend` and a
+    Backend with 0.40.0; none running here): dialogs, focus, export download and 375 px are unverified. Not deployed.
+  - Backend asks: put `targetNeedsRuling` on the Field Awards draft (the Publish block is lost on reload); when a stored
+    draft is invalid the documents list answers 422 with no `draftVersion`, so the desk cannot offer a discard.
+
 ## Next
 
 - [ ] **Firebase session cookies (user 2026-11-27, "update the admin with this too").** Plan:
@@ -550,11 +580,11 @@ don't build it. **Backlog** has no order yet. The status after each ID was check
 below is blocked on a ruling any more. What only Josh can supply is `../docs/questionnaire-2026-12-01.md` Q1–Q19,
 marked "waits on Josh Qn". The Admin's six items, each built through the normal plan and review gates:
 
-- [ ] **Labels (shared names).** "Plane of the Day" everywhere: `lib/srs-areas.ts` still titles §4.1 "Picture of the
+- [x] **Labels (shared names).** Done 2026-12-08 (SRS wave). "Plane of the Day" everywhere: `lib/srs-areas.ts` still titles §4.1 "Picture of the
       Day" (and AD-GAL-01 / AD-SUB-05 notes say it). "Military Aircraft Identifier" is final: drop the working-title
       comment in `lib/catalog.ts` and the caveat in `docs/ASSET_PROVENANCE.md`. "Tail Identifier" wherever the Tail game
       is named. Contact `atc@playairplanegames.com`.
-- [ ] **Scope panel.** `lib/srs-areas.ts` still shows OI-09/10/19/25/26/27 items as blocked or open; move them to
+- [x] **Scope panel.** Done 2026-12-08 (SRS wave). `lib/srs-areas.ts` still shows OI-09/10/19/25/26/27 items as blocked or open; move them to
       backlog with the 12-01 ruling as the note.
 - [ ] **Economy settings: read-only view (B3, OI-09).** Values stay in Backend code; later versioned settings never
       re-rank players. Needs the Backend's read-only economy route.
