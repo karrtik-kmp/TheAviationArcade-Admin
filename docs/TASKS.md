@@ -652,6 +652,20 @@
   - Checks: typecheck clean; `npm test` 541 pass; build completes; eslint only the old `AdminApp.tsx:365` error.
   - **Not walked in a browser** (needs the backend desks): walk it on `dev.admin.` after the deploy. Entries wait on
     Josh (Q17); nothing to publish until then.
+  - Read-only walk on `dev.admin.` (`3b63f6a`, the second redeploy; the first still served `58fae44`), the dev admin
+    signed in, no write sent:
+    - `GET /api/admin/aviation-community` 200: empty draft, version 0, nothing published. The Website group lists
+      Aviation Community after FAQ; the coverage panel shows WB-PTR Partial with the new note.
+    - The desk loads empty with the "entries come from the client" state; Publish, Discard and Download are disabled.
+    - New entry: the seven categories with the client's labels in order. Save with an empty name and an `http://` link
+      shows a message on each of the four fields, focuses the name, and sends no PATCH (network log: GETs only).
+      Cancel returns focus to New entry.
+    - Fixed: the status line said "The draft matches what is live. Nothing is published yet." before the first
+      publish; now only "Nothing is published yet." (The FAQ desk says the same for an empty, never-published draft;
+      left.)
+    - No console errors on this load; no 500 after this redeploy.
+    - Not walked: saving, editing, moving or featuring an entry, the draft base version, discard, export/import (writes
+      on dev, waiting for the user's yes); the demo account (it can't be signed in from here).
 
 ## Priority (2026-12-08)
 

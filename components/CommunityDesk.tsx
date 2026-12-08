@@ -487,7 +487,11 @@ export function CommunityDesk({
     body = (
       <>
         <p className="faq-desk-muted">
-          {changes.length ? `${changes.length} change${changes.length === 1 ? "" : "s"} not yet published.` : "The draft matches what is live."}{" "}
+          {changes.length
+            ? `${changes.length} change${changes.length === 1 ? "" : "s"} not yet published. `
+            : state.liveVersion
+              ? "The draft matches what is live. "
+              : ""}
           {state.liveVersion
             ? `Live: version ${state.liveVersion}${state.livePublishedAt ? `, published ${new Date(state.livePublishedAt).toLocaleString()}` : ""}.`
             : "Nothing is published yet."}
