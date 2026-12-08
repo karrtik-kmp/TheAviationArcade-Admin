@@ -2408,6 +2408,16 @@
 .store-player-result > .store-view-intro {
   padding: 0 14px;
 }
+.store-player-list {
+  display: grid;
+  gap: 2px;
+  margin: 0 14px 8px;
+  padding: 0;
+  list-style: none;
+}
+.store-player-list .status-badge {
+  margin-inline: 6px;
+}
 @media (max-width: 767px) {
   .admin-table.store-table td[data-label="Product id"] {
     min-width: 0;

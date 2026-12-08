@@ -3,7 +3,9 @@
 import { Button, Input, MessageBar, MessageBarBody } from "@fluentui/react-components";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { PlayerAwards } from "@/components/PlayerAwards";
 import { PlayerGrants } from "@/components/PlayerGrants";
+import { PlayerSearch } from "@/components/PlayerSearch";
 import type { StaffEntitlements } from "@/lib/request/store";
 import { blockStatusOf } from "@/lib/store-form";
 import {
@@ -161,6 +163,15 @@ export function StorePlayer({
         </div>
       )}
 
+      <PlayerSearch
+        call={call}
+        onBlocked={onBlocked}
+        onOpen={(principal) => {
+          setText(principal);
+          void lookup(principal);
+        }}
+      />
+
       <section className="admin-panel store-create">
         <form className="store-form" noValidate aria-label="Look up a player" onSubmit={submit}>
           <div className="admin-field">
@@ -282,6 +293,8 @@ export function StorePlayer({
           </div>
         )}
       </section>
+
+      {result && load !== "loading" && <PlayerAwards key={result.principal} call={call} onBlocked={onBlocked} principal={result.principal} />}
 
       {result && (
         <div hidden={load === "loading" && !reread}>

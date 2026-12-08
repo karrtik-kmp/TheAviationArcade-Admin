@@ -24,7 +24,7 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the grant parsers list the contract's keys and ranks", () => {
-  assert.match(yaml, /\n  version: 0.45.0\n/);
+  assert.match(yaml, /\n  version: 0.47.0\n/);
   assert.deepEqual(required(block("RankGrantRequest")), keys(grants.rankGrantRequestSchema));
   assert.deepEqual(required(block("PassGrantRequest")), keys(grants.passGrantRequestSchema));
   assert.deepEqual(required(block("RankGrantResult")), keys(grants.rankGrantResultSchema));

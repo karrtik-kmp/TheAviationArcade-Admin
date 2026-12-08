@@ -679,6 +679,20 @@
       discarded. Nothing is published yet." (not deployed).
     - Not walked: publish and the dev → live copy (need the user's approval and client content), the demo account.
 
+- 2026-12-08: Player view (T15; Backend 0.47.0 `8f7c9f1`; dev.api. serves 0.46.0). Contract vendored at 0.47.0
+  (version pins bumped in five route tests).
+  - New: `lib/request/players.ts` and `players-routes.ts` (`GET /api/admin/players?q=&cursor=&limit=`,
+    `GET /api/admin/players/:principal/awards`; staff only; mock roles 404 with no backend call; `q` is a 3–16
+    letter/digit Callsign prefix, a principal of this project, or a 17+ character bare uid, otherwise 400 with no call),
+    `components/PlayerSearch.tsx` (Store desk player panel: searches 400 ms after typing stops, from 3 characters;
+    newest search wins; "Show more" pages; a row opens the existing lookup, so the T13 rank and Pass grant forms
+    show for that player), `components/PlayerAwards.tsx` (read-only Clipper Cards and Field Award board under the
+    lookup).
+  - Known limits: a bare uid of 16 characters or fewer must be entered as a full principal; Awards is not re-read
+    after a grant (it reloads with the lookup); backend 503 "content not seeded" and an outage show one message.
+  - Checks: typecheck clean; `npm test` 481 pass; build completes; eslint clean on the changed files.
+  - **Not walked in a browser**: needs Backend 0.47.0 on `dev.api.`.
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
