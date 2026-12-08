@@ -29,7 +29,7 @@ const required = (name) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the FAQ parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.43.0\n/);
+  assert.match(yaml, /\n  version: 0.45.0\n/);
   assert.deepEqual(required("FaqDocument"), keys(faq.faqDocumentSchema));
   assert.deepEqual(required("FaqCategory"), keys(faq.faqCategorySchema));
   assert.deepEqual(required("FaqEntry"), keys(faq.faqEntrySchema));
@@ -45,7 +45,7 @@ test("the FAQ parsers list the contract's keys", () => {
     assert.ok(schema, op);
     assert.deepEqual(required(op), keys(schema), op);
   }
-  assert.match(block("StoredDocumentName"), /enum: \[field-awards, clipper-cards, aircraft-tags, faq\]/);
+  assert.match(block("StoredDocumentName"), /enum: \[field-awards, clipper-cards, aircraft-tags, faq, aviation-community]/);
 });
 
 // ===== Routes =====

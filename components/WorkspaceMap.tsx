@@ -16,6 +16,7 @@ import {
   FileXls,
   Globe,
   GridFour,
+  Handshake,
   IdentificationCard,
   ImageSquare,
   Images,
@@ -61,6 +62,7 @@ export const sectionIcons: Record<Section, Icon> = {
   "First Class Pass": Ticket,
   Progression: ChartLineUp,
   FAQ: Question,
+  "Aviation Community": Handshake,
   Marketplace: ShoppingBag,
   "Website content": Globe,
 };

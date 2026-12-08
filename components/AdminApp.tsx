@@ -39,6 +39,8 @@ import type { IdentifierItem } from "@/lib/identifier-desk";
 import { MediaDesk } from "@/components/MediaDesk";
 import { FaqDesk } from "@/components/FaqDesk";
 import { createFaqSource } from "@/lib/faq-source";
+import { CommunityDesk } from "@/components/CommunityDesk";
+import { createCommunitySource } from "@/lib/community-source";
 import { StoreDesk } from "@/components/StoreDesk";
 import { UsersDesk } from "@/components/UsersDesk";
 import { ActivityDesk } from "@/components/ActivityDesk";
@@ -107,8 +109,8 @@ function urlWith(search: string) {
 
 function deskVisible(section: DeskSection, readOnly: boolean, manageRoles: boolean) {
   if (readOnly)
-    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
-  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Content sheets", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
+    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Aviation Community", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
+  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Aviation Community", "Content sheets", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
 }
 const ranks = rankNames;
 
@@ -189,6 +191,7 @@ export function AdminApp({
   );
   // The FAQ desk's reads and writes go through the draft session, like the other desks (stale answers dropped).
   const [faqSource] = useState(() => createFaqSource(drafts.request));
+  const [communitySource] = useState(() => createCommunitySource(drafts.request));
   const currentAccountMatches =
     accountSession.state === "ready" &&
     !!accountSession.account?.user &&
@@ -1105,6 +1108,9 @@ export function AdminApp({
                   {section === "FAQ" && (
                     // On the game backend (API 0.33.0); with mock roles there is no backend, so the desk explains.
                     <FaqDesk key={user.sessionKey} source={manageRoles && !readOnly ? faqSource : null} readOnly={readOnly} onBlocked={blockAccess} />
+                  )}
+                  {section === "Aviation Community" && !readOnly && manageRoles && (
+                    <CommunityDesk key={user.sessionKey} source={communitySource} readOnly={false} onBlocked={blockAccess} />
                   )}
                   {section === "Activity" && <ActivityDesk events={events} />}
                   {isPlanned(section) && (

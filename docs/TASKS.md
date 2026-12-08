@@ -636,6 +636,23 @@
       answered 200); it cleared without a change. A local `build:node` of `58fae44` and of `34dae3e` both serve
       `/admin/sign-in`, so it was the restart, not the code.
 
+- 2026-12-08: Aviation Community desk (T27; Backend 0.45.0 `3655ab8`; dev.api. serves 0.46.0). Contract vendored at
+  0.45.0 (version pins bumped in four route tests; `StoredDocumentName` now lists `aviation-community`).
+  - New: `lib/community-desk.ts` (categories with the client's labels, limits, text and https rules, change list),
+    `lib/request/community.ts` and `community-routes.ts` (`/api/admin/aviation-community`: read, PATCH, discard, publish,
+    export, import; 3 MB on import only; mock roles 404 with no backend call; same error mapping as the FAQ),
+    `lib/community-source.ts`, `components/CommunityDesk.tsx` (entries in order, new/edit form with up to 5 links and
+    Featured, move, remove, publish, discard, download for live, load from a dev file with a change list). Website nav
+    group, after FAQ; hidden for the demo and under mock roles. `faqTextError` now calls a shared `textRuleError` (FAQ
+    behaviour unchanged). WB-PTR is `partial`: the website pages are the Website's.
+  - Built by a Sonnet implementer; code review SHIP AFTER FIXES, all fixed: a malformed import file no longer throws
+    silently (entries are shape-checked first); `HTTPS://` and URLs with whitespace are refused like the contract's
+    `^https://`; tests now cover discard under mock roles, `retryAfter` on 429 and the 3 MB import ceiling. Kept:
+    `applyCommunityOp` (only the tests use it, to build fixtures) and the desk's unreachable demo/mock branches.
+  - Checks: typecheck clean; `npm test` 541 pass; build completes; eslint only the old `AdminApp.tsx:365` error.
+  - **Not walked in a browser** (needs the backend desks): walk it on `dev.admin.` after the deploy. Entries wait on
+    Josh (Q17); nothing to publish until then.
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
@@ -774,7 +791,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the
       photographer's own name and handle stay theirs; staff may only remove them). The archive is entries past their
       date. Add the optional "airport where taken" field. Needs the Backend fields.
-- [ ] **Aviation Community desk (B11, OI-19).** Like the FAQ desk: a site-only CMS document, admin-only, draft →
+- [x] **Aviation Community desk (B11, OI-19).** Built 2026-12-08 (API 0.45.0; see the log above). Like the FAQ desk: a site-only CMS document, admin-only, draft →
       publish, with the same dev → live copy (export on dev, import into the live draft, publish on live). Needs the
       Backend document. Entries: waits on Josh Q17. Name and the seven categories are the client's (2026-11-25); see
       §4.9. **D1 (2026-12-02):** each entry carries a staff-set "featured" flag (Backend adds it to the document

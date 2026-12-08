@@ -45,10 +45,15 @@ const bidi = new Set([0x200e, 0x200f, 0x061c, 0x202a, 0x202b, 0x202c, 0x202d, 0x
  */
 export function faqTextError(raw: string, field: "title" | "question" | "answer"): string | undefined {
   const label = field === "title" ? "The category title" : field === "question" ? "The question" : "The answer";
+  return textRuleError(raw, label, faqLimits[field], field === "answer");
+}
+
+/** The same rule for any field (the Aviation Community desk reuses it): `label` starts the message, `limit` is in code points. */
+export function textRuleError(raw: string, label: string, limit: number, multiline: boolean): string | undefined {
   const text = raw.replace(/\r\n?/g, "\n");
   for (const ch of text) {
     const code = ch.codePointAt(0) ?? 0;
-    if (code === 0x0a && field !== "answer") return `${label} must be one line.`;
+    if (code === 0x0a && !multiline) return `${label} must be one line.`;
     const control =
       code < 0x20 ? code !== 0x0a : (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029 || bidi.has(code);
     if (control) return `${label} can't contain control or direction characters.`;
@@ -56,7 +61,7 @@ export function faqTextError(raw: string, field: "title" | "question" | "answer"
   }
   const length = codePoints(normaliseFaqText(text));
   if (length < 1) return `${label} is required.`;
-  if (length > faqLimits[field]) return `${label} is ${length} characters; the limit is ${faqLimits[field]}.`;
+  if (length > limit) return `${label} is ${length} characters; the limit is ${limit}.`;
   return undefined;
 }
 

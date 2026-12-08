@@ -28,6 +28,7 @@ export type DeskSection =
   | "Store"
   | "Users"
   | "FAQ"
+  | "Aviation Community"
   | "Marketplace"
   | "Content sheets"
   | "Game documents"
@@ -190,12 +191,12 @@ export const srsAreas: SrsArea[] = [
     ref: "§4.8–4.9",
     title: "Website content",
     summary: "What the public website shows that someone keeps up to date.",
-    desks: ["FAQ"],
+    desks: ["FAQ", "Aviation Community"],
     planned: "Website content",
     requirements: [
       { id: "AD-FAQ-01", text: "Edit and publish the FAQ and gameplay guides", status: "built", note: "API 0.33.0." },
       { id: "AD-FAQ-02", text: "Copy the FAQ from dev to live", status: "built", note: "Export on dev, import into the live draft, publish on live." },
-      { id: "WB-PTR", text: "Aviation Community directory", status: "backlog", note: "A CMS document like the FAQ, with a featured flag (OI-19, ruled 12-01). Needs the backend document; entries wait on Josh." },
+      { id: "WB-PTR", text: "Aviation Community directory", status: "partial", note: "Admin desk and backend document built (API 0.45.0, featured flag per OI-19). The website pages are the Website's (WB-PTR-01…05). Entries wait on Josh (Q17)." },
       { id: "WB-CON", text: "Contact-form inbox", status: "backlog", note: "No inbox at launch: the backend mails atc@playairplanegames.com and logs each message (ruled 12-02)." },
       { id: "WB-HOM-07/08", text: "Homepage featured partners and ad placements", status: "backlog", note: "Featured partners = the Aviation Community featured flag. No website ads at launch (ruled 12-01)." },
       { id: "AD-COM-01", text: "Moderate the community forum", status: "blocked", note: "OI-04: not in the proposal." },
@@ -221,7 +222,7 @@ export const navGroups: { caption: string; items: Section[] }[] = [
   { caption: "Photos", items: ["Submissions", "Plane of the Day", "Media", "Gallery"] },
   { caption: "Game content", items: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents", "Content databases"] },
   { caption: "Players", items: ["Users", "Store", "Player tools", "First Class Pass", "Progression"] },
-  { caption: "Website", items: ["FAQ", "Marketplace", "Website content"] },
+  { caption: "Website", items: ["FAQ", "Aviation Community", "Marketplace", "Website content"] },
 ];
 
 export type Coverage = Record<RequirementStatus, number> & { total: number };

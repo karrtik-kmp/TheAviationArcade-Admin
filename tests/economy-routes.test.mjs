@@ -25,7 +25,7 @@ const requiredAt = (text, indent) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Economy parser lists the contract's keys and rank ladder", () => {
-  assert.match(yaml, /\n  version: 0.43.0\n/);
+  assert.match(yaml, /\n  version: 0.45.0\n/);
   const text = block("EconomySettings");
   assert.deepEqual(requiredAt(text, 6), keys(eco.economySettingsSchema));
   // Each nested group: the `required:` at 10 spaces, in contract order of appearance.
