@@ -76,6 +76,8 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
   const [openName, setOpenName] = useState<DocumentName | null>(null);
   const [detail, setDetail] = useState<DocumentDraft | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
+  // What the dialog shows: kept after it closes, so its text does not change during the closing animation.
+  const [askKind, setAskKind] = useState<Ask["kind"]>("publish");
   const [note, setNote] = useState("");
   const [ack, setAck] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -169,6 +171,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
   }
   const openAsk = (kind: Ask["kind"], event: React.MouseEvent<HTMLElement>) => {
     setAck(false);
+    setAskKind(kind);
     setAsk({ kind, opener: event.currentTarget });
   };
 
@@ -214,7 +217,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
       focusReport.current = true;
       if (!apply) {
         setPlan(result);
-        setSummary(`Check done: ${result.counts.awardsChanged} awards would change, ${result.warnings.length} warnings.`);
+        setSummary(`Check done: ${result.counts.awardsChanged} ${result.counts.awardsChanged === 1 ? "award" : "awards"} would change, ${result.warnings.length} ${result.warnings.length === 1 ? "warning" : "warnings"}.`);
         return;
       }
       setPlan(null);
@@ -347,7 +350,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
           <div className="admin-panel-header">
             <div>
               <h2 id={`${uid}-open`}>{titles[openName]}: pending changes</h2>
-              <p>{detail ? (lines.length ? `${detail.changeCount} changes since the published version.` : "Nothing is pending.") : "Loading the draft…"}</p>
+              <p>{detail ? (lines.length ? `${detail.changeCount} ${detail.changeCount === 1 ? "change" : "changes"} since the published version.` : "Nothing is pending.") : "Loading the draft…"}</p>
             </div>
           </div>
           {lines.length > 0 && (
@@ -477,23 +480,23 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
         <DialogSurface>
           <DialogBody>
             <DialogTitle>
-              {ask?.kind === "publish" ? `Publish ${openName ? titles[openName] : ""}?` : ask?.kind === "discard" ? "Discard the draft?" : "Apply on top of the pending edits?"}
+              {askKind === "publish" ? `Publish ${openName ? titles[openName] : ""}?` : askKind === "discard" ? "Discard the draft?" : "Apply on top of the pending edits?"}
             </DialogTitle>
             <DialogContent>
-              {ask?.kind === "replace" ? (
+              {askKind === "replace" ? (
                 <p>
                   The Field Awards draft already has {pending} pending {pending === 1 ? "change" : "changes"}. Applying this sheet adds its
                   changes on top of them; where both touch the same field, the sheet&apos;s value wins. Nothing is published.
                 </p>
               ) : (
                 <>
-                  <p>{ask?.kind === "publish" ? "These changes go to players:" : "These unpublished changes are thrown away:"}</p>
+                  <p>{askKind === "publish" ? "These changes go to players:" : "These unpublished changes are thrown away:"}</p>
                   <ul className="faq-desk-changes">
                     {lines.map((line, n) => (
                       <li key={n}>{line}</li>
                     ))}
                   </ul>
-                  {ask?.kind === "publish" && (
+                  {askKind === "publish" && (
                     <>
                       <label htmlFor={`${uid}-note`}>Note (optional, up to 300 characters)</label>
                       <input id={`${uid}-note`} type="text" maxLength={300} value={note} disabled={busy} onChange={(e) => setNote(e.target.value)} />
@@ -513,10 +516,10 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
             <DialogActions>
               <Button
                 appearance="primary"
-                disabled={busy || (ask?.kind === "publish" && needsAck && !ack)}
+                disabled={busy || (askKind === "publish" && needsAck && !ack)}
                 onClick={() => void confirmAsk()}
               >
-                {busy ? "Working…" : ask?.kind === "publish" ? "Publish" : ask?.kind === "discard" ? "Discard" : "Apply"}
+                {busy ? "Working…" : askKind === "publish" ? "Publish" : askKind === "discard" ? "Discard" : "Apply"}
               </Button>
               <Button disabled={busy} onClick={closeAsk}>
                 Cancel

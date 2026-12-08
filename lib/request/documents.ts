@@ -5,6 +5,7 @@
  * requests are strict. The readable change list is in the zod-free `lib/documents-desk.ts`. Relative imports only, so `node --test` loads it.
  */
 import { z } from "zod";
+import { codePoints } from "./media.ts";
 
 export const documentNames = ["field-awards", "clipper-cards", "aircraft-tags"] as const;
 export type DocumentName = (typeof documentNames)[number];
@@ -94,7 +95,7 @@ export const documentPublishResultSchema = z.object({
 export const documentDiscardRequestSchema = z.object({ draftVersion: version }).strict();
 /** `ContentPublishRequest`: the note is 1 to 300 characters. */
 export const documentPublishRequestSchema = z
-  .object({ draftVersion: version, note: z.string().min(1).max(300).optional(), acknowledgeCardRemoval: z.literal(true).optional() })
+  .object({ draftVersion: version, note: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 300).optional(), acknowledgeCardRemoval: z.literal(true).optional() })
   .strict();
 
 const issue = z.object({

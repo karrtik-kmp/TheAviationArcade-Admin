@@ -36,7 +36,7 @@ export default defineConfig(({ command }) => {
 
   return {
     server: {
-      // Loopback IPv4: the README and the browser suites use http://127.0.0.1:5173.
+      // Loopback IPv4: the README and the browser suites use http://127.0.0.1:5175.
       ...(managedLinux
         ? { host: "0.0.0.0", allowedHosts: ["terminal.local"] }
         : { host: "127.0.0.1" }),

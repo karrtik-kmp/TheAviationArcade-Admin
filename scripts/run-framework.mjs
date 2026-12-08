@@ -25,5 +25,5 @@ if (command === "build") {
 
 // Import in this process so the preview owner retains its PID and signals.
 process.argv = [process.execPath, fileURLToPath(cli), command,
-  ...(!managedLinux && command === "dev" ? ["--port", "5173"] : []), ...args];
+  ...(!managedLinux && command === "dev" ? ["--port", "5175"] : []), ...args];
 await import(cli.href);

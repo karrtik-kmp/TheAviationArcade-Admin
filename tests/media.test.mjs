@@ -918,3 +918,13 @@ test("0.30.0: media_declined is 409 MEDIA_DECLINED without the reason; decidedBy
   assert.equal(mine.reason, review.reason, "the owner still sees the reason");
   assert.equal("decidedBy" in (await call("GET", "media")).body.items[0].review, false);
 });
+
+test("licence and edit note limits count code points, not UTF-16 units", () => {
+  const plane = "\u{1F6E9}";
+  const lic = (attributionText) => media.mediaLicenceUpdateSchema.safeParse({ attributionText });
+  assert.ok(lic(plane.repeat(1000)).success);
+  assert.ok(!lic(plane.repeat(1001)).success);
+  const edit = (note) => media.mediaEditRequestSchema.safeParse({ revision: 1, licence: { creditRequired: true }, note });
+  assert.ok(edit(plane.repeat(500)).success);
+  assert.ok(!edit(plane.repeat(501)).success);
+});

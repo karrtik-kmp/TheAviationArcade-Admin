@@ -6,6 +6,7 @@
  * zod and plain TypeScript only, relative imports only, so the admin desk and `node --test` both load it.
  */
 import { z } from "zod";
+import { codePoints } from "./media.ts";
 
 export const storeProductIdPattern = /^[a-z0-9][a-z0-9._]{0,99}$/;
 export const storeProductKinds = ["hint_pack", "miles_pack", "first_class_pass"] as const;
@@ -219,7 +220,7 @@ export type StaffEntitlements = z.infer<typeof staffEntitlementsSchema>;
 /** Body of the website's search route. Every key optional, none empty; `player` is a uid or a principal (the route resolves it). */
 export const purchaseSearchRequestSchema = z
   .object({
-    player: z.string().min(1).max(200).optional(),
+    player: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 200).optional(),
     productId: productId.optional(),
     store: storeName.optional(),
     transactionRef: z.string().regex(/^[A-Za-z0-9._~:-]{1,1024}$/).optional(),

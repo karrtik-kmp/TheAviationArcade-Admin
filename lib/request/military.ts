@@ -5,7 +5,7 @@
  * answer are dropped (a new backend field must not lock staff out). Browser requests are strict. Relative imports only, so this loads under plain `node --test`.
  */
 import { z } from "zod";
-import { mediaIdPattern } from "./media.ts";
+import { codePoints, mediaIdPattern } from "./media.ts";
 
 export const militaryModule = "aircraft-identifier-military";
 
@@ -48,12 +48,12 @@ const checklistSchema = z.object({ identity: z.boolean(), answers: z.boolean(), 
 export const prepEvidenceSchema = z
   .object({
     photoSource: z.enum(["", "media", "licensed"]),
-    licenseUrl: z.string().max(600),
-    permission: z.string().max(2400),
-    attribution: z.string().max(160),
-    referenceUrl: z.string().max(600),
+    licenseUrl: z.string().refine((s) => codePoints(s) <= 600),
+    permission: z.string().refine((s) => codePoints(s) <= 2400),
+    attribution: z.string().refine((s) => codePoints(s) <= 160),
+    referenceUrl: z.string().refine((s) => codePoints(s) <= 600),
     checklist: checklistSchema,
-    notes: z.string().max(2400),
+    notes: z.string().refine((s) => codePoints(s) <= 2400),
   });
 export type PrepEvidence = z.infer<typeof prepEvidenceSchema>;
 /** The same evidence as the browser sends it: strict, an unknown key is refused. */
@@ -65,10 +65,10 @@ const preparationSchema = z.object({ stage: z.enum(prepStages), evidence: prepEv
 /** The Military payload (`ContentItem.data` for this module): `{ answer, wrong[3], sourceFile, photographer }`, all strings. */
 const militaryDataSchema = z
   .object({
-    answer: z.string().max(500),
-    wrong: z.array(z.string().max(500)).length(3),
-    sourceFile: z.string().max(500),
-    photographer: z.string().max(500),
+    answer: z.string().refine((s) => codePoints(s) <= 500),
+    wrong: z.array(z.string().refine((s) => codePoints(s) <= 500)).length(3),
+    sourceFile: z.string().refine((s) => codePoints(s) <= 500),
+    photographer: z.string().refine((s) => codePoints(s) <= 500),
   });
 
 /** openapi `ContentItem` with a module's own payload (`data` is module-specific; every other key is shared). */
@@ -113,7 +113,7 @@ export const releaseSummarySchema = z
     basis: z.string().max(200000),
     aircraft: z.number().int().min(1).max(2000),
     createdAt: isoDate,
-    note: z.string().max(500).nullable(),
+    note: z.string().refine((s) => codePoints(s) <= 500).nullable(),
     status: z.enum(["uploaded", "released"]),
   });
 
@@ -129,7 +129,7 @@ const ownRankCountsSchema = z
 export const releaseListSchema = z
   .object({ pointer: pointerSchema, releases: z.array(releaseSummarySchema).max(50), ownRankCounts: ownRankCountsSchema });
 
-const note = z.string().max(500);
+const note = z.string().refine((s) => codePoints(s) <= 500);
 /** openapi `ReleaseUploadRequest`. Ids repeat-free, as the backend requires. */
 export const releaseUploadRequestSchema = z
   .object({

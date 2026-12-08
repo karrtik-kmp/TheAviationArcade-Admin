@@ -337,3 +337,10 @@ test("documentChanges: Aircraft Tags, and a truncated list", () => {
   assert.equal(lines[2], "And 203 more changes that are not listed here.");
   assert.deepEqual(documentChanges([]), []);
 });
+
+test("document publish note limit counts code points, not UTF-16 units", async () => {
+  const { documentPublishRequestSchema } = await import("../lib/request/documents.ts");
+  const plane = "\u{1F6E9}";
+  assert.ok(documentPublishRequestSchema.safeParse({ draftVersion: 1, note: plane.repeat(300) }).success);
+  assert.ok(!documentPublishRequestSchema.safeParse({ draftVersion: 1, note: plane.repeat(301) }).success);
+});

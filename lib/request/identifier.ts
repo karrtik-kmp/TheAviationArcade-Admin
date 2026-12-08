@@ -5,7 +5,7 @@
  * the browser imports types from here, never these schemas. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only.
  */
 import { z } from "zod";
-import { mediaIdPattern } from "./media.ts";
+import { codePoints, mediaIdPattern } from "./media.ts";
 import { contentItemSchema, rankIds } from "./military.ts";
 
 export const identifierModule = "identifier";
@@ -32,10 +32,10 @@ export const identifierErrorCodes = {
   RATE_LIMITED: "RATE_LIMITED",
 } as const;
 
-const answer = z.string().max(500);
+const answer = z.string().refine((s) => codePoints(s) <= 500);
 /** The Identifier payload: `{ answer, wrong[3], sourceFile }`, all strings (no photographer: the credit is the photo's). */
 export const identifierDataSchema = z
-  .object({ answer, wrong: z.array(answer).length(3), sourceFile: z.string().max(500) });
+  .object({ answer, wrong: z.array(answer).length(3), sourceFile: z.string().refine((s) => codePoints(s) <= 500) });
 export type IdentifierData = z.infer<typeof identifierDataSchema>;
 
 /** openapi `ContentItem` for this module. */

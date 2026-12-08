@@ -66,10 +66,10 @@ const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 const dimension = z.number().int().min(1).max(4096);
 const positive = z.number().int().min(1);
 const isoDate = z.string().datetime({ offset: true });
-const httpUrl = z.string().max(2048).regex(/^https?:\/\//);
 /** Code points, as the contract counts them (not UTF-16 units). */
-const codePoints = (value: string) => [...value].length;
-const name200 = z.string().min(1).max(200);
+export const codePoints = (value: string) => [...value].length;
+const httpUrl = z.string().refine((s) => codePoints(s) <= 2048).refine((s) => /^https?:\/\//.test(s));
+const name200 = z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 200);
 
 /** openapi `MediaLicence`: the licence of one file version. */
 export const mediaLicenceSchema = z
@@ -78,7 +78,7 @@ export const mediaLicenceSchema = z
     licenceName: name200.nullable(),
     licenceUrl: httpUrl.nullable(),
     sourceUrl: httpUrl.nullable(),
-    attributionText: z.string().max(1000).nullable(),
+    attributionText: z.string().refine((s) => codePoints(s) <= 1000).nullable(),
     creditRequired: z.boolean(),
   });
 export type MediaLicence = z.infer<typeof mediaLicenceSchema>;
@@ -90,7 +90,7 @@ export const mediaLicenceUpdateSchema = z
     licenceName: name200.nullable(),
     licenceUrl: httpUrl.nullable(),
     sourceUrl: httpUrl.nullable(),
-    attributionText: z.string().max(1000).nullable(),
+    attributionText: z.string().refine((s) => codePoints(s) <= 1000).nullable(),
     creditRequired: z.boolean(),
   })
   .partial()
@@ -283,7 +283,7 @@ export const mediaEditRequestObject = z
     // The contract gives the handle no length: it is trimmed and a leading "@" dropped before its pattern. 200 is this
     // website's defensive bound, as for the other strings.
     instagram: z.object({ handle: z.string().max(200).nullable(), displayConsent: z.boolean() }).strict().optional(),
-    note: z.string().min(1).max(500).optional(),
+    note: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 500).optional(),
   })
   .strict();
 /** openapi `MediaEditRequest`: at least one of `licence`, `description`, `title`, `fullName` and `instagram`. */

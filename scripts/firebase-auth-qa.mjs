@@ -1,3 +1,4 @@
+// Run against a dev server with ROLES_SOURCE=mock and MOCK_ADMIN_EMAILS listing the seeded demo editor.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -7,7 +8,7 @@ import { randomUUID } from "node:crypto";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
-const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5173";
+const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5175";
 const emulator = process.env.FIREBASE_AUTH_EMULATOR || "http://127.0.0.1:9099";
 const projectId = process.env.FIREBASE_PROJECT_ID || "demo-airplane-games";
 const password = process.env.QA_LOCAL_PASSWORD || "LocalPreview-2026!";
@@ -48,7 +49,7 @@ function assertLoopback(raw, expectedPort, label) {
   return url.origin;
 }
 
-const localOrigin = assertLoopback(origin, 5173, "QA_ORIGIN");
+const localOrigin = assertLoopback(origin, 5175, "QA_ORIGIN");
 const authOrigin = assertLoopback(emulator, 9099, "FIREBASE_AUTH_EMULATOR");
 assert.equal(
   projectId,
@@ -237,7 +238,7 @@ async function waitForAuthReady() {
 
 async function signInThroughForm(email, userPassword = password, returnTo) {
   const query = returnTo ? `?return_to=${encodeURIComponent(returnTo)}` : "";
-  await page.goto(`${localOrigin}/sign-in${query}`, {
+  await page.goto(`${localOrigin}/admin/sign-in${query}`, {
     waitUntil: "domcontentloaded",
   });
   await waitForAuthReady();
@@ -245,46 +246,16 @@ async function signInThroughForm(email, userPassword = password, returnTo) {
   await page.getByLabel("Password", { exact: true }).fill(userPassword);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(
-    (url) => url.origin === localOrigin && url.pathname !== "/sign-in",
+    (url) => url.origin === localOrigin && url.pathname !== "/admin/sign-in",
     { timeout: 30000 },
   );
 }
 
 async function signOutThroughUI() {
-  await page.goto(`${localOrigin}/account`, { waitUntil: "domcontentloaded" });
-  const signOut = page.getByRole("link", { name: "Sign out", exact: true });
-  const signInHeading = page.getByRole("heading", {
-    name: "Sign in to continue",
-    exact: true,
+  await page.goto(`${localOrigin}/sign-out`, { waitUntil: "domcontentloaded" });
+  await page.waitForURL((url) => url.pathname === "/admin/sign-in", {
+    timeout: 30000,
   });
-  await page.waitForFunction(
-    () => {
-      const text = document.querySelector("main")?.innerText || "";
-      return (
-        text.includes("Sign out") ||
-        text.includes("Sign in to continue") ||
-        text.includes("Account status unavailable")
-      );
-    },
-    { timeout: 30000 },
-  );
-  const before = (await accountSnapshot()).body;
-  if (before.user) {
-    await signOut.waitFor({ state: "visible", timeout: 10000 });
-    await Promise.all([
-      page.waitForURL(
-        (url) =>
-          url.pathname === "/account" &&
-          url.searchParams.get("signed_out") === "1",
-        { timeout: 30000 },
-      ),
-      signOut.click(),
-    ]);
-  } else {
-    await signInHeading.waitFor({ timeout: 10000 });
-  }
-  await page.goto(`${localOrigin}/account`, { waitUntil: "domcontentloaded" });
-  await signInHeading.waitFor({ timeout: 20000 });
   assert.equal(
     (await accountSnapshot()).body.user,
     null,
@@ -315,23 +286,6 @@ async function assertAccountShape(expectedUser, isStaff) {
   );
   assert.equal(typeof body.sessionKey, expectedUser ? "string" : "object");
   return body;
-}
-
-const closedPanel = (p) =>
-  p.getByRole("heading", { name: "Photo submissions aren't open yet", exact: true });
-
-// The website no longer has proposal routes (A3 fix wave): every one is a plain 404.
-async function assertMemberSubmissionRoutesClosed(photoUrl = "/api/submissions/demo-submission-aircraft/photo") {
-  for (const [path, method, data] of [
-    ["/api/submissions", "GET"],
-    ["/api/submissions", "POST", {}],
-    ["/api/submissions/demo-submission-aircraft", "PUT", {}],
-    [photoUrl, "GET"],
-  ]) {
-    const response = await api(path, method, data);
-    assert.equal(response.status(), 404, `${method} ${path}`);
-    assert.notEqual((await response.json().catch(() => ({}))).code, "SUBMISSIONS_CLOSED", `${method} ${path}`);
-  }
 }
 
 async function main() {
@@ -404,36 +358,18 @@ async function main() {
       assert.equal(body.sessionKey, null);
       const admin = await api("/api/admin/nothing");
       assert.equal(admin.status(), 401);
-      const submissions = await api("/api/submissions");
-      assert.equal(submissions.status(), 404);
       await page.goto(`${localOrigin}/admin`);
+      await page.waitForURL((url) => url.pathname === "/admin/sign-in");
       await page
         .getByRole("heading", { name: "Editor sign in", exact: true })
         .waitFor();
-      // Mock mode: guests get the same closed panel as members; query params are ignored.
-      await page.goto(`${localOrigin}/contribute?category=aircraft&game=aircraft-identifier&view=mine`);
-      await closedPanel(page).waitFor();
-      assert.equal(await page.locator("#field-photo").count(), 0);
-      // The header's sign-in link is drawn after the account check; the closed panel has none.
-      await page.locator('a[href^="/sign-in?"]').first().waitFor();
-      const signInHrefs = await page
-        .locator('a[href^="/sign-in?"]')
-        .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-      assert.ok(
-        signInHrefs.some((href) => {
-          if (!href) return false;
-          const returnTo = new URL(href, localOrigin).searchParams.get("return_to");
-          return returnTo?.startsWith("/contribute");
-        }),
-        "Anonymous header sign-in link must return to /contribute",
-      );
     },
   );
 
   await check(
     "Sign-in rejects an incorrect password without authenticating",
     async () => {
-      await page.goto(`${localOrigin}/sign-in`);
+      await page.goto(`${localOrigin}/admin/sign-in`);
       await waitForAuthReady();
       await page
         .getByRole("textbox", { name: "Email address" })
@@ -450,68 +386,18 @@ async function main() {
   );
 
   await check(
-    "Account control returns to /contribute through sign-in and shows the closed panel",
+    "Editor sign-in returns to the workspace; the workspace fits a phone",
     async () => {
-      const target = "/contribute";
-      await page.goto(`${localOrigin}${target}`);
-      const signInLink = page
-        .getByRole("link", { name: "Sign in", exact: true })
-        .first();
-      await signInLink.waitFor();
-      const href = await signInLink.getAttribute("href");
-      assert.ok(
-        href?.startsWith("/sign-in?"),
-        `Unexpected sign-in href: ${href}`,
-      );
-      const signInUrl = new URL(href, localOrigin);
-      // signInPath leaves out return_to when it is the area's home: `as=photographer` returns to /contribute.
-      const returnTo =
-        signInUrl.searchParams.get("return_to") ||
-        (signInUrl.searchParams.get("as") === "photographer" ? "/contribute" : null);
-      assert.equal(returnTo, target);
-      await signInThroughForm(qaUsers.photographerA.email, password, target);
-      assert.equal(new URL(page.url()).pathname, "/contribute");
-      await assertAccountShape(qaUsers.photographerA, false);
-      await closedPanel(page).waitFor({ timeout: 20000 });
-    },
-  );
-
-  await check(
-    "Signed-in account menu works on desktop and mobile, and Callsign copy is accurate",
-    async () => {
-      await mkdir("docs/evidence", { recursive: true });
-      await page.goto(`${localOrigin}/account`);
-      await page.getByRole("heading", { name: "My account" }).waitFor();
-      await page.getByRole("heading", { name: "Photo area", exact: true }).waitFor();
-      await page.getByRole("link", { name: "Open the photo area", exact: true }).waitFor();
-      assert.equal(
-        await page.getByRole("heading", { name: "My submissions", exact: true }).count(),
-        0,
-      );
+      await page.goto(`${localOrigin}/admin`);
+      await page.waitForURL((url) => url.pathname === "/admin/sign-in");
+      await signInThroughForm(qaUsers.editor.email, password, "/admin");
+      assert.equal(new URL(page.url()).pathname, "/admin");
+      await assertAccountShape(qaUsers.editor, true);
       await page
-        .getByText(/use your existing Callsign without creating a new one/)
-        .waitFor();
-      // No claim that linking exists yet: the copy says it is coming soon.
-      assert.match(await page.locator("main").innerText(), /App profile linking is coming soon/i);
-      const menuButton = page.getByRole("button", { name: "Account menu" });
-      await menuButton.click();
-      const menu = page.getByRole("navigation", { name: "Account menu" });
-      await menu
-        .getByRole("link", { name: "My account", exact: true })
-        .waitFor();
-      await menu
-        .getByRole("link", { name: "Photo area", exact: true })
-        .waitFor();
-      assert.equal(
-        await menu
-          .getByRole("link", { name: "Editorial workspace", exact: true })
-          .count(),
-        0,
-      );
-      await page.keyboard.press("Escape");
+        .getByRole("navigation", { name: "Admin sections" })
+        .waitFor({ timeout: 30000 });
+      await mkdir("docs/evidence", { recursive: true });
       await page.setViewportSize({ width: 390, height: 844 });
-      await menuButton.click();
-      await menu.getByRole("link", { name: "Sign out", exact: true }).waitFor();
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
@@ -519,7 +405,7 @@ async function main() {
         false,
       );
       await page.screenshot({
-        path: "docs/evidence/firebase-auth-account-mobile.png",
+        path: "docs/evidence/firebase-auth-admin-mobile.png",
         fullPage: true,
       });
       await page.setViewportSize({ width: 1440, height: 1000 });
@@ -547,48 +433,6 @@ async function main() {
       await page
         .getByRole("heading", { name: "Access unavailable", exact: true })
         .waitFor({ timeout: 20000 });
-    },
-  );
-
-  await check(
-    "Member submission routes are closed for every signed-in user",
-    async () => {
-      await signOutThroughUI();
-      await signInThroughForm(qaUsers.photographerA.email);
-      await assertMemberSubmissionRoutesClosed();
-      await page.goto(`${localOrigin}/contribute?view=mine`);
-      await closedPanel(page).waitFor();
-      await signOutThroughUI();
-      await signInThroughForm(qaUsers.photographerB.email);
-      await assertMemberSubmissionRoutesClosed();
-      await page.goto(`${localOrigin}/contribute`);
-      await closedPanel(page).waitFor();
-    },
-  );
-
-  await check(
-    "A stale contributor session shows no private proposal data",
-    async () => {
-      await page.route("**/api/account", (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          headers: { "Cache-Control": "private, no-store" },
-          body: JSON.stringify({
-            user: null,
-            isStaff: false,
-            sessionKey: null,
-          }),
-        }),
-      );
-      await page.goto(`${localOrigin}/contribute?view=mine`);
-      await closedPanel(page).waitFor({ timeout: 30000 });
-      assert.equal(await page.getByRole("heading", { name: "My submissions", exact: true }).count(), 0);
-      await page.unroute("**/api/account");
-      return {
-        outcome:
-          "simulated anonymous account snapshot via browser route; no real expiry duration waited",
-      };
     },
   );
 
@@ -726,71 +570,13 @@ async function main() {
   );
 
   await check(
-    "Registration and email verification use emulator OOB codes",
-    async () => {
-      const email = `auth-qa-${emailSuffix}`;
-      await page.goto(`${localOrigin}/sign-in`);
-      await waitForAuthReady();
-      await page
-        .getByRole("button", { name: "Create an account", exact: true })
-        .click();
-      await page
-        .getByRole("heading", { name: "Create your account" })
-        .waitFor();
-      await page.getByRole("textbox", { name: "Email address" }).fill(email);
-      await page.getByLabel("Display name").fill("Auth QA Signup");
-      await page.getByLabel("Password", { exact: true }).fill(password);
-      await page
-        .getByRole("button", { name: "Create account", exact: true })
-        .click();
-      await page.waitForURL(
-        (url) =>
-          url.pathname === "/account" &&
-          url.searchParams.get("verify_email") === "1",
-        { timeout: 30000 },
-      );
-      await page.getByText(/Your email address is not verified yet/i).waitFor();
-      assert.equal((await accountSnapshot()).body.user.emailVerified, false);
-      await page
-        .getByRole("button", { name: "Resend verification", exact: true })
-        .click();
-      await page
-        .getByRole("status")
-        .filter({ hasText: "Verification email sent." })
-        .waitFor();
-      const code = await getOobCode(email, "VERIFY_EMAIL");
-      const verified = await emulatorCall(
-        `/identitytoolkit.googleapis.com/v1/accounts:update?key=fake-api-key`,
-        { oobCode: code },
-      );
-      assert.ok(
-        verified.data.emailVerified,
-        "Emulator did not consume verification code",
-      );
-      await page
-        .getByRole("button", { name: "I’ve verified", exact: true })
-        .click();
-      await page.getByText(/^Email verified\./).waitFor({ timeout: 30000 });
-      await page.waitForFunction(
-        async () => {
-          const response = await fetch("/api/account", { cache: "no-store" });
-          if (!response.ok) return false;
-          const snapshot = await response.json();
-          return snapshot.user?.emailVerified === true;
-        },
-        { timeout: 30000 },
-      );
-      assert.equal((await accountSnapshot()).body.user.emailVerified, true);
-    },
-  );
-
-  await check(
     "Password reset response is neutral and emulator reset code changes the credential",
     async () => {
       const email = `auth-qa-${emailSuffix}`;
+      await createOrUpdateUser({ email, displayName: "Auth QA Reset" });
       const nextPassword = `${password}Reset`;
       await signOutThroughUI();
-      await page.goto(`${localOrigin}/sign-in`);
+      await page.goto(`${localOrigin}/admin/sign-in`);
       await waitForAuthReady();
       await page
         .getByRole("button", { name: "Forgot password?", exact: true })
@@ -829,7 +615,7 @@ async function main() {
   await check(
     "Google sign-in starts only the emulator-hosted provider flow",
     async () => {
-      await page.goto(`${localOrigin}/sign-in`);
+      await page.goto(`${localOrigin}/admin/sign-in`);
       await waitForAuthReady();
       const popupPromise = page
         .waitForEvent("popup", { timeout: 10000 })
@@ -906,28 +692,17 @@ async function main() {
   );
 
   await check(
-    "Logout clears the Firebase-backed server session and account menu",
+    "Sign out from the access gate clears the Firebase-backed server session",
     async () => {
       await signInThroughForm(qaUsers.photographerA.email);
-      await page.goto(`${localOrigin}/account`);
+      await page.goto(`${localOrigin}/admin`);
       await page.getByRole("link", { name: "Sign out", exact: true }).click();
-      await page.waitForURL(
-        (url) =>
-          url.pathname === "/account" &&
-          url.searchParams.get("signed_out") === "1",
-        { timeout: 30000 },
-      );
-      await page
-        .getByRole("heading", { name: "Sign in to continue" })
-        .waitFor();
+      await page.waitForURL((url) => url.pathname === "/admin/sign-in", {
+        timeout: 30000,
+      });
       const { body } = await accountSnapshot();
       assert.equal(body.user, null);
       assert.equal(body.sessionKey, null);
-      assert.ok(
-        (await page
-          .getByRole("link", { name: "Sign in", exact: true })
-          .count()) >= 1,
-      );
     },
   );
 

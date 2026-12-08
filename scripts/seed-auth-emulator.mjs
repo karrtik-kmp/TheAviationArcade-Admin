@@ -74,7 +74,7 @@ export async function seedAuthDemoUsers() {
 }
 export async function signInDemoEditor(
   page,
-  origin = "http://127.0.0.1:5173",
+  origin = "http://127.0.0.1:5175",
   returnTo = "/admin",
 ) {
   const url = new URL(origin);
@@ -82,7 +82,7 @@ export async function signInDemoEditor(
     throw new Error("Demo sign-in is loopback-only.");
   await seedAuthDemoUsers();
   await page.goto(
-    `${origin}/sign-in?return_to=${encodeURIComponent(returnTo)}`,
+    `${origin}/admin/sign-in?return_to=${encodeURIComponent(returnTo)}`,
     { waitUntil: "domcontentloaded" },
   );
   await page

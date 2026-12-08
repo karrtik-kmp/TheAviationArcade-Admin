@@ -243,3 +243,10 @@ test("questions on the same client photo are partners; one backend photo on two 
 test("ids sort in the backend's natural order", () => {
   assert.deepEqual(["ai-a10", "ai-a11-2", "ai-a2", "ai-a11"].sort(compareIdentifierIds), ["ai-a2", "ai-a10", "ai-a11", "ai-a11-2"]);
 });
+
+test("identifier data limits count code points, not UTF-16 units", () => {
+  const plane = "\u{1F6E9}";
+  const data = (answer) => ({ answer, wrong: ["a", "b", "c"], sourceFile: "" });
+  assert.ok(identifier.identifierDataSchema.safeParse(data(plane.repeat(500))).success);
+  assert.ok(!identifier.identifierDataSchema.safeParse(data(plane.repeat(501))).success);
+});

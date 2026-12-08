@@ -234,3 +234,13 @@ test("sample Trips deal like the game: up to six at the rank, the rest from belo
   const nine = all.map((p) => (p.aircraftId === "mil-a2" ? { ...p, stage: "previewed" } : p));
   assert.ok(!sampleTrips(nine, "seed").some((t) => t.questions.some((q) => q.aircraftId === "mil-a2")));
 });
+
+test("prep evidence limits count code points, not UTF-16 units", async () => {
+  const { prepEvidenceSchema, releaseUploadRequestSchema } = await import("../lib/request/military.ts");
+  const plane = "\u{1F6E9}";
+  const base = { photoSource: "", licenseUrl: "", permission: "", attribution: "", referenceUrl: "", checklist: { identity: false, answers: false, crop: false, clipperCard: false }, notes: "" };
+  assert.ok(prepEvidenceSchema.safeParse({ ...base, permission: plane.repeat(2400) }).success);
+  assert.ok(!prepEvidenceSchema.safeParse({ ...base, permission: plane.repeat(2401) }).success);
+  assert.ok(releaseUploadRequestSchema.safeParse({ itemIds: ["mil-a1"], basis: "mil-a1:1", previewed: true, note: plane.repeat(500) }).success);
+  assert.ok(!releaseUploadRequestSchema.safeParse({ itemIds: ["mil-a1"], basis: "mil-a1:1", previewed: true, note: plane.repeat(501) }).success);
+});

@@ -504,9 +504,59 @@
   - Verification (local, Windows): `npx tsc --noEmit` clean; `npm test` 492/492 (new `tests/content-sheet-routes.test.mjs`,
     `tests/documents-routes.test.mjs`, `tests/potd-desk.test.mjs`, two `getFile` cases); eslint clean on every changed file;
     `npm run build` and `npm run build:node` complete. **Not walked in a browser** (the desks need `ROLES_SOURCE=backend` and a
-    Backend with 0.40.0; none running here): dialogs, focus, export download and 375 px are unverified. Not deployed.
+    Backend with 0.40.0; none running here). Not deployed.
+  - **Browser walk (2026-12-08)** on the Vite dev server (`admin-dev-srswalk`, 5184) with the Auth emulator,
+    `seedy@sites.test`, `ROLES_SOURCE=backend` against a LOCAL FAKE backend (scratch script answering the 0.40.0 shapes;
+    not the real Backend). Content sheets: names from the catalog; Check → one-line status, focus on the report heading,
+    diff, retirement and warning lists; Apply opens "Retire 1 item?", Escape and Cancel close it and return focus to
+    Apply; confirm sent `?confirm=<planHash>` after `?dryRun=true`; Export saved `identifier-2026-12-08.xlsx` (the
+    backend's 7 bytes). Game documents: three documents listed; Clipper Cards Publish stays disabled until the Card-removal
+    box is ticked, then publishes (version 1 → 2); Field Awards import: check, "Apply on top of the pending edits?"
+    (merge wording), apply, then the ruling warning for `fleet-mix` and Publish disabled. Plane of the Day: Archive shows
+    only past published/archived entries, newest first (not today, future or a past-dated draft); the preview shows
+    title, date, aircraft, photographer, Instagram and description, never the staff credit or answers. 375 px: no
+    sideways page scroll on the three desks (the documents table scrolls in its own box, like the other tables).
+    Fixed from the walk: the document dialogs' text switched to the "Apply on top…" wording during the closing
+    animation (the shown kind is now kept); "1 warnings" / "1 changes" plurals. Not walked: the real Backend, a 409 or
+    `plan_changed` in the browser, the photo inside the preview (the fake has no media), Google sign-in.
   - Backend asks: put `targetNeedsRuling` on the Field Awards draft (the Publish block is lost on reload); when a stored
     draft is invalid the documents list answers 422 with no `draftVersion`, so the desk cannot offer a discard.
+
+- 2026-12-08: Cleanup wave (Backend still 0.40.0, so no SRS item could move; "Next" items that need nobody). Built by
+  delegated implementers (Haiku: deletions and port; Sonnet: code points; Sonnet: QA scripts), reviewed by a Sonnet
+  `code-reviewer` (SHIP AFTER FIXES; both script blockers fixed by the lead).
+  - Deleted `data/reference-airports.json`, `data/OURAIRPORTS-LICENSE.txt`, `scripts/fetch-reference-data.py` (no reader
+    since A3.5; the website keeps its own copy).
+  - The Admin dev server is on **5175** (website stays 5173): `scripts/run-framework.mjs`, the QA scripts' default origin,
+    `signInDemoEditor`, README.
+  - String limits in `lib/request/*.ts` count code points where the contract gives `maxLength` (military, identifier,
+    marketplace, media, documents, faq, store), using `codePoints` from `media.ts`; astral-character tests at limit and
+    limit+1. Left as UTF-16: ASCII ids and principals, `basis`, the Instagram handle (no contract length).
+  - `test:auth` (`scripts/firebase-auth-qa.mjs`) and `scripts/api-qa.mjs` now test the Admin's pages instead of the
+    website's (`/admin/sign-in`, `/sign-out`, the access gate, "Admin sections"); website-only checks (submissions,
+    `/contribute`, `/account`, registration) dropped. `signInDemoEditor` goes to `/admin/sign-in`; `browser-qa.mjs`
+    waits for the "Admin sections" nav, not the website's "Good to have you back." heading. Both scripts need
+    `ROLES_SOURCE=mock` with the demo editor in `MOCK_ADMIN_EMAILS` (noted at the top of each).
+  - Verified: `npx tsc --noEmit` clean; `npm test` 499/499; `node --check` on the changed scripts. **Not run:** the
+    Playwright suites (no Playwright package and no Java for the Auth emulator on this machine), so the rewritten QA
+    scripts are checked by reading the source only. `npm run build` completes. Not deployed.
+
+## Priority (2026-12-08)
+
+Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
+
+1. ~~**Admin:** walk the new desks in the browser~~ **Done 2026-12-08** (see the SRS wave entry above). Still to walk
+   against the real Backend once it runs locally with the emulator.
+2. **User:** the joint dev window (Backend 0.29.0+ with the website and the Admin), then push this branch; until then
+   nothing here deploys.
+3. **Backend** (brief `../docs/briefs/admin-backend-asks-2026-12-08.md`, in its order): Field Awards ruling flag on the
+   draft; discard for an invalid draft; read-only economy (→ Progression desk); staff grants (→ Player tools); Plane of
+   the Day fields; Aviation Community document; gallery order and featured. `admin-contract-watch` reports when they land.
+4. ~~**Admin:** small clean-ups below ("Next")~~ **Done 2026-12-08** (cleanup wave): code-point limits, port 5175, the
+   reference data deleted.
+5. **User:** D1 backup confirmation (then remove media-export), the GitHub repo and remote, the `server/` Admin settings.
+6. **Josh:** content for the databases (airports, call signs, tails, runways), Aviation Community entries (Q17), Pass
+   downloads (Q6), partner offers (Q19).
 
 ## Next
 
@@ -529,8 +579,9 @@
       wrangler and miniflare, `@cloudflare/workers-types`, `drizzle-orm`, `drizzle-kit`,
       `config/cloudflare-prototype.json`, `scripts/cloudflare-local-settings.mjs`, `.dev.vars.cloudflare.example`,
       `docs/MEDIA_PLAN.md:219`). Never touch `.wrangler/state` or the D1 database itself.
-- [ ] `data/reference-airports.json` and `scripts/fetch-reference-data.py` have no reader in the Admin since
-      `admin/references` went (A3.5): delete them, or keep them if the website uses its own copy.
+- [x] `data/reference-airports.json` and `scripts/fetch-reference-data.py`: deleted 2026-12-08 (cleanup wave).
+- [ ] Run `npm run test:auth`, `node scripts/api-qa.mjs` and `node scripts/browser-qa.mjs` on a machine with
+      Playwright and Java (rewritten 2026-12-08, never run).
 - [x] Backend 0.30.0, photo review feedback: done on `feat/a3-desks` (`docs/A3_REVIEW_WAVE.md`).
 - [ ] The joint dev window: Backend 0.29.0 + 0.30.0 (migrations 0028, 0029), the website and the Admin to dev together,
       after the website has vendored 0.30.0, with the user's sign-off and a backend backup first. Until then this branch
@@ -566,7 +617,7 @@
 - [ ] Create the GitHub repo and add the remote (user).
 - [ ] Remove the copied modules the Admin doesn't use once the website side is trimmed: community
       branches in `AuthForm`, `audiences.photographer/player`, `lib/submissions/export.ts`.
-- [ ] Give the Admin's dev server its own port so both can run side by side.
+- [x] Give the Admin's dev server its own port: 5175 (2026-12-08, cleanup wave).
 - [ ] Decide how the copied common modules are kept in step (README lists them).
 
 ## SRS requirements owned by the Admin (from `../docs/SRS.md`, 2026-11-26; scope final 2026-12-01)

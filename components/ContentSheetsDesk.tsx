@@ -167,7 +167,7 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
         const plan = reply.body as unknown as ImportDryRun;
         setResult({ kind: "plan", module: target, plan });
         setAnnounce(
-          `Check finished: ${plural(plan.counts.created, "item")} to create, ${plan.counts.updated} to update, ${plan.counts.retired} to retire, ${plan.warnings.length} warnings.`,
+          `Check finished: ${plural(plan.counts.created, "item")} to create, ${plan.counts.updated} to update, ${plan.counts.retired} to retire, ${plural(plan.warnings.length, "warning")}.`,
         );
       }
       return;

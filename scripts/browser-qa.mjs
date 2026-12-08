@@ -4,7 +4,7 @@ import { signInDemoEditor } from "./seed-auth-emulator.mjs";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
-const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5173";
+const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5175";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
@@ -125,7 +125,7 @@ try {
       assert.ok([401, 403].includes(crossOrigin.status()), `cross-origin write answered ${crossOrigin.status()}`);
       await signInDemoEditor(page, origin);
       await page
-        .getByRole("heading", { name: "Good to have you back." })
+        .getByRole("navigation", { name: "Admin sections" })
         .waitFor({ timeout: 60000 });
       await page.screenshot({
         path: "docs/evidence/admin-overview-dark.png",
@@ -165,7 +165,7 @@ try {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(origin + "/admin", { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: "Good to have you back." })
+        .getByRole("navigation", { name: "Admin sections" })
         .waitFor();
       assert.equal(
         await page.evaluate(

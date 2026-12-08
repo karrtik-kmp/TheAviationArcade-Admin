@@ -232,3 +232,12 @@ test("the audit file name is printable ASCII and at most 200 characters", () => 
   assert.equal(auditFileName("x".repeat(300)).length, 200);
   assert.equal(auditFileName(null), "");
 });
+
+test("product text limits count code points, not UTF-16 units", () => {
+  const plane = "\u{1F6E9}";
+  const { title, description } = mkt.marketplaceProductSchema.shape;
+  assert.ok(title.safeParse(plane.repeat(300)).success);
+  assert.ok(!title.safeParse(plane.repeat(301)).success);
+  assert.ok(description.safeParse(plane.repeat(10000)).success);
+  assert.ok(!description.safeParse(plane.repeat(10001)).success);
+});

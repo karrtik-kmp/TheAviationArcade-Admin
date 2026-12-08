@@ -58,8 +58,8 @@ Use Node.js 24 (minimum 22.13).
 - Install: `npm run install:ci`
 - Local settings: copy `.dev.vars.example` to `.dev.vars` (never commit it)
 - Auth emulator (terminal 1, port 9099): `npm run auth:emulator`; then `npm run demo:seed`
-- Dev server (terminal 2): `npm run dev`, then open `/admin/sign-in`. It uses the same port as the
-  website's dev server, so run one at a time.
+- Dev server (terminal 2): `npm run dev` at `http://127.0.0.1:5175`, then open `/admin/sign-in`. It has
+  its own port, so it can run next to the website's dev server (`5173`).
 - Checks: `npm run typecheck`, `npm test`, `npm run build`, `npm run build:node`
 
 ## Hosting

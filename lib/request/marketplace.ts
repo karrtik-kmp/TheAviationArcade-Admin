@@ -5,7 +5,7 @@
  * plain: render it as text, never HTML. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only, so `node --test` loads it.
  */
 import { z } from "zod";
-import { mediaIdPattern } from "./media.ts";
+import { codePoints, mediaIdPattern } from "./media.ts";
 
 /** openapi `/v1/admin/marketplace/products/{id}` and `categoryId`: a positive integer as digits. */
 export const marketplaceIdPattern = /^[1-9][0-9]{0,14}$/;
@@ -53,15 +53,15 @@ export const marketplaceProductSchema = z
   .object({
     id: z.number().int().min(1),
     slug,
-    title: z.string().min(1).max(300),
-    author: z.string().min(1).max(300),
+    title: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 300),
+    author: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 300),
     category: categoryRef,
     subcategory: categoryRef,
     retailer: z.literal("bookshop"),
     affiliateUrl: z.string().regex(/^https:\/\//),
     isbn: isbn.nullable(),
     bookshop: z.object({ affiliateId: z.string().regex(/^[0-9]{1,10}$/), isbn }).nullable(),
-    description: z.string().min(1).max(10000),
+    description: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 10000),
     imageMediaId: mediaId.nullable(),
     featured: z.boolean(),
     imageLive: z.boolean(),

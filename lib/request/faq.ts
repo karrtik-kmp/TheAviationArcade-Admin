@@ -109,7 +109,7 @@ export const faqEditRequestSchema = z
 export const faqDiscardRequestSchema = z.object({ draftVersion: revision }).strict();
 /** openapi `ContentPublishRequest`, without the Card acknowledgement (not a `faq` field). */
 export const faqPublishRequestSchema = z
-  .object({ draftVersion: revision, note: z.string().min(1).max(300).optional() })
+  .object({ draftVersion: revision, note: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 300).optional() })
   .strict();
 /** openapi `FaqImportRequest`. The file is passed on as read; the backend checks every field and its digest. */
 export const faqImportRequestSchema = z

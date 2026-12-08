@@ -611,3 +611,9 @@ test("off-contract entitlements answers are 502 BACKEND_CONTRACT", async () => {
     assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"], JSON.stringify(answer));
   }
 });
+
+test("purchase search player limit counts code points, not UTF-16 units", () => {
+  const plane = "\u{1F6E9}";
+  assert.ok(store.purchaseSearchRequestSchema.safeParse({ player: plane.repeat(200) }).success);
+  assert.ok(!store.purchaseSearchRequestSchema.safeParse({ player: plane.repeat(201) }).success);
+});

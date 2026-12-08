@@ -294,3 +294,9 @@ test("a write that was done stays done when the read after it fails, and the sou
   for (const op of positions)
     assert.equal(faq.faqEditRequestSchema.safeParse({ draftVersion: 1, operations: [op] }).success, false, op.op);
 });
+
+test("publish note limit counts code points, not UTF-16 units", () => {
+  const plane = "\u{1F6E9}";
+  assert.ok(faq.faqPublishRequestSchema.safeParse({ draftVersion: 1, note: plane.repeat(300) }).success);
+  assert.ok(!faq.faqPublishRequestSchema.safeParse({ draftVersion: 1, note: plane.repeat(301) }).success);
+});

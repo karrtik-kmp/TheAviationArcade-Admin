@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
-const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5173";
+const origin = process.env.QA_ORIGIN || "http://127.0.0.1:5175";
 const local = ["127.0.0.1", "localhost", "[::1]"].includes(new URL(origin).hostname);
 if (!local && origin !== "https://aviation-arcade-website.karrtik-kmphitech.workers.dev")
   throw new Error("Hosted demo QA is restricted to the approved preview origin.");

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 const { chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const origin = process.env.QA_ORIGIN || 'http://127.0.0.1:5173';
+const origin = process.env.QA_ORIGIN || 'http://127.0.0.1:5175';
 const output = 'outputs/frontend-ui-qa';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
