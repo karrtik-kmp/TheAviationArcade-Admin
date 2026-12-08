@@ -597,6 +597,24 @@
     apart from the listed rulings, so no difference outside the listed edits.
   - Left for Josh on the desk: review and publish; the two LINK TBD lines stay as he wrote them.
 
+- 2026-12-08: read-only desk walk on `dev.admin.` (T6), signed in as the dev admin, built-in browser. No write sent.
+  - Media: 30 published photos. Detail loads; the image comes from `airplanegames-dev.b-cdn.net`. med-12, 26, 27 and 30
+    have no credit.
+  - Submissions: "To review" lists 36 (med-35…med-66 and others), all Unverified, "Licence needed".
+  - Plane of the Day: 0 entries. The picker lists med-1…30. Nothing scheduled (needs the user's approval and client text).
+  - Marketplace: 56 products, all published. Progression: `GET /api/admin/economy` 200, numbers as in
+    `../docs/points-progression.md` (ranks 0 / 10,000 / 50,000 / 100,000 / 400,000). Users: 3 active rows (2 accounts).
+  - Store → Player pass: both dev accounts answer "No player with that id", so the grant forms (T13) could not be shown
+    on dev. They need a player who has played a Round on dev; until then they are covered only by the unit tests.
+  - No console errors other than the expected 404 from a player lookup.
+  - Findings, not fixed:
+    - Switching desks keeps the last desk's state: the Media detail stays open and the Published filter stays on after
+      going to Submissions and back.
+    - The address bar keeps the `?section=` it was opened with (here `FAQ`) while another desk shows. The Admin reads
+      the param but never writes it, so reload and links go to the wrong desk.
+    - The empty Plane of the Day state tells staff to "run the content seed again", which is developer wording.
+    - Marketplace has no page heading, only the breadcrumb (the other desks have one).
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
