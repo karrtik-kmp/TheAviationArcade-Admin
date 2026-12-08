@@ -177,6 +177,7 @@ test("a malformed write or an id that is not the module's never leaves", async (
 test("refusals: an edit's reasons come from the backend message; a lock is a retry; a conflict is a conflict", async () => {
   const cases = [
     ["PATCH", "admin/identifier/ai-a11", { version: 2 }, new BackendError(422, "import_invalid", undefined, [], "The item is not valid: Wrong Answer 2 is missing. Nothing was changed."), 422, "CONTENT_INVALID"],
+    ["PATCH", "admin/identifier/ai-a11", { version: 2 }, new BackendError(422, "client_answer_not_editable"), 422, "CLIENT_ANSWER_NOT_EDITABLE"],
     ["PUT", "admin/identifier/ai-a11/media", { mediaId: "med-9", expectedVersion: 2 }, new BackendError(422, "media_invalid"), 422, "MEDIA_INVALID"],
     ["POST", "admin/identifier/ai-a11/retire", { version: 2 }, new BackendError(409, "version_conflict"), 409, "VERSION_CONFLICT"],
     ["POST", "admin/identifier/ai-a11/retire", { version: 2 }, new BackendError(409, "import_in_progress", 3), 503, "BUSY"],
@@ -192,6 +193,7 @@ test("refusals: an edit's reasons come from the backend message; a lock is a ret
     const res = await call(method, path, body);
     assert.deepEqual([res.status, res.body.code], [status, code], `${method} ${path} ${error.code}`);
     if (code === "CONTENT_INVALID") assert.deepEqual(res.body.errors, [error.detail]);
+    if (code === "CLIENT_ANSWER_NOT_EDITABLE") assert.equal(res.body.error, "Answers come from Josh's sheet. Fix them there and re-import.");
     if (code === "BUSY") assert.equal(res.headers.get("Retry-After"), "3");
     if (method === "GET") assert.match(res.body.error, /does not offer the Aircraft Identifier content/);
   }

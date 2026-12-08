@@ -543,9 +543,9 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       client sheet import. The Backend refuses the edit on `PATCH /v1/admin/content/{module}/items/{id}`.
       **Done 2026-12-08 (audit finding 3):** the Identifier desk shows the sheet's answers as text and sends only
       `{ rank, version }`; `identifierEditRequestSchema` has no `data`, so the route answers 400 to a body with it.
-      Military was already read-only; no other content desk edits answers. Left: when the Backend ships its 422 code
-      for an answer edit, re-vendor the contract and show "Answers come from Josh's sheet. Fix them there and
-      re-import." Verified locally: `npm run typecheck`, `npm test` (452 pass), `npm run build`, eslint on changed
+      Military was already read-only; no other content desk edits answers. Backend API 0.40.0 (`8f722af`) refuses a
+      changed `data` with 422 `client_answer_not_editable`; the contract is re-vendored at 0.40.0 and the route shows it
+      as "Answers come from Josh's sheet. Fix them there and re-import." (`CLIENT_ANSWER_NOT_EDITABLE`). Verified locally: `npm run typecheck`, `npm test` (452 pass), `npm run build`, eslint on changed
       files (no new problems; one pre-existing error in `AdminApp.tsx`). Not deployed.
 - [x] **Backend answers tolerate new fields (audit 2026-12-08 finding 5).** Every schema that parses a backend answer
       drops unknown keys instead of refusing them (`.strict()` stays on browser requests); a missing or mistyped field

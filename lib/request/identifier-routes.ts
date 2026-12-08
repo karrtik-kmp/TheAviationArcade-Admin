@@ -85,6 +85,9 @@ export function identifierFailure(error: unknown, step: Step): never {
           codes.CONTENT_INVALID,
           error.detail ? [error.detail] : undefined,
         );
+      // API 0.40.0: answers change only through a sheet import (ruling 12-01 B4). The desk never sends them.
+      if (step === "edit" && code === "client_answer_not_editable")
+        throw new HttpError(422, "Answers come from Josh's sheet. Fix them there and re-import.", codes.CLIENT_ANSWER_NOT_EDITABLE);
       if (step === "media" && code === "media_invalid")
         throw new HttpError(422, "That photo does not exist in the game backend. Reload the photos and choose again.", codes.MEDIA_INVALID);
       throw contract(status);
