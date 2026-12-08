@@ -266,7 +266,9 @@ export function CommunityDesk({
           kind === "publish"
             ? "The Aviation Community was published."
             : kind === "discard"
-              ? "The draft was discarded; it matches what is live again."
+              ? next.liveVersion
+                ? "The draft was discarded; it matches what is live again."
+                : "The draft was discarded. Nothing is published yet."
               : "The directory from dev is in the draft. Check the changes, then publish.",
       });
       focusNext.current = "notice";

@@ -666,6 +666,18 @@
     - No console errors on this load; no 500 after this redeploy.
     - Not walked: saving, editing, moving or featuring an entry, the draft base version, discard, export/import (writes
       on dev, waiting for the user's yes); the demo account (it can't be signed in from here).
+  - Write walk on `dev.admin.` (the user's yes, 2026-12-08; test entries only, never published):
+    - Added TEST entries A (Plane Spotting, one https://example.com/ link), B (Simulators), C (Travel Sites): draft
+      versions 1, 2, 3; ids from the names (`test-entry-a-walk-delete`…); each shows in the list with its category and
+      link count. Move up/down are icon buttons with labels, disabled at the ends.
+    - Moved C up: order A, C, B, version 4; focus stays on the moved button. Edited B (Featured, new description):
+      version 5, the list shows "Featured".
+    - A PATCH with the stale version 3 answered 409 VERSION_CONFLICT ("Someone changed the Aviation Community first.")
+      and changed nothing (still version 5, A, C, B).
+    - Discard: the dialog lists the three new entries; after it the draft is empty, version 6, `changed: false`,
+      nothing live. Fixed: its notice said "it matches what is live again" with nothing published; now "The draft was
+      discarded. Nothing is published yet." (not deployed).
+    - Not walked: publish and the dev → live copy (need the user's approval and client content), the demo account.
 
 ## Priority (2026-12-08)
 
