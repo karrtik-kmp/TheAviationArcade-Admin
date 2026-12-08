@@ -586,6 +586,17 @@
   - Left as is: a Backend 403 (also an admin cookie older than 24 h) shows inline as "needs an active admin role", not
     the re-sign-in path; the Economy desk does the same. Revisit with the session-cookie work (T36).
 
+- 2026-12-08: Flight Manual loaded into the FAQ draft on `dev.admin.` (T5; Admin `34dae3e` deployed by the user, Backend
+  0.44.0 on dev). The user signed in and chose `../docs/flight-manual.md` on the desk; the desk's report showed 13
+  categories, 94 questions, sent in 5 parts, every ruling applied (line 281 "(CONTACT US FORM)" → "the contact form
+  (/contact)"), "Decide before publishing": the First Class Pass LINK TBD lines 127 and 131, no Military section (Q20),
+  the per-game categories, the text not loaded. The FAQ draft is **version 5, not published, nothing live**.
+  - Check: the draft read back from `GET /api/admin/faq` (title, questions and answers per category) has the same SHA-256
+    as `convertFlightManual(docs/flight-manual.md)` run locally, overall and for each of the 13 categories (8, 9, 6, 15,
+    5, 6, 6, 6, 5, 7, 7, 7, 7 questions). `tests/faq-manual.test.mjs` checks that this output is the source word for word
+    apart from the listed rulings, so no difference outside the listed edits.
+  - Left for Josh on the desk: review and publish; the two LINK TBD lines stay as he wrote them.
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
