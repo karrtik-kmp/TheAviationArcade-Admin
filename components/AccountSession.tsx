@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import {
+  isAccountCacheFresh,
   safeAccountReturn,
   shouldRecheckOnReturn,
   type AccountSnapshot,
@@ -30,6 +31,25 @@ type AccountSession = {
   reportAccess: (status: number) => void;
 };
 const Context = createContext<AccountSession | null>(null);
+/** Last confirmed account in this tab, shown at once on the next page load (UI only; the server authorizes). */
+const cacheKey = "aa-account";
+type Cached = { account: AccountSnapshot; uid: string | null; at: number };
+function readCache(): Cached | null {
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) ?? "null") as Cached | null;
+    return cached && typeof cached.account?.isStaff === "boolean" ? cached : null;
+  } catch {
+    return null;
+  }
+}
+function writeCache(cached: Cached | null) {
+  try {
+    if (cached) sessionStorage.setItem(cacheKey, JSON.stringify(cached));
+    else sessionStorage.removeItem(cacheKey);
+  } catch {
+    // Storage blocked: the next page shows "Checking…" as before.
+  }
+}
 async function readAccount(signal: AbortSignal): Promise<AccountSnapshot> {
   const response = await fetch(sitePath("/api/account"), {
     cache: "no-store",
@@ -73,9 +93,14 @@ export function AccountSessionProvider({
       uid !== null &&
       confirmedFirebaseUid.current === uid &&
       !!accountRef.current?.user;
+    // Before Firebase loads, go by the cached uid; the sameUser check below re-checks the real one.
     let quiet =
       stateRef.current === "ready" &&
-      sameUser(firebaseAuth.current?.currentUser?.uid ?? null);
+      sameUser(
+        firebaseAuth.current
+          ? (firebaseAuth.current.currentUser?.uid ?? null)
+          : confirmedFirebaseUid.current,
+      );
     if (!quiet) setState("loading");
     aborter.current?.abort();
     const controller = new AbortController();
@@ -116,6 +141,11 @@ export function AccountSessionProvider({
       if (active.current && !stale()) {
         confirmedFirebaseUid.current = next.user ? firebaseUid : null;
         lastConfirmed.current = Date.now();
+        writeCache({
+          account: next,
+          uid: confirmedFirebaseUid.current,
+          at: lastConfirmed.current,
+        });
         setAccount(next);
         setState("ready");
       }
@@ -138,6 +168,7 @@ export function AccountSessionProvider({
       // The server refused this account, so the next check must block the page.
       confirmedFirebaseUid.current = null;
       if (status === 401) {
+        writeCache(null);
         setAccount({ user: null, isStaff: false, sessionKey: null });
         setState("ready");
       } else {
@@ -147,9 +178,27 @@ export function AccountSessionProvider({
     },
     [refresh],
   );
+  // A stale cache is corrected by refresh's uid check; an error just stops showing it.
+  useEffect(() => {
+    if (state === "error") writeCache(null);
+  }, [state]);
   useEffect(() => {
     active.current = true;
-    void refresh();
+    const cached = readCache();
+    if (cached) {
+      confirmedFirebaseUid.current = cached.uid;
+      accountRef.current = cached.account;
+      stateRef.current = "ready";
+      // sessionStorage exists only after hydration, so the saved account is applied here, once per mount.
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setAccount(cached.account);
+      setState("ready");
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
+    // Confirmed under an hour ago in this tab: no server check on this page load.
+    const trusted = !!cached && isAccountCacheFresh(Date.now(), cached.at);
+    if (trusted) lastConfirmed.current = cached.at;
+    else void refresh();
     let unsubscribe: (() => void) | undefined;
     void (async () => {
       const { getFirebaseClient } = await import("@/lib/firebase-client");
@@ -163,6 +212,15 @@ export function AccountSessionProvider({
         if (first) {
           first = false;
           observedFirebaseUid.current = nextUser?.uid ?? null;
+          if (!trusted) return;
+          // The saved account skipped the check: a different Firebase user still needs one,
+          // and a renewed token is mirrored (no request when the cookie already has it).
+          if ((nextUser?.uid ?? null) !== confirmedFirebaseUid.current)
+            void refresh();
+          else if (nextUser)
+            void import("@/lib/firebase-client")
+              .then(({ syncFirebaseSession }) => syncFirebaseSession(nextUser))
+              .catch(() => void refresh());
           return;
         }
         const nextUid = nextUser?.uid ?? null;
@@ -196,6 +254,7 @@ export function AccountSessionProvider({
       aborter.current?.abort();
       confirmedFirebaseUid.current = null;
       observedFirebaseUid.current = null;
+      writeCache(null);
       setAccount({ user: null, isStaff: false, sessionKey: null });
       setState("loading");
     };

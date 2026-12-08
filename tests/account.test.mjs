@@ -11,10 +11,19 @@ import {
   contributorPath,
   decideAccess,
   isCommunityRole,
+  isAccountCacheFresh,
   safeAccountReturn,
   shouldRecheckOnReturn,
   signInPath,
 } from "../lib/account.ts";
+
+test("a saved account skips the page-load check for under an hour only", () => {
+  const now = 10_000_000;
+  assert.equal(isAccountCacheFresh(now, now - 59 * 60_000), true);
+  assert.equal(isAccountCacheFresh(now, now - 60 * 60_000), false);
+  assert.equal(isAccountCacheFresh(now, now + 1_000), false); // clock moved back
+  assert.equal(isAccountCacheFresh(now, undefined), false); // cache from before this change
+});
 
 test("account return paths keep same-site paths, queries, and fragments", () => {
   assert.equal(

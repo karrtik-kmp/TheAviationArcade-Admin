@@ -7,6 +7,14 @@ export type AccountSnapshot = {
 /** How long a confirmed account stays fresh before returning to the tab checks it again. */
 export const accountRecheckMs = 60_000;
 
+/** How long a page load trusts the tab's saved account without asking the server (UI only). */
+export const accountCacheMs = 60 * 60_000;
+
+/** Whether an account confirmed at `at` can be shown on a page load without a new check. */
+export function isAccountCacheFresh(now: number, at: unknown): boolean {
+  return typeof at === "number" && at <= now && now - at < accountCacheMs;
+}
+
 /**
  * Whether coming back to the tab should re-check the account. Focus and
  * visibility fire together, so a check already running covers both; a page

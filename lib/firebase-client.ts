@@ -15,8 +15,28 @@ let queue: Promise<unknown> = Promise.resolve();
 let generation = 0;
 let owner: string | null | undefined;
 let signingOut = false;
-/** The ID token this tab last put in the session cookie. The cookie lives no longer than the token. */
-let mirrored: string | null = null;
+/**
+ * Fingerprint (JWT signature tail, not a credential) of the ID token this tab last put in the session
+ * cookie. Kept in sessionStorage so a page load does not re-post an unchanged token; the cookie lives
+ * no longer than the token, and a missing cookie is re-mirrored by AccountSession's forced sync.
+ */
+const mirrorKey = "aa-mirrored-token";
+const fingerprint = (token: string | null) => token?.slice(-32) ?? null;
+const readMirrored = () => {
+  try {
+    return sessionStorage.getItem(mirrorKey);
+  } catch {
+    return null;
+  }
+};
+const writeMirrored = (value: string | null) => {
+  try {
+    if (value) sessionStorage.setItem(mirrorKey, value);
+    else sessionStorage.removeItem(mirrorKey);
+  } catch {
+    // Storage blocked: the next page load just re-posts the token.
+  }
+};
 const channel =
   typeof window !== "undefined" && typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("airplane-games-product-auth")
@@ -33,10 +53,7 @@ export function getFirebaseClient(): Promise<Auth | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (!client)
     client = (async () => {
-      const response = await fetch(sitePath("/api/auth/config"), { cache: "no-store" });
-      if (!response.ok)
-        throw new Error("Sign-in setup could not be loaded. Please retry.");
-      const settings = (await response.json()) as {
+      type Settings = {
         configured: boolean;
         config: {
           apiKey: string;
@@ -46,6 +63,25 @@ export function getFirebaseClient(): Promise<Auth | null> {
         } | null;
         emulatorUrl: string | null;
       };
+      // Public settings that do not change during a visit: fetched once per tab.
+      const configKey = "aa-auth-config";
+      let settings: Settings | null = null;
+      try {
+        settings = JSON.parse(sessionStorage.getItem(configKey) ?? "null");
+      } catch {
+        settings = null;
+      }
+      if (typeof settings?.configured !== "boolean") {
+        const response = await fetch(sitePath("/api/auth/config"), { cache: "no-store" });
+        if (!response.ok)
+          throw new Error("Sign-in setup could not be loaded. Please retry.");
+        settings = (await response.json()) as Settings;
+        try {
+          sessionStorage.setItem(configKey, JSON.stringify(settings));
+        } catch {
+          // Storage blocked: fetched again on the next page.
+        }
+      }
       if (!settings.configured || !settings.config) return null;
       const app =
         getApps().find((entry) => entry.name === "airplane-games") ??
@@ -102,8 +138,9 @@ async function exchange(
 ): Promise<string | null> {
   const idToken = user ? await user.getIdToken() : null;
   // Same token as the cookie already holds: nothing for the server to learn.
-  if (idToken && idToken === mirrored && !intent && !force) return null;
-  mirrored = null;
+  if (idToken && fingerprint(idToken) === readMirrored() && !intent && !force)
+    return null;
+  writeMirrored(null);
   const response = await fetch(
     sitePath("/api/auth/session"),
     idToken
@@ -122,7 +159,7 @@ async function exchange(
       body.error || "Your account session could not be updated. Please retry.",
     );
   }
-  mirrored = idToken;
+  writeMirrored(fingerprint(idToken));
   const body = (await response.json().catch(() => ({}))) as {
     destination?: string;
   };

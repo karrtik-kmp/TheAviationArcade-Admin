@@ -553,6 +553,19 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       answer (`backendContract` in `lib/errors.ts`), never values or tokens. Tests: `tests/backend-contract.test.mjs`
       plus the desks' extra-key cases flipped. The website makes the same `roles.ts` change in its own repo. Same
       verification as above. Not deployed.
+- [x] **Fewer auth requests per page load (2026-12-08, from the Website's 182af89).** Every link is a full page load,
+      so each page re-ran `/api/auth/config`, `POST /api/auth/session` and `/api/account` behind "Checking…". Now, per
+      tab in `sessionStorage`: the auth config is fetched once (`aa-auth-config`); the session cookie is re-posted only
+      when the ID token changed (`aa-mirrored-token` keeps a 32-char signature-tail fingerprint, not the token); the
+      last confirmed account (`aa-account`) is shown at once, and if confirmed under 60 min ago (`accountCacheMs`) no
+      check runs on page load. A different Firebase user on load, or a renewed token, still checks or mirrors;
+      401/403/409, sign-out and errors drop the saved account. Tab return keeps its 60 s re-check. UI only: the server
+      still authorizes every request, and roles still fail closed there. Verified locally: `npm run typecheck`,
+      `npm test` (453 pass, new `isAccountCacheFresh` test), eslint on changed files (no new problems; the mount-time
+      setState is marked), and in the browser on the mock-roles dev server with the Auth emulator: after sign-in a
+      reload made no `/api/auth/*` or `/api/account` request and showed the workspace; a saved account aged past
+      60 min made one `/api/account` check; sign-out cleared the staff account and the fingerprint. Not run:
+      `test:auth`, `browser-qa.mjs`, Google sign-in, or a hosted check. Not deployed.
 - [ ] **Staff rank and Pass grants (B5, OI-25).** Grants only, never an edit in place: a required reason, audited; a
       Pass grant has an end date. Needs the Backend grant routes.
 - [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the
