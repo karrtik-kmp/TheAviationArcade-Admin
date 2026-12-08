@@ -2427,9 +2427,14 @@
   }
 }
 
-/* Plane of the Day (A3.3): the new-draft panel under the list. */
+/* Plane of the Day (A3.3): the new-draft panel under the list. .admin-panel has no padding of its own. */
 .potd-create {
-  margin-top: 16px;
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.potd-create .admin-actions {
+  margin-top: 0;
 }
 
 /* The FAQ desk (website docs/briefs/faq-cms-plan.md). */

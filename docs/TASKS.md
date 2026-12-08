@@ -470,6 +470,8 @@
     the demo preview (port 5187) at 1440/1280/1024/375: toggle, persistence over reload, no sideways scroll on phone;
     tables and the PotD create panel checked with injected copies of their markup. Not walked: the staff desks with
     real data, light theme, keyboard-only use of the toggle.
+  - Follow-up: the PotD "New draft" panel had no padding (`.admin-panel` sets none), so its content sat on the border;
+    `.potd-create` now has 24 px padding and a 16 px grid gap. Checked with the panel's markup in the demo at 1280.
 
 ## Next
 
