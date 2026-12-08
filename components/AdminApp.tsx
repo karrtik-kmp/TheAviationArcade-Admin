@@ -52,6 +52,7 @@ import { countText, type ReviewCountKey } from "@/lib/review-counts";
 import { saveBody, type PotdForm, type PotdItem } from "@/lib/potd-desk";
 import { CoveragePanel, PlannedArea, SidebarNav, groupOf, sectionIcons } from "@/components/WorkspaceMap";
 import { isPlanned, type DeskSection, type Section } from "@/lib/srs-areas";
+import { searchFor, sectionFromSearch } from "@/lib/section-url";
 import type { AuditEvent } from "@/lib/audit-desk";
 import "@/components/admin.css";
 
@@ -99,6 +100,11 @@ type AdminUser = { sessionKey: string };
 type Notice = { kind: "error" | "success"; text: string } | null;
 
 /** The desks an account may open: the view-only demo sees the sample drafts; mock roles have no backend desks. */
+/** This page's URL with another search string. */
+function urlWith(search: string) {
+  return `${window.location.pathname}${search}${window.location.hash}`;
+}
+
 function deskVisible(section: DeskSection, readOnly: boolean, manageRoles: boolean) {
   if (readOnly)
     return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
@@ -595,7 +601,7 @@ export function AdminApp({
             // Record the version saves are based on now, as opening it by hand would, then open it on arrival.
             openPotd(created.id, created.version);
             setPotdArrival(created.id);
-            setSection("Plane of the Day");
+            showSection("Plane of the Day");
           }}
         >
           Start a Plane of the Day draft
@@ -604,7 +610,7 @@ export function AdminApp({
           disabled={busy}
           onClick={() => {
             setNotice({ kind: "success", text: `Photo ${item.id} is ready to link: open a question and choose it.` });
-            setSection("Aircraft Identifier");
+            showSection("Aircraft Identifier");
           }}
         >
           Link to an Aircraft Identifier question
@@ -739,28 +745,35 @@ export function AdminApp({
     }
   }
 
-  // The section lives in ?section= so a reload or a copied link opens the same desk. Read once, on arrival.
+  // The section lives in ?section=, so reload, links and back/forward reach the same desk (lib/section-url.ts).
+  /** Show a section and add it to the browser history. */
+  const showSection = (next: Section) => {
+    setSection(next);
+    const search = searchFor(window.location.search, next);
+    if (search !== window.location.search) window.history.pushState(window.history.state, "", urlWith(search));
+  };
   useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("section");
-    if (!asked || !Object.hasOwn(sectionIcons, asked)) return;
-    const next = asked as Section;
-    // The address bar exists only after hydration, so this can't be the useState initializer.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (isPlanned(next) || deskVisible(next, readOnly, manageRoles)) setSection(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- arrival only; later changes come from the sidebar
-  }, []);
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (section === "Overview") url.searchParams.delete("section");
-    else url.searchParams.set("section", section);
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [section]);
+    // On arrival and on back/forward. The address bar exists only after hydration, so not a useState initializer.
+    const follow = () => {
+      const next = sectionFromSearch(window.location.search, (s) => isPlanned(s) || deskVisible(s, readOnly, manageRoles));
+      setSection(next);
+      setPotdArrival("");
+      setRecordId("");
+      setNotice(null);
+      // A section this account may not open (or an unknown one) leaves the URL showing what is open.
+      const search = searchFor(window.location.search, next);
+      if (search !== window.location.search) window.history.replaceState(window.history.state, "", urlWith(search));
+    };
+    follow();
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
+  }, [readOnly, manageRoles]);
 
   const view = sectionView(section, sources);
   const canOpen = (desk: DeskSection) => deskVisible(desk, readOnly, manageRoles);
   const SectionIcon = sectionIcons[section];
   const navigate = (next: Section) => {
-    setSection(next);
+    showSection(next);
     setPotdArrival("");
     setRecordId("");
     setNotice(null);
@@ -1017,7 +1030,7 @@ export function AdminApp({
                       onOpen={openIdentifier}
                       onChange={changeIdentifier}
                       onBlocked={blockAccess}
-                      onOpenMedia={manageRoles ? () => setSection("Media") : undefined}
+                      onOpenMedia={manageRoles ? () => showSection("Media") : undefined}
                     />
                   )}
                   {section === "Plane of the Day" && !readOnly && (
@@ -1031,7 +1044,7 @@ export function AdminApp({
                       onSave={savePotd}
                       onCreate={createPotd}
                       onBlocked={blockAccess}
-                      onOpenMedia={manageRoles ? () => setSection("Media") : undefined}
+                      onOpenMedia={manageRoles ? () => showSection("Media") : undefined}
                       initialOpenId={potdArrival}
                     />
                   )}
@@ -1058,7 +1071,7 @@ export function AdminApp({
                       onSave={saveMilitary}
                       onRelease={changeRelease}
                       onBlocked={blockAccess}
-                      onOpenMedia={manageRoles ? () => setSection("Media") : undefined}
+                      onOpenMedia={manageRoles ? () => showSection("Media") : undefined}
                     />
                   )}
                   {section === "Media" && !readOnly && manageRoles && (

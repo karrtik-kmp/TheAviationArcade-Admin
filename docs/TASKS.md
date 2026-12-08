@@ -612,17 +612,19 @@
       children, so React matched them by key and reused one instance. Each now has its own key (`media:…`,
       `submissions:…`). Not re-walked: it needs the backend desks, so check it on `dev.admin.` after the deploy.
     - The Admin ignored `?section=`, so the address bar kept whatever it was opened with and a reload always went to
-      Overview. Now the section is read once on arrival (only a known section this account may open; anything else
-      falls back to Overview) and written with `history.replaceState` on every change (Overview clears it). Walked
-      locally (mock roles, Auth emulator, `seedy@sites.test`): FAQ, Military readiness and Overview update the URL;
-      `?section=FAQ` opens FAQ; `?section=Users` (not allowed under mock roles) and `?section=constructor` open
-      Overview and clear the param; `?section=Gallery` opens the planned page.
+      Overview. Now `lib/section-url.ts` reads it on arrival and on back/forward (only a known section this account
+      may open; anything else opens Overview and the URL is corrected with `replaceState`), and each desk change adds
+      a history entry with `pushState` (Overview has no param). `tests/section-url.test.mjs` covers the parsing.
+      Walked locally (mock roles, Auth emulator, `seedy@sites.test`): FAQ, Military readiness and Overview update the
+      URL; the browser's Back and Forward step FAQ ↔ Military readiness; `?section=FAQ` opens FAQ;
+      `?section=Users` (not allowed under mock roles) and `?section=constructor` open Overview and clear the param;
+      `?section=Gallery` opens the planned page.
     - Plane of the Day's empty state now says to start a draft below from a published photo, not "run the content seed
       again".
     - Marketplace, Progression, Content sheets and Game documents had no `<h1>`; each now has an eyebrow and heading
       like the Store desk. Not seen in a browser (backend desks only).
-    - Checks: `npm run typecheck` clean; `npm test` 523 pass; `npm run build` completes; eslint on the six files leaves
-      only the error at `AdminApp.tsx:356` that was there before.
+    - Checks: `npm run typecheck` clean; `npm test` 526 pass; `npm run build` completes; eslint on the changed files leaves
+      only the error at `AdminApp.tsx:362` (was 356) that was there before.
 
 ## Priority (2026-12-08)
 
