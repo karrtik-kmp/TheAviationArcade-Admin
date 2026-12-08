@@ -9,7 +9,7 @@ import { identifierRoutes } from "../lib/request/identifier-routes.ts";
 import { resolvePrincipal } from "../lib/request/principal.ts";
 import { dispatch } from "../lib/request/router.ts";
 import { routes } from "../lib/request/routes.ts";
-import { compareIdentifierIds, misusedPhotos, payloadErrors, photoNumber, photoPartners } from "../lib/identifier-desk.ts";
+import { compareIdentifierIds, misusedPhotos, photoNumber, photoPartners } from "../lib/identifier-desk.ts";
 
 // ===== Contract tests =====
 
@@ -32,7 +32,8 @@ const properties = (text) => [...text.matchAll(/\n {8}([A-Za-z]+):/g)].map((m) =
 test("the Identifier parsers list the contract's keys", () => {
   assert.deepEqual(list(block("ContentItem"), "required"), keys(identifier.identifierItemSchema));
   assert.deepEqual(list(block("ContentItemChange"), "required"), keys(identifier.identifierChangeSchema));
-  assert.deepEqual(properties(block("ContentItemEditRequest")), keys(identifier.identifierEditRequestSchema));
+  // `data` is in the contract but never sent: answers change only through a sheet import (ruling 12-01 B4).
+  assert.deepEqual(properties(block("ContentItemEditRequest")).filter((key) => key !== "data"), keys(identifier.identifierEditRequestSchema));
   assert.deepEqual(list(block("ContentItemVersionRequest"), "required"), keys(identifier.identifierVersionRequestSchema));
   assert.deepEqual(list(block("ContentItemMediaRequest"), "required"), keys(identifier.identifierMediaRequestSchema));
   assert.match(block("ContentItemEditRequest"), /Airport Spotter and Identifier are `\{ answer, wrong\[3\], sourceFile \}`/);
@@ -141,7 +142,7 @@ test("the list is read from the content module and checked", async () => {
 
 test("edit, retire, restore and the photo link go to the item's backend routes as sent", async () => {
   const { call, calls } = harness({ reply: () => change() });
-  const edit = { version: 2, rank: "chief-pilot", data: item().data };
+  const edit = { version: 2, rank: "chief-pilot" };
   assert.equal((await call("PATCH", "admin/identifier/ai-a11", edit)).status, 200);
   assert.equal((await call("POST", "admin/identifier/ai-a11/retire", { version: 3 })).status, 200);
   assert.equal((await call("POST", "admin/identifier/ai-a11-2/restore", { version: 4 })).status, 200);
@@ -157,12 +158,11 @@ test("edit, retire, restore and the photo link go to the item's backend routes a
 test("a malformed write or an id that is not the module's never leaves", async () => {
   const { call, calls } = harness();
   for (const [method, path, body] of [
-    ["PATCH", "admin/identifier/ai-a11", { version: 2, data: { ...item().data, hint: "x" } }],
     ["PATCH", "admin/identifier/ai-a11", { version: 2, rank: "pilot" }],
     ["PATCH", "admin/identifier/ai-a11", { rank: "captain" }],
-    // The edit replaces the whole payload: a missing key or a short answer list never reaches the backend.
-    ["PATCH", "admin/identifier/ai-a11", { version: 2, data: { answer: "A", wrong: ["B", "C", "D"] } }],
-    ["PATCH", "admin/identifier/ai-a11", { version: 2, data: { answer: "A", wrong: ["B", "C"], sourceFile: "ai-a11.jpg" } }],
+    // Client answers are never edited here (ruling 12-01 B4): any `data`, even the item's own, is refused.
+    ["PATCH", "admin/identifier/ai-a11", { version: 2, data: item().data }],
+    ["PATCH", "admin/identifier/ai-a11", { version: 2, rank: "captain", data: { answer: "A", wrong: ["B", "C", "D"], sourceFile: "ai-a11.jpg" } }],
     ["POST", "admin/identifier/ai-a11/retire", { version: 0 }],
     ["PUT", "admin/identifier/ai-a11/media", { mediaId: "photo-9", expectedVersion: 2 }],
     ["PUT", "admin/identifier/ai-a11/media", { mediaId: "med-9", version: 2 }],
@@ -212,12 +212,13 @@ test("BackendError keeps the backend's own message, trimmed and bounded", async 
 
 // ===== The desk's browser rules =====
 
-test("payload pre-checks are the backend's rules in its words", () => {
-  assert.deepEqual(payloadErrors({ answer: "Boeing 737", wrong: ["A320", "A321", "E190"] }), []);
-  assert.deepEqual(payloadErrors({ answer: " ", wrong: ["A320", "", "E190"] }), ["Correct Answer is missing.", "Wrong Answer 2 is missing."]);
-  assert.deepEqual(payloadErrors({ answer: "Boeing  737", wrong: ["boeing 737", "A321", "E190"] }), [
-    "The correct and wrong answers must all be different.",
-  ]);
+test("the desk renders the client's answers read-only and sends only the rank", async () => {
+  const desk = await readFile(new URL("../components/IdentifierDesk.tsx", import.meta.url), "utf8");
+  const app = await readFile(new URL("../components/AdminApp.tsx", import.meta.url), "utf8");
+  // The only input left is the read-only client photo file name.
+  assert.deepEqual([...desk.matchAll(/<Input\b[^>]*>/g)].map((m) => m[0]), ['<Input value={open.data.sourceFile || "Not supplied"} readOnly />']);
+  assert.doesNotMatch(desk, /<textarea/);
+  assert.match(app, /drafts\.save\(key, "PATCH", path, \{ rank: change\.rank \}, adopt\)/);
 });
 
 test("questions on the same client photo are partners; one backend photo on two client photos is flagged", () => {

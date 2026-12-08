@@ -1,6 +1,6 @@
 /**
  * The Aircraft Identifier desk on the game backend (A3.2; content module `identifier`, Backend slice I3, API 0.27.0):
- * the client's 2026-09-28 sheet as content items. Staff edit a question's rank and answers, retire or restore it, and
+ * the client's 2026-09-28 sheet as content items. Staff edit a question's rank (never its answers), retire or restore it, and
  * link its photo. There is no preparation and no release for this module (the backend answers 404). Server side only:
  * the browser imports types from here, never these schemas. Strict, as the Military parser. Relative imports only.
  */
@@ -54,10 +54,11 @@ export const identifierChangeSchema = z
 
 const version = z.number().int().min(1).max(2147483647);
 
-/** openapi `ContentItemEditRequest`. The desk sends the rank and the whole payload; the backend applies its own rules. */
-export const identifierEditRequestSchema = z
-  .object({ version, rank: z.enum(rankIds).optional(), data: identifierDataSchema.optional() })
-  .strict();
+/**
+ * openapi `ContentItemEditRequest` without `data`: client answers change only through a sheet import (ruling 12-01 B4,
+ * OI-10), so a body carrying `data` is refused here. Strict: this parses the browser's request.
+ */
+export const identifierEditRequestSchema = z.object({ version, rank: z.enum(rankIds).optional() }).strict();
 
 /** openapi `ContentItemVersionRequest` (retire, restore). */
 export const identifierVersionRequestSchema = z.object({ version }).strict();

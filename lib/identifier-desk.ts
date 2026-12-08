@@ -1,6 +1,6 @@
 /**
- * The Aircraft Identifier desk's browser rules (A3.2): the client's 2026-09-28 sheet as backend content items. Pre-checks
- * mirror the backend's payload rules in its words; the backend checks again and is the authority. No zod.
+ * The Aircraft Identifier desk's browser rules (A3.2): the client's 2026-09-28 sheet as backend content items. Answers
+ * are read-only on the desk (ruling 12-01 B4), so there are no payload pre-checks here. No zod.
  */
 import type { IdentifierData, IdentifierItem } from "./request/identifier.ts";
 
@@ -26,24 +26,6 @@ export function misusedPhotos(items: IdentifierItem[]): Map<string, string[]> {
   for (const [mediaId, users] of byMedia)
     if (new Set(users.map((item) => photoNumber(item.id))).size > 1) out.set(mediaId, users.map((item) => item.id));
   return out;
-}
-
-const normalise = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
-
-/** The backend's payload rules for this module, in its words: four answers present and all different. */
-export function payloadErrors(data: Pick<IdentifierData, "answer" | "wrong">): string[] {
-  const answer = data.answer.trim();
-  const wrong = data.wrong.map((value) => value.trim());
-  const errors: string[] = [];
-  if (answer === "") errors.push("Correct Answer is missing.");
-  wrong.forEach((value, i) => {
-    if (value === "") errors.push(`Wrong Answer ${i + 1} is missing.`);
-  });
-  if (answer !== "" && wrong.every((value) => value !== "")) {
-    const options = [answer, ...wrong].map(normalise);
-    if (new Set(options).size !== options.length) errors.push("The correct and wrong answers must all be different.");
-  }
-  return errors;
 }
 
 /** Natural id order, as the backend lists them (`ai-a2` before `ai-a10`, `ai-a11` before `ai-a11-2`). */

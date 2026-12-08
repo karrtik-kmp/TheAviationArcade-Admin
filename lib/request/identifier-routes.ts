@@ -1,6 +1,6 @@
 /**
  * The Aircraft Identifier desk on the game backend (A3.2, docs/A3_PLAN.md). Admins list the `identifier` content items
- * (the client's 2026-09-28 sheet), edit a question's rank and answers, retire or restore it and link its photo, through
+ * (the client's 2026-09-28 sheet), edit a question's rank (answers are read-only), retire or restore it and link its photo, through
  * the game backend with their own Firebase ID token. Each write is optimistic on the item version; a conflict is never
  * retried or resent with another version. Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404
  * IDENTIFIER_UNAVAILABLE and no backend call is made. Zod issues, inputs and URLs are never logged or echoed.

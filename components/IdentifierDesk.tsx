@@ -8,24 +8,24 @@ import { ranks, type RankId } from "@/lib/catalog";
 import {
   compareIdentifierIds,
   misusedPhotos,
-  payloadErrors,
   photoPartners,
   type IdentifierItem,
 } from "@/lib/identifier-desk";
 
 export type IdentifierChange =
-  | { kind: "edit"; rank: RankId; answer: string; wrong: string[] }
+  | { kind: "edit"; rank: RankId }
   | { kind: "retire" }
   | { kind: "restore" }
   | { kind: "media"; mediaId: string | null };
 
-type Form = { rank: RankId; answer: string; wrong: string[] };
-const formOf = (item: IdentifierItem): Form => ({ rank: item.rank, answer: item.data.answer, wrong: [...item.data.wrong] });
+type Form = { rank: RankId };
+const formOf = (item: IdentifierItem): Form => ({ rank: item.rank });
 const rankName = (id: RankId) => ranks.find((rank) => rank.id === id)?.name ?? id;
 
 /**
- * The client's Aircraft Identifier sheet on the game backend (content module `identifier`): each question's rank and
- * answers, its linked photo, and whether it is retired. Every write is checked and versioned by the backend.
+ * The client's Aircraft Identifier sheet on the game backend (content module `identifier`): each question's rank, its
+ * linked photo, and whether it is retired. Answers are read-only: they change only through a client sheet import
+ * (ruling 12-01 B4, OI-10). Every write is checked and versioned by the backend.
  */
 export function IdentifierDesk({
   items: unsorted,
@@ -85,11 +85,7 @@ export function IdentifierDesk({
       filter === "all" ||
       (filter === "retired" ? item.status === "retired" : item.status !== "retired" && !item.mediaId),
   );
-  const errors = form ? payloadErrors(form) : [];
-  const dirty =
-    !!open &&
-    !!form &&
-    (form.rank !== open.rank || form.answer !== open.data.answer || form.wrong.some((w, i) => w !== open.data.wrong[i]));
+  const dirty = !!open && !!form && form.rank !== open.rank;
   const partners = open ? photoPartners(items, open.id) : [];
   const misusedWith = open?.mediaId ? (misused.get(open.mediaId) ?? []).filter((id) => id !== open.id) : [];
   const retired = open?.status === "retired";
@@ -220,39 +216,22 @@ export function IdentifierDesk({
                     <span>Client photo file</span>
                     <Input value={open.data.sourceFile || "Not supplied"} readOnly />
                   </label>
-                  <label className="admin-field full">
-                    <span>Correct answer</span>
-                    <Input value={form.answer} maxLength={500} onChange={(_, data) => setForm({ ...form, answer: data.value })} />
-                  </label>
-                  {form.wrong.map((value, i) => (
-                    <label className="admin-field" key={i}>
-                      <span>Wrong answer {i + 1}</span>
-                      <Input
-                        value={value}
-                        maxLength={500}
-                        onChange={(_, data) => setForm({ ...form, wrong: form.wrong.map((w, j) => (j === i ? data.value : w)) })}
-                      />
-                    </label>
-                  ))}
-                </fieldset>
-                {dirty && errors.length > 0 && (
-                  <div className="military-missing" role="status">
-                    <Target size={16} />
-                    <div>
-                      <b>Before saving</b>
-                      <ul>
-                        {errors.map((m) => (
-                          <li key={m}>{m}</li>
-                        ))}
-                      </ul>
-                    </div>
+                  <div className="admin-field full">
+                    <span>From the client&apos;s sheet</span>
+                    <dl className="military-client">
+                      <dt>Answer</dt>
+                      <dd>{open.data.answer}</dd>
+                      <dt>Wrong answers</dt>
+                      <dd>{open.data.wrong.join(" · ")}</dd>
+                    </dl>
+                    <p className="field-hint">Answers come from Josh&apos;s sheet. Fix them there and re-import.</p>
                   </div>
-                )}
+                </fieldset>
                 <div className="admin-actions editor-actions">
                   <Button
                     appearance="primary"
-                    disabled={busy || !dirty || errors.length > 0}
-                    onClick={() => void send({ kind: "edit", rank: form.rank, answer: form.answer, wrong: form.wrong })}
+                    disabled={busy || !dirty}
+                    onClick={() => void send({ kind: "edit", rank: form.rank })}
                   >
                     {busy ? "Saving…" : "Save question"}
                   </Button>

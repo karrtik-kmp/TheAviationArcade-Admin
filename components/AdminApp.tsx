@@ -470,10 +470,7 @@ export function AdminApp({
       const key = `identifier:${item.id}`;
       const outcome =
         change.kind === "edit"
-          ? await drafts.save(key, "PATCH", path, {
-              rank: change.rank,
-              data: { answer: change.answer, wrong: change.wrong, sourceFile: item.data.sourceFile },
-            }, adopt)
+          ? await drafts.save(key, "PATCH", path, { rank: change.rank }, adopt)
           : change.kind === "media"
             ? await drafts.save(key, "PUT", `${path}/media`, { mediaId: change.mediaId }, adopt, "expectedVersion")
             : await drafts.save(key, "POST", `${path}/${change.kind}`, {}, adopt);
