@@ -7,6 +7,7 @@ import { LinkedPhoto, usePublishedPhotos } from "@/components/PhotoLink";
 import { ranks } from "@/lib/catalog";
 import { factualSourceText } from "@/lib/dev-waiver";
 import {
+  archiveOf,
   comparePotd,
   formOf,
   isDirty,
@@ -75,7 +76,8 @@ export function PotdDesk({
   const items = useMemo(() => [...unsorted].sort(comparePotd), [unsorted]);
   const inUse = useMemo(() => photosInUse(items), [items]);
   const photos = usePublishedPhotos(sessionKey, onBlocked);
-  const [filter, setFilter] = useState<"current" | PotdStatus>("current");
+  const [filter, setFilter] = useState<"current" | "archive" | PotdStatus>("current");
+  const [preview, setPreview] = useState(false);
   // An arriving item opens at once. The workspace recorded its base version when it made it (see AdminApp `photoActions`).
   const arriving = initialOpenId ? (unsorted.find((each) => each.id === initialOpenId) ?? null) : null;
   const [openId, setOpenId] = useState(arriving?.id ?? "");
@@ -87,6 +89,7 @@ export function PotdDesk({
 
   function choose(item: PotdItem) {
     openRef.current = item.id;
+    setPreview(false);
     setOpenId(item.id);
     onOpen(item.id, item.version);
     setForm(formOf(item));
@@ -110,7 +113,10 @@ export function PotdDesk({
     choose(created);
   }
 
-  const shown = items.filter((item) => (filter === "current" ? item.status !== "archived" : item.status === filter));
+  const shown =
+    filter === "archive"
+      ? archiveOf(items, new Date())
+      : items.filter((item) => (filter === "current" ? item.status !== "archived" : item.status === filter));
   const errors = form ? potdErrors(form, { devDemoWaiver }) : [];
   const dirty = !!open && !!form && isDirty(open, form);
   const setData = (patch: Partial<PotdData>) => form && setForm({ ...form, data: { ...form.data, ...patch } });
@@ -188,6 +194,7 @@ export function PotdDesk({
           <div className="admin-toolbar content-toolbar">
             <select aria-label="Filter items" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
               <option value="current">All but archived</option>
+              <option value="archive">Archive (past dates)</option>
               {statuses.map((status) => (
                 <option key={status} value={status}>
                   {potdStatusLabel[status]}
@@ -319,6 +326,9 @@ export function PotdDesk({
                   <p className="field-hint">Dev demo: this item may go live without a factual source. It will read &quot;No source (dev demo)&quot;.</p>
                 )}
                 <div className="admin-actions editor-actions">
+                  <Button appearance="secondary" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+                    {preview ? "Hide preview" : "Preview"}
+                  </Button>
                   <Button appearance="primary" disabled={busy || !dirty || errors.length > 0} onClick={() => void save()}>
                     {busy ? "Saving…" : "Save item"}
                   </Button>
@@ -326,6 +336,24 @@ export function PotdDesk({
                     Undo changes
                   </Button>
                 </div>
+                {preview && (
+                  <div className="admin-panel" role="region" aria-label="Preview of the saved item">
+                    <p className="field-hint">Approximate preview: the website and game render their own layout.</p>
+                    {dirty ? (
+                      <p role="status">Save to preview your changes</p>
+                    ) : (
+                      <>
+                        <LinkedPhoto mediaId={open.mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" />
+                        <h3>{open.data.title.trim() || "Untitled"}</h3>
+                        <p>{open.dateKey ?? "No date"}</p>
+                        <p>Aircraft: {open.data.aircraft.trim() || "None"}</p>
+                        <p>Photographer: {open.data.photographer.trim() || "None"}</p>
+                        <p>Instagram: {open.data.instagram.trim() || "None"}</p>
+                        <p>{open.data.description.trim() || "No description"}</p>
+                      </>
+                    )}
+                  </div>
+                )}
                 <p className="admin-demo-note">
                   The backend checks the photo again on every scheduled or published save: it must still be published with a
                   licence credit. Each change is versioned and recorded in its audit log with your account.

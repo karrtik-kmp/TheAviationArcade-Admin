@@ -103,6 +103,18 @@ export function comparePotd(a: PotdItem, b: PotdItem): number {
   return b.updatedAt.localeCompare(a.updatedAt);
 }
 
+/** True when the `YYYY-MM-DD` date is before today in UTC. */
+export function isPast(dateKey: string, now: Date): boolean {
+  return dateKey < now.toISOString().slice(0, 10);
+}
+
+/** The archive: published or archived items dated before today (UTC), newest first. */
+export function archiveOf(items: PotdItem[], now: Date): PotdItem[] {
+  return items
+    .filter((item) => (item.status === "published" || item.status === "archived") && !!item.dateKey && isPast(item.dateKey, now))
+    .sort((a, b) => (b.dateKey ?? "").localeCompare(a.dateKey ?? ""));
+}
+
 /** The photos that already have an item: a second item on one photo is allowed, but the picker says so. */
 export function photosInUse(items: PotdItem[]): Set<string> {
   return new Set(items.filter((item) => item.status !== "archived").map((item) => item.mediaId));
