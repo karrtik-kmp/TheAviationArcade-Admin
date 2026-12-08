@@ -8,7 +8,6 @@
 import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
-  MARKETPLACE_IMPORT_MAX_BYTES,
   XLSX_MIME,
   marketplaceCategoriesSchema,
   marketplaceEditSchema,
@@ -20,7 +19,8 @@ import {
   planHashPattern,
 } from "./marketplace.ts";
 import { route, type RouteContext } from "./router.ts";
-import { jsonBody, noQuery, readCounted } from "./store-routes.ts";
+import { jsonBody, noQuery } from "./store-routes.ts";
+import { allowedQuery, readXlsxUpload } from "./xlsx-upload.ts";
 import type { ZodType, ZodTypeDef } from "zod";
 
 type Ctx = RouteContext<"member">;
@@ -94,23 +94,8 @@ async function viaBackend<T>(schema: ZodType<T, ZodTypeDef, unknown>, step: Step
   return parsed.data;
 }
 
-/** Only the named query parameters, each at most once and matching its pattern. */
-function query(ctx: Ctx, allowed: Record<string, RegExp>) {
-  const params = new URL(ctx.request.url).searchParams;
-  const out = new URLSearchParams();
-  for (const key of new Set(params.keys())) {
-    const values = params.getAll(key);
-    if (!(key in allowed) || values.length !== 1 || !allowed[key].test(values[0]))
-      throw invalid("That request has a parameter this website does not accept.");
-    out.set(key, values[0]);
-  }
-  return out;
-}
-
-/** The file name for the backend's audit row: printable ASCII only (a header value), at most 200 characters. */
-export function auditFileName(value: string | null) {
-  return (value ?? "").replace(/[^\x20-\x7e]/g, "_").trim().slice(0, 200);
-}
+const query = (ctx: Ctx, allowed: Record<string, RegExp>) =>
+  allowedQuery(ctx, allowed, () => invalid("That request has a parameter this website does not accept."));
 
 async function categories(ctx: Ctx) {
   gate(ctx);
@@ -147,19 +132,12 @@ async function importSheet(ctx: Ctx) {
   const q = query(ctx, { dryRun: /^(true|false)$/, confirm: planHashPattern });
   const dryRun = q.get("dryRun") === "true";
   if (dryRun === q.has("confirm")) throw invalid("Run a dry run, or apply with the dry run's plan.");
-  const type = (ctx.request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (type !== XLSX_MIME) throw new HttpError(415, "Choose the Bookshop sheet as an .xlsx file.", codes.UNSUPPORTED_TYPE);
-  const declared = ctx.request.headers.get("content-length");
-  if (declared !== null && /^[0-9]{1,15}$/.test(declared.trim()) && Number(declared) > MARKETPLACE_IMPORT_MAX_BYTES)
-    throw new HttpError(413, "The sheet is over 5 MB.", codes.TOO_LARGE);
-  const bytes = await readCounted(ctx.request, MARKETPLACE_IMPORT_MAX_BYTES);
-  if (!bytes.byteLength) throw invalid("Choose the Bookshop sheet to import.");
-  const fileName = auditFileName(ctx.request.headers.get("X-File-Name"));
+  const { bytes, fileName } = await readXlsxUpload(ctx, "the Bookshop sheet", codes);
   let answer: { status: number; body: unknown };
   try {
     answer = await ctx
       .backend(ctx.principal.bearer)
-      .sendWithStatus("POST", `${base}/imports?${q}`, bytes, XLSX_MIME, { timeoutMs: 30000, fileName: fileName || undefined });
+      .sendWithStatus("POST", `${base}/imports?${q}`, bytes, XLSX_MIME, { timeoutMs: 30000, fileName });
   } catch (error) {
     marketplaceFailure(error, "import");
   }

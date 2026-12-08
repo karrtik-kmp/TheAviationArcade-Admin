@@ -145,3 +145,25 @@ test("X-Rights-Statement is sent only when given, and only when it is a v1 value
     await assert.rejects(client.send("POST", "/v1/x", new Uint8Array([1]), "image/png", { rightsStatement: bad }), TypeError, bad);
   assert.equal(calls.length, before, "an invalid statement never reaches the network");
 });
+
+test("getFile asks for the file type and returns its bytes and download headers", async () => {
+  const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const { fetch, calls } = fakeFetch(
+    new Response(new Uint8Array([80, 75, 3, 4]), { status: 200, headers: { "Content-Type": xlsx, "Content-Disposition": 'attachment; filename="identifier-2026-12-08.xlsx"' } }),
+  );
+  const file = await backendClient({ baseUrl: "http://b", fetch }, new Bearer("t")).getFile("/v1/x/export", xlsx);
+  assert.equal(calls[0].init.headers.Accept, xlsx);
+  assert.equal(calls[0].init.redirect, "manual");
+  assert.deepEqual([...new Uint8Array(file.body)], [80, 75, 3, 4]);
+  assert.equal(file.contentType, xlsx);
+  assert.equal(file.disposition, 'attachment; filename="identifier-2026-12-08.xlsx"');
+});
+
+test("getFile fails closed on a redirect and keeps the backend's error code and body", async () => {
+  const redirect = fakeFetch(new Response(null, { status: 302, headers: { Location: "https://elsewhere.example/" } }));
+  await assert.rejects(backendClient({ baseUrl: "http://b", fetch: redirect.fetch }, new Bearer("t")).getFile("/x", "application/octet-stream"),
+    (e) => e instanceof BackendError && e.status === 0 && e.code === "unreachable");
+  const missing = fakeFetch(json(404, { error: { code: "not_found", message: "No such module." } }));
+  await assert.rejects(backendClient({ baseUrl: "http://b", fetch: missing.fetch }, new Bearer("t")).getFile("/x", "application/octet-stream"),
+    (e) => e instanceof BackendError && e.status === 404 && e.code === "not_found" && e.body?.error?.code === "not_found");
+});

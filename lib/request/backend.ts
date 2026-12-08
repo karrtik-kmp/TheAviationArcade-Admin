@@ -30,15 +30,21 @@ export class BackendError extends Error {
    * their reasons there (a content edit's `import_invalid`); a route passes it on only where the contract says so.
    */
   detail: string;
-  constructor(status: number, code: string, retryAfter?: number, errors: string[] = [], detail = "") {
+  /** The whole parsed error answer (null when not JSON), for the few refusals that carry a report (an import's row errors). */
+  body: unknown;
+  constructor(status: number, code: string, retryAfter?: number, errors: string[] = [], detail = "", body: unknown = null) {
     super(`Game backend answered ${status}${code ? ` ${code}` : ""}.`);
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
     this.errors = errors;
     this.detail = detail;
+    this.body = body;
   }
 }
+
+/** A file the backend answered with (an xlsx export): the bytes and the headers a download needs. */
+export type BackendFile = { body: ArrayBuffer; contentType: string; disposition: string };
 
 /**
  * Per-call options. `idempotencyKey` is sent as `Idempotency-Key` and `rightsStatement` as
@@ -64,6 +70,8 @@ export type BackendClient = {
     contentType?: string,
     options?: SendOptions,
   ): Promise<{ status: number; body: unknown }>;
+  /** A GET answered with a file of the `accept` type; errors as for the JSON calls. */
+  getFile(path: string, accept: string, options?: { timeoutMs?: number }): Promise<BackendFile>;
 };
 
 /** A refusal's `errors[]` (openapi `EditorialInvalid`, `ReleaseRefusal`): strings only, at most 100 of 1000 characters. */
@@ -88,14 +96,15 @@ export function backendClient(
     body?: unknown,
     contentType = "application/json",
     send: SendOptions = {},
-  ): Promise<{ status: number; body: unknown }> {
+    accept = "application/json",
+  ): Promise<{ status: number; body: unknown; response: Response }> {
     if (!base) throw new BackendNotConnected();
     if (send.idempotencyKey !== undefined && !idempotencyKeyPattern.test(send.idempotencyKey))
       throw new TypeError("The Idempotency-Key is not valid.");
     if (send.rightsStatement !== undefined && !mediaRightsStatementPattern.test(send.rightsStatement))
       throw new TypeError("The rights statement is not valid.");
     const headers: Record<string, string> = {
-      Accept: "application/json",
+      Accept: accept,
       Authorization: `Bearer ${bearer.reveal()}`,
       "X-Client": "web",
     };
@@ -121,6 +130,7 @@ export function backendClient(
       await response.body?.cancel().catch(() => {});
       throw new BackendError(0, "unreachable");
     }
+    if (response.ok && accept !== "application/json") return { status: response.status, body: null, response };
     const parsed: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       const error =
@@ -138,14 +148,28 @@ export function backendClient(
         Number.isFinite(retry) && retry >= 0 ? retry : undefined,
         refusalReasons(parsed),
         detail,
+        parsed,
       );
     }
-    return { status: response.status, body: parsed };
+    return { status: response.status, body: parsed, response };
   }
 
   return {
     getJson: async (path) => (await request("GET", path)).body,
     send: async (method, path, body, contentType, send) => (await request(method, path, body, contentType, send)).body,
-    sendWithStatus: (method, path, body, contentType, send) => request(method, path, body, contentType, send),
+    sendWithStatus: async (method, path, body, contentType, send) => {
+      const { status, body: answer } = await request(method, path, body, contentType, send);
+      return { status, body: answer };
+    },
+    getFile: async (path, accept, send = {}) => {
+      const { response } = await request("GET", path, undefined, undefined, { timeoutMs: send.timeoutMs }, accept);
+      let body: ArrayBuffer;
+      try {
+        body = await response.arrayBuffer();
+      } catch {
+        throw new BackendError(0, "unreachable");
+      }
+      return { body, contentType: response.headers.get("Content-Type") ?? "", disposition: response.headers.get("Content-Disposition") ?? "" };
+    },
   };
 }
