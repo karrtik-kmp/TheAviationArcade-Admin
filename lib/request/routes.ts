@@ -15,6 +15,8 @@ import { faqRoutes } from "./faq-routes.ts";
 import { storeRoutes } from "./store-routes.ts";
 import { storePurchaseRoutes } from "./store-purchase-routes.ts";
 import { marketplaceRoutes } from "./marketplace-routes.ts";
+import { contentSheetRoutes } from "./content-sheet-routes.ts";
+import { documentRoutes } from "./documents-routes.ts";
 
 /** Literal paths come before parameter paths that could match them. */
 export const routes: Route[] = [
@@ -28,4 +30,6 @@ export const routes: Route[] = [
   ...storeRoutes,
   ...storePurchaseRoutes,
   ...marketplaceRoutes,
+  ...contentSheetRoutes,
+  ...documentRoutes,
 ];

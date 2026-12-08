@@ -29,6 +29,8 @@ export type DeskSection =
   | "Users"
   | "FAQ"
   | "Marketplace"
+  | "Content sheets"
+  | "Game documents"
   | "Activity";
 
 /** A section with no desk yet: its page lists the area's requirements and what blocks each. */
@@ -62,16 +64,16 @@ export const srsAreas: SrsArea[] = [
   {
     id: "pod",
     ref: "§4.1",
-    title: "Picture of the Day",
+    title: "Plane of the Day",
     summary: "Schedule, describe and publish the daily aircraft photo.",
     desks: ["Plane of the Day", "Media"],
     requirements: [
       { id: "AD-POD-01", text: "Upload aircraft images", status: "partial", note: "Upload route exists; no upload screen. Photos come from photographers on the website." },
       { id: "AD-POD-02", text: "Schedule future entries by date", status: "built", note: "Scheduled status with a date. Not yet walked against the backend seed." },
-      { id: "AD-POD-03", text: "Manage photographer details", status: "partial", note: "Staff-typed photographer text on the entry. Which details are meant: OI-26." },
+      { id: "AD-POD-03", text: "Manage photographer details", status: "partial", note: "Staff edit only the entry's credit text (OI-26, ruled 12-01). Needs the backend fields." },
       { id: "AD-POD-04", text: "Manage photographer social media links", status: "partial", note: "Instagram only. More networks need a backend schema change." },
       { id: "AD-POD-05", text: "Manage aircraft information", status: "partial", note: "One aircraft text field. Make, model and variant need backend fields." },
-      { id: "AD-POD-06", text: "Preview a scheduled entry", status: "backlog", note: "Only the Media desk previews the photo." },
+      { id: "AD-POD-06", text: "Preview a scheduled entry", status: "built", note: "An approximate preview of the saved entry in the Plane of the Day desk." },
       { id: "AD-POD-07", text: "Publish and unpublish entries", status: "partial", note: "Unpublish (published to archived) still to walk against the backend." },
       { id: "AD-POD-08", text: "Reorder the recent gallery (optional)", status: "backlog", note: "Needs a backend order field." },
     ],
@@ -84,7 +86,7 @@ export const srsAreas: SrsArea[] = [
     desks: [],
     planned: "Gallery",
     requirements: [
-      { id: "AD-GAL-01", text: "Manage archived images", status: "blocked", note: "OI-27: archived Picture of the Day entries, or withdrawn photos?" },
+      { id: "AD-GAL-01", text: "Manage archived images", status: "built", note: "The Archive filter in the Plane of the Day desk: entries past their date (OI-27, ruled 12-01)." },
       { id: "AD-GAL-02", text: "Set gallery order", status: "backlog", note: "Needs a backend order field and route (with AD-POD-08)." },
       { id: "AD-GAL-03", text: "Mark featured images", status: "backlog", note: "No featured flag on the backend yet." },
     ],
@@ -100,7 +102,7 @@ export const srsAreas: SrsArea[] = [
       { id: "AD-SUB-02", text: "Publish, request changes or decline with a reason", status: "built", note: "API 0.30.0. Not on dev yet." },
       { id: "AD-SUB-03", text: "Manage submission status", status: "built", note: "Review queues, reopen, withdraw a decision." },
       { id: "AD-SUB-04", text: "View the photographer's release acknowledgement", status: "built", note: "Photo Submission Agreement of 2026-12-01." },
-      { id: "AD-SUB-05", text: "Feature an approved photo as the Picture of the Day", status: "built", note: "Start a Plane of the Day draft after publishing." },
+      { id: "AD-SUB-05", text: "Feature an approved photo as the Plane of the Day", status: "built", note: "Start a Plane of the Day draft after publishing." },
     ],
   },
   {
@@ -108,17 +110,17 @@ export const srsAreas: SrsArea[] = [
     ref: "§4.4",
     title: "Game content",
     summary: "Questions and reference data for the eight game modules.",
-    desks: ["Aircraft Identifier", "Military readiness"],
+    desks: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents"],
     planned: "Content databases",
     requirements: [
-      { id: "AD-CNT-01", text: "Manage questions", status: "blocked", note: "OI-10 for editing answers. The desks check photographs and rights; text comes from client sheets." },
+      { id: "AD-CNT-01", text: "Manage questions", status: "built", note: "Answers come only from client sheets (OI-10, ruled 12-01); the desks check photos, rights and rank." },
       { id: "AD-CNT-02", text: "Airport database", status: "backlog", note: "Waits for client data." },
-      { id: "AD-CNT-03", text: "Aircraft database", status: "backlog", note: "Waits for Josh's attribute grid." },
+      { id: "AD-CNT-03", text: "Aircraft database", status: "partial", note: "Aircraft tags and Clipper Card names are reviewed and published in Game documents; the attribute grid waits on Josh." },
       { id: "AD-CNT-04", text: "Call sign database", status: "backlog", note: "Waits for client data." },
       { id: "AD-CNT-05", text: "Tail identifier database", status: "backlog", note: "Waits for client data." },
       { id: "AD-CNT-06", text: "Runway layouts", status: "backlog", note: "Waits for client data." },
-      { id: "AD-CNT-07", text: "Code Search data", status: "backlog", note: "Waits for the backend import." },
-      { id: "AD-CNT-08", text: "Import and export client sheets", status: "partial", note: "Military releases upload, go live and restore. No xlsx import or export screen." },
+      { id: "AD-CNT-07", text: "Code Search data", status: "partial", note: "Import and export in Content sheets; no per-board editing." },
+      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for the four importable modules; Field Awards in Game documents." },
     ],
   },
   {
@@ -128,13 +130,13 @@ export const srsAreas: SrsArea[] = [
     summary: "Status Points, Miles, rank thresholds, rewards and subscription settings.",
     desks: [],
     planned: "Progression",
-    waitsOn: "OI-09: the rules are code in the backend, per the points-progression spec. A threshold change can promote or demote existing players.",
+    waitsOn: "A read-only view at launch (OI-09, ruled 12-01); values stay in backend code. Waits on the backend's read-only economy route.",
     requirements: [
-      { id: "AD-PRG-01", text: "Configure Status Point awards", status: "blocked", note: "OI-09" },
-      { id: "AD-PRG-02", text: "Configure Miles awards", status: "blocked", note: "OI-09" },
-      { id: "AD-PRG-03", text: "Configure rank thresholds", status: "blocked", note: "OI-09" },
-      { id: "AD-PRG-04", text: "Configure rewards", status: "blocked", note: "OI-09" },
-      { id: "AD-PRG-05", text: "Configure subscription settings", status: "blocked", note: "OI-09" },
+      { id: "AD-PRG-01", text: "Configure Status Point awards", status: "backlog", note: "Read-only view; waits on the backend route." },
+      { id: "AD-PRG-02", text: "Configure Miles awards", status: "backlog", note: "Read-only view; waits on the backend route." },
+      { id: "AD-PRG-03", text: "Configure rank thresholds", status: "backlog", note: "Read-only view; waits on the backend route." },
+      { id: "AD-PRG-04", text: "Configure rewards", status: "backlog", note: "Read-only view; waits on the backend route." },
+      { id: "AD-PRG-05", text: "Configure subscription settings", status: "backlog", note: "Read-only view; waits on the backend route." },
     ],
   },
   {
@@ -149,7 +151,7 @@ export const srsAreas: SrsArea[] = [
       { id: "AD-FCP-02", text: "Manage premium downloadable content", status: "backlog", note: "OI-17" },
       { id: "AD-FCP-03", text: "Manage exclusive member content", status: "backlog" },
       { id: "AD-FCP-04", text: "Manage partner discount offers", status: "backlog", note: "OI-18" },
-      { id: "AD-FCP-05", text: "Configure in-app premium benefits", status: "blocked", note: "OI-09 (multiplier) and OI-11 (ads)." },
+      { id: "AD-FCP-05", text: "Configure in-app premium benefits", status: "backlog", note: "Read-only with the economy view (OI-09); ad rules settled (OI-11)." },
       { id: "AD-FCP-06", text: "Manage membership tiers (future-ready)", status: "backlog" },
     ],
   },
@@ -178,10 +180,10 @@ export const srsAreas: SrsArea[] = [
     planned: "Player tools",
     requirements: [
       { id: "AD-USR-01", text: "Find and view players", status: "partial", note: "The Store desk's player view; the Users desk for roles." },
-      { id: "AD-USR-02", text: "Manage a player's rank", status: "backlog", note: "OI-25. A manual change is a ledger entry with a reason." },
+      { id: "AD-USR-02", text: "Manage a player's rank", status: "backlog", note: "A grant with a required reason, audited (OI-25, ruled 12-01). Needs the backend grant route." },
       { id: "AD-USR-03", text: "Monitor achievements", status: "backlog", note: "Needs a backend read for staff." },
       { id: "AD-USR-04", text: "Statistics dashboard", status: "backlog", note: "OI-22: the metrics are not specified." },
-      { id: "AD-USR-05", text: "Manage First Class Pass memberships", status: "partial", note: "Entitlements are read-only. Manual grants: OI-25." },
+      { id: "AD-USR-05", text: "Manage First Class Pass memberships", status: "partial", note: "Entitlements are read-only. Manual grants carry a reason and an end date (OI-25); need the backend route." },
       { id: "AD-USR-06", text: "Grant and revoke staff; block and unblock photo submission", status: "built", note: "Backend roles only." },
     ],
   },
@@ -195,9 +197,9 @@ export const srsAreas: SrsArea[] = [
     requirements: [
       { id: "AD-FAQ-01", text: "Edit and publish the FAQ and gameplay guides", status: "built", note: "API 0.33.0." },
       { id: "AD-FAQ-02", text: "Copy the FAQ from dev to live", status: "built", note: "Export on dev, import into the live draft, publish on live." },
-      { id: "WB-PTR", text: "Partner directory", status: "blocked", note: "OI-19: does the Admin own it?" },
-      { id: "WB-CON", text: "Contact-form inbox", status: "blocked", note: "OI-19" },
-      { id: "WB-HOM-07/08", text: "Homepage featured partners and ad placements", status: "blocked", note: "OI-19" },
+      { id: "WB-PTR", text: "Aviation Community directory", status: "backlog", note: "A CMS document like the FAQ, with a featured flag (OI-19, ruled 12-01). Needs the backend document; entries wait on Josh." },
+      { id: "WB-CON", text: "Contact-form inbox", status: "backlog", note: "No inbox at launch: the backend mails atc@playairplanegames.com and logs each message (ruled 12-02)." },
+      { id: "WB-HOM-07/08", text: "Homepage featured partners and ad placements", status: "backlog", note: "Featured partners = the Aviation Community featured flag. No website ads at launch (ruled 12-01)." },
       { id: "AD-COM-01", text: "Moderate the community forum", status: "blocked", note: "OI-04: not in the proposal." },
     ],
   },
@@ -219,7 +221,7 @@ export function areaForPlanned(section: PlannedSection): SrsArea {
 export const navGroups: { caption: string; items: Section[] }[] = [
   { caption: "Workspace", items: ["Overview", "Activity"] },
   { caption: "Photos", items: ["Submissions", "Plane of the Day", "Media", "Gallery"] },
-  { caption: "Game content", items: ["Aircraft Identifier", "Military readiness", "Content databases"] },
+  { caption: "Game content", items: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents", "Content databases"] },
   { caption: "Players", items: ["Users", "Store", "Player tools", "First Class Pass", "Progression"] },
   { caption: "Website", items: ["FAQ", "Marketplace", "Website content"] },
 ];

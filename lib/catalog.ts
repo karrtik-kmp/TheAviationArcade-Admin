@@ -60,8 +60,7 @@ export const games: Game[] = [
     status: "In development",
     submissionCategory: "aircraft",
   },
-  // Working title: the client has confirmed an eighth game, a military variant of
-  // Aircraft Identifier. Its final name is not yet set; its module id is decided.
+  // The eighth game, a military variant of Aircraft Identifier (name final 2026-12-01).
   {
     id: "military-identifier",
     backendId: "aircraft-identifier-military",
