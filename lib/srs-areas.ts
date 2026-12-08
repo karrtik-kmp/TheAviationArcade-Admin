@@ -31,13 +31,13 @@ export type DeskSection =
   | "Marketplace"
   | "Content sheets"
   | "Game documents"
+  | "Progression"
   | "Activity";
 
 /** A section with no desk yet: its page lists the area's requirements and what blocks each. */
 export type PlannedSection =
   | "Gallery"
   | "Content databases"
-  | "Progression"
   | "First Class Pass"
   | "Player tools"
   | "Website content";
@@ -128,15 +128,13 @@ export const srsAreas: SrsArea[] = [
     ref: "§4.5",
     title: "Progression",
     summary: "Status Points, Miles, rank thresholds, rewards and subscription settings.",
-    desks: [],
-    planned: "Progression",
-    waitsOn: "A read-only view at launch (OI-09, ruled 12-01); values stay in backend code. Waits on the backend's read-only economy route.",
+    desks: ["Progression"],
     requirements: [
-      { id: "AD-PRG-01", text: "Configure Status Point awards", status: "backlog", note: "Read-only view; waits on the backend route." },
-      { id: "AD-PRG-02", text: "Configure Miles awards", status: "backlog", note: "Read-only view; waits on the backend route." },
-      { id: "AD-PRG-03", text: "Configure rank thresholds", status: "backlog", note: "Read-only view; waits on the backend route." },
-      { id: "AD-PRG-04", text: "Configure rewards", status: "backlog", note: "Read-only view; waits on the backend route." },
-      { id: "AD-PRG-05", text: "Configure subscription settings", status: "backlog", note: "Read-only view; waits on the backend route." },
+      { id: "AD-PRG-01", text: "Configure Status Point awards", status: "built", note: "Read-only (OI-09): the live values and the order they apply in; values stay in backend code." },
+      { id: "AD-PRG-02", text: "Configure Miles awards", status: "built", note: "Read-only (OI-09), with the streak Miles and the Pleasure Cruise cap." },
+      { id: "AD-PRG-03", text: "Configure rank thresholds", status: "built", note: "Read-only (OI-09): the five ranks and their Status Points." },
+      { id: "AD-PRG-04", text: "Configure rewards", status: "partial", note: "Read-only hints, Trips and dealing; the perfect-Trip bonus and the member daily hint are not in the backend yet." },
+      { id: "AD-PRG-05", text: "Configure subscription settings", status: "partial", note: "Read-only First Class multiplier; prices wait on Josh." },
     ],
   },
   {
@@ -151,7 +149,7 @@ export const srsAreas: SrsArea[] = [
       { id: "AD-FCP-02", text: "Manage premium downloadable content", status: "backlog", note: "OI-17" },
       { id: "AD-FCP-03", text: "Manage exclusive member content", status: "backlog" },
       { id: "AD-FCP-04", text: "Manage partner discount offers", status: "backlog", note: "OI-18" },
-      { id: "AD-FCP-05", text: "Configure in-app premium benefits", status: "backlog", note: "Read-only with the economy view (OI-09); ad rules settled (OI-11)." },
+      { id: "AD-FCP-05", text: "Configure in-app premium benefits", status: "partial", note: "The First Class multiplier is shown read-only in Progression (OI-09); ad rules settled (OI-11)." },
       { id: "AD-FCP-06", text: "Manage membership tiers (future-ready)", status: "backlog" },
     ],
   },

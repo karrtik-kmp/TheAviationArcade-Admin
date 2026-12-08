@@ -16,6 +16,7 @@ const desks = [
   "Marketplace",
   "Content sheets",
   "Game documents",
+  "Progression",
   "Activity",
 ];
 

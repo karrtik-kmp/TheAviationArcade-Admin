@@ -556,6 +556,18 @@
   - Known during the switch: while dev runs 0.40.0 the public site still shows staff-typed photographer text, which the
     preview no longer shows; staff can no longer clear a stored staff-typed photographer/Instagram from this desk.
 
+- 2026-12-08: Backend API 0.42.0, read-only economy view (T10; Backend `547f534`; OI-09). Contract re-vendored. Built by a
+  Sonnet implementer, wired by the lead, reviewed by a Sonnet `code-reviewer` (SHIP; one label reworded).
+  - `components/EconomyDesk.tsx`, `lib/request/economy{,-routes}.ts`: `GET /v1/admin/economy` (`economy.v1`) shown as the
+    **Progression** desk (was a planned page): scoring, the order the bonuses apply in for one Round (from the contract),
+    ranks with their Status Points, hints, Trips and dealing. No edit controls; no rows for the perfect-Trip bonus or the
+    member daily hint (not in the body yet). Admin only, like Marketplace: mock roles 404 `ECONOMY_UNAVAILABLE` with no
+    backend call, hidden for the demo. Backend answers drop unknown keys; a missing or mistyped field or ranks out of
+    ladder order is 502.
+  - SRS: AD-PRG-01..03 built (read-only), AD-PRG-04/05 and AD-FCP-05 partial.
+  - Verified: `npx tsc --noEmit` clean; `npm test` 509/509; eslint clean on the new files; `npm run build` completes.
+    Not walked in a browser (needs a 0.42.0 Backend); not deployed.
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
@@ -652,7 +664,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       is named. Contact `atc@playairplanegames.com`.
 - [x] **Scope panel.** Done 2026-12-08 (SRS wave). `lib/srs-areas.ts` still shows OI-09/10/19/25/26/27 items as blocked or open; move them to
       backlog with the 12-01 ruling as the note.
-- [ ] **Economy settings: read-only view (B3, OI-09).** Values stay in Backend code; later versioned settings never
+- [x] **Economy settings: read-only view (B3, OI-09).** Done 2026-12-08 (Progression desk, API 0.42.0). Values stay in Backend code; later versioned settings never
       re-rank players. Needs the Backend's read-only economy route.
 - [x] **No editing of client answers (B4, OI-10).** Content desks never edit answers; corrections come through a
       client sheet import. The Backend refuses the edit on `PATCH /v1/admin/content/{module}/items/{id}`.
