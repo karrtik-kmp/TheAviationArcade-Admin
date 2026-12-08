@@ -82,11 +82,13 @@ async function admit(audience: Audience, request: Request, deps: RouteDeps): Pro
 
 export function dispatch(routes: Route[], deps: RouteDeps) {
   return async (request: Request, path: string[]): Promise<Response> => {
+    let route = "";
     try {
       for (const r of routes) {
         if (r.method !== request.method) continue;
         const params = match(r.path, path);
         if (!params) continue;
+        route = r.path;
         const principal = await admit(r.audience, request, deps);
         if (r.mutation) sameOrigin(request);
         const { principal: _resolve, ...rest } = deps;
@@ -96,6 +98,9 @@ export function dispatch(routes: Route[], deps: RouteDeps) {
       if (implicit) await admit(implicit, request, deps);
       throw new HttpError(404, "This destination was not found.");
     } catch (error) {
+      // The route pattern, never the path: no ids or query values. `detail` is issue paths or a status only.
+      if (error instanceof HttpError && error.code === "BACKEND_CONTRACT")
+        console.error("Backend answer off contract", request.method, route, error.status, error.detail ?? "");
       return failure(error);
     }
   };

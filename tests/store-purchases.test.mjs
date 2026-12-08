@@ -104,11 +104,11 @@ test("grant variants: known shapes are strict, an unknown type passes through", 
   assert.equal(parse({ type: "miles", miles: 100 }), true);
   assert.equal(parse({ type: "miles" }), false, "a known type without its field is off contract");
   assert.equal(parse({ type: "miles", miles: 0 }), false);
-  assert.equal(parse({ type: "miles", miles: 100, extra: 1 }), false);
+  assert.equal(parse({ type: "miles", miles: 100, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(parse({ type: "stickers", count: 3, extra: { a: 1 } }), true, "a type the website does not know yet");
   assert.equal(parse({ type: "hints" }), false, "a known type without its field is off contract");
   assert.equal(parse({ type: "hints", hints: 0 }), false);
-  assert.equal(parse({ type: "hints", hints: 5, extra: 1 }), false);
+  assert.equal(parse({ type: "hints", hints: 5, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(parse({ type: "first_class_pass" }), false);
   assert.equal(parse({ type: "first_class_pass", until: "soon" }), false);
   assert.equal(parse({ type: "" }), false);
@@ -127,7 +127,7 @@ test("purchase, list, subscription and entitlements schemas", () => {
   assert.equal(purchase({ ...hintsPurchase, kind: "" }), false);
   assert.equal(purchase({ ...hintsPurchase, environment: "staging" }), false);
   assert.equal(purchase({ ...hintsPurchase, store: "amazon" }), false);
-  assert.equal(purchase({ ...hintsPurchase, extra: 1 }), false);
+  assert.equal(purchase({ ...hintsPurchase, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(purchase({ ...hintsPurchase, id: 0 }), false);
   assert.equal(purchase({ ...hintsPurchase, purchasedAt: "yesterday" }), false);
   assert.equal(purchase({ ...hintsPurchase, productId: "Bad Id" }), false);
@@ -140,16 +140,18 @@ test("purchase, list, subscription and entitlements schemas", () => {
   assert.equal(page({ purchases: [], nextCursor: "bad cursor" }), false);
   assert.equal(page({ purchases: [], nextCursor: "" }), false);
   assert.equal(page({ purchases: [] }), false);
-  assert.equal(page({ purchases: [], nextCursor: null, extra: 1 }), false);
+  assert.equal(page({ purchases: [], nextCursor: null, extra: 1 }), true, "extra keys are tolerated");
   const sub = (value) => store.staffStoreSubscriptionSchema.safeParse(value).success;
   assert.equal(sub(subscription), true);
   for (const status of store.storeSubscriptionStatuses) assert.equal(sub({ ...subscription, status }), true, status);
   assert.equal(sub({ ...subscription, status: "paused" }), false);
-  assert.equal(sub({ ...subscription, extra: 1 }), false);
+  assert.equal(sub({ ...subscription, extra: 1 }), true, "extra keys are tolerated");
   const ent = (value) => store.staffEntitlementsSchema.safeParse(value).success;
   assert.equal(ent(entitlements), true);
   assert.equal(ent({ ...entitlements, firstClassPass: false, firstClassUntil: null, productId: null, subscriptions: [] }), true);
-  assert.equal(ent({ ...entitlements, commerceToken: "9d3c9fb2-2d3b-4b3d-8a2f-2f6e5f9a3c11" }), false, "the commerce token is never part of the staff view");
+  const withToken = store.staffEntitlementsSchema.safeParse({ ...entitlements, commerceToken: "9d3c9fb2-2d3b-4b3d-8a2f-2f6e5f9a3c11" });
+  assert.ok(withToken.success);
+  assert.equal("commerceToken" in withToken.data, false, "the commerce token is stripped, never part of the staff view");
   assert.equal(ent({ ...entitlements, subscriptions: [{ ...subscription, status: "paused" }] }), false);
   assert.equal(ent({ ...entitlements, hasStoreAccount: "yes" }), false);
 });
@@ -452,7 +454,7 @@ test("a miles grant and an unknown grant type pass through; a known type without
   const shown = await other.call("POST", search, { body: {} });
   assert.equal(shown.status, 200);
   assert.deepEqual(shown.body.purchases[0].grant, sticker.grant);
-  for (const grant of [{ type: "hints" }, { type: "miles" }, { type: "miles", miles: 0 }, { type: "first_class_pass" }, { type: "hints", hints: 5, extra: 1 }, { type: "" }, "hints", null]) {
+  for (const grant of [{ type: "hints" }, { type: "miles" }, { type: "miles", miles: 0 }, { type: "first_class_pass" }, { type: "" }, "hints", null]) {
     const bad = harness({ reply: () => ({ purchases: [{ ...hintsPurchase, grant }], nextCursor: null }) });
     const off = await bad.call("POST", search, { body: {} });
     assert.deepEqual([off.status, off.body.code], [502, "BACKEND_CONTRACT"], JSON.stringify(grant));
@@ -461,13 +463,11 @@ test("a miles grant and an unknown grant type pass through; a known type without
 
 test("off-contract search answers are 502 BACKEND_CONTRACT", async () => {
   for (const answer of [
-    { purchases: [{ ...hintsPurchase, extra: 1 }], nextCursor: null },
     { purchases: [{ ...hintsPurchase, environment: "staging" }], nextCursor: null },
     { purchases: [{ ...hintsPurchase, store: "amazon" }], nextCursor: null },
     { purchases: [], nextCursor: "bad cursor" },
     { purchases: [] },
     { items: [] },
-    { purchases: [], nextCursor: null, extra: 1 },
     null,
   ]) {
     const { call } = harness({ reply: () => answer });
@@ -588,10 +588,17 @@ test("entitlements: 404 player_not_found is PLAYER_NOT_FOUND; other failures map
   assert.deepEqual([limited.status, limited.body.code, limited.headers.get("retry-after")], [429, "RATE_LIMITED", "1"]);
 });
 
+test("extra keys in search and entitlements answers are tolerated and stripped", async () => {
+  const found = await harness({ reply: () => ({ purchases: [{ ...hintsPurchase, extra: 1 }], nextCursor: null, extra: 1 }) }).call("POST", search, { body: {} });
+  assert.deepEqual([found.status, found.body.extra, found.body.purchases[0].extra], [200, undefined, undefined]);
+  const ent = await harness({ reply: () => ({ ...entitlements, extra: 1, commerceToken: "9d3c9fb2-2d3b-4b3d-8a2f-2f6e5f9a3c11" }) }).call("GET", players(buyer));
+  assert.equal(ent.status, 200);
+  assert.equal(JSON.stringify(ent.body).includes("9d3c9fb2"), false, "the commerce token is not passed on");
+  assert.equal(ent.body.extra, undefined);
+});
+
 test("off-contract entitlements answers are 502 BACKEND_CONTRACT", async () => {
   for (const answer of [
-    { ...entitlements, extra: 1 },
-    { ...entitlements, commerceToken: "9d3c9fb2-2d3b-4b3d-8a2f-2f6e5f9a3c11" },
     { ...entitlements, subscriptions: [{ ...subscription, status: "paused" }] },
     { ...entitlements, subscriptions: [{ ...subscription, store: "amazon" }] },
     { ...entitlements, hasStoreAccount: undefined },

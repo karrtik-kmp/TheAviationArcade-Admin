@@ -73,11 +73,10 @@ export const adminStoreProductSchema = z
     version: z.number().int().min(1),
     createdAt: isoDate,
     updatedAt: isoDate,
-  })
-  .strict();
+  });
 export type AdminStoreProduct = z.infer<typeof adminStoreProductSchema>;
 
-export const adminStoreProductListSchema = z.object({ products: z.array(adminStoreProductSchema) }).strict();
+export const adminStoreProductListSchema = z.object({ products: z.array(adminStoreProductSchema) });
 
 /**
  * PUT body. No `version` creates, `version` edits. A hint pack needs hints and neither miles nor a
@@ -151,9 +150,9 @@ export function parsePlayerRef(
 const storeName = z.enum(storeNames);
 const nullableText = z.string().nullable();
 
-const hintsGrant = z.object({ type: z.literal("hints"), hints: z.number().int().min(1) }).strict();
-const milesGrant = z.object({ type: z.literal("miles"), miles: z.number().int().min(1) }).strict();
-const passGrant = z.object({ type: z.literal("first_class_pass"), until: isoDate }).strict();
+const hintsGrant = z.object({ type: z.literal("hints"), hints: z.number().int().min(1) });
+const milesGrant = z.object({ type: z.literal("miles"), miles: z.number().int().min(1) });
+const passGrant = z.object({ type: z.literal("first_class_pass"), until: isoDate });
 /** A grant type this website does not know yet is shown raw. A known type with the wrong shape still fails. */
 const unknownGrant = z
   .object({ type: z.string().min(1).max(64) })
@@ -182,8 +181,7 @@ export const staffStorePurchaseSchema = z
     purchasedAt: isoDate,
     grant: storeGrantSchema,
     createdAt: isoDate,
-  })
-  .strict();
+  });
 export type StaffStorePurchase = z.infer<typeof staffStorePurchaseSchema>;
 
 const cursorPattern = /^[A-Za-z0-9_-]{1,100}$/;
@@ -191,8 +189,7 @@ export const staffStorePurchaseListSchema = z
   .object({
     purchases: z.array(staffStorePurchaseSchema),
     nextCursor: z.string().regex(cursorPattern).nullable(),
-  })
-  .strict();
+  });
 
 export const staffStoreSubscriptionSchema = z
   .object({
@@ -204,8 +201,7 @@ export const staffStoreSubscriptionSchema = z
     expiresAt: isoDate,
     lastEventAt: isoDate,
     createdAt: isoDate,
-  })
-  .strict();
+  });
 export type StaffStoreSubscription = z.infer<typeof staffStoreSubscriptionSchema>;
 
 export const staffEntitlementsSchema = z
@@ -217,8 +213,7 @@ export const staffEntitlementsSchema = z
     evaluatedAt: isoDate,
     hasStoreAccount: z.boolean(),
     subscriptions: z.array(staffStoreSubscriptionSchema),
-  })
-  .strict();
+  });
 export type StaffEntitlements = z.infer<typeof staffEntitlementsSchema>;
 
 /** Body of the website's search route. Every key optional, none empty; `player` is a uid or a principal (the route resolves it). */

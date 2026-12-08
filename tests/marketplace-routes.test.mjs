@@ -148,10 +148,10 @@ test("the product list passes only its own query parameters", async () => {
   assert.equal(h.calls.length, 1);
 });
 
-test("an answer off the contract is refused whole", async () => {
+test("an extra key in the answer is tolerated and stripped", async () => {
   const h = harness({ reply: () => ({ products: [product({ extra: 1 })], page: 1, pageSize: 50, total: 1 }) });
   const res = await h.call("GET", "admin/marketplace/products");
-  assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"]);
+  assert.deepEqual([res.status, res.body.products[0].extra], [200, undefined]);
 });
 
 test("an edit sends the version and the change only; text is never accepted", async () => {

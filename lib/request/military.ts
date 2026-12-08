@@ -1,8 +1,8 @@
 /**
  * The Military desk on the game backend (A3.1; openapi 0.24.0 preparation, 0.25.0 releases, API 0.27.1): content items
  * of the `aircraft-identifier-military` module, their preparation and the recorded releases. Server side only: the
- * browser imports types from here, never these schemas. Every object is strict, so an answer that drifts from the
- * contract is refused rather than passed on. Relative imports only, so this loads under plain `node --test`.
+ * browser imports types from here, never these schemas. A missing or mistyped field is refused; extra keys in a backend
+ * answer are dropped (a new backend field must not lock staff out). Browser requests are strict. Relative imports only, so this loads under plain `node --test`.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -43,6 +43,7 @@ const isoDate = z.string().datetime({ offset: true });
 const rank = z.enum(rankIds);
 const mediaId = z.string().regex(mediaIdPattern);
 
+const checklistSchema = z.object({ identity: z.boolean(), answers: z.boolean(), crop: z.boolean(), clipperCard: z.boolean() });
 /** openapi `PrepEvidence`: no answer, distractor, alias, hint or reveal (the question comes only from the client's sheet). */
 export const prepEvidenceSchema = z
   .object({
@@ -51,16 +52,15 @@ export const prepEvidenceSchema = z
     permission: z.string().max(2400),
     attribution: z.string().max(160),
     referenceUrl: z.string().max(600),
-    checklist: z
-      .object({ identity: z.boolean(), answers: z.boolean(), crop: z.boolean(), clipperCard: z.boolean() })
-      .strict(),
+    checklist: checklistSchema,
     notes: z.string().max(2400),
-  })
-  .strict();
+  });
 export type PrepEvidence = z.infer<typeof prepEvidenceSchema>;
+/** The same evidence as the browser sends it: strict, an unknown key is refused. */
+const prepEvidenceRequestSchema = prepEvidenceSchema.extend({ checklist: checklistSchema.strict() }).strict();
 
 /** openapi `ContentItemPreparation`. */
-const preparationSchema = z.object({ stage: z.enum(prepStages), evidence: prepEvidenceSchema, stale: z.boolean() }).strict();
+const preparationSchema = z.object({ stage: z.enum(prepStages), evidence: prepEvidenceSchema, stale: z.boolean() });
 
 /** The Military payload (`ContentItem.data` for this module): `{ answer, wrong[3], sourceFile, photographer }`, all strings. */
 const militaryDataSchema = z
@@ -69,8 +69,7 @@ const militaryDataSchema = z
     wrong: z.array(z.string().max(500)).length(3),
     sourceFile: z.string().max(500),
     photographer: z.string().max(500),
-  })
-  .strict();
+  });
 
 /** openapi `ContentItem` with a module's own payload (`data` is module-specific; every other key is shared). */
 export function contentItemSchema<D extends z.ZodTypeAny>(data: D) {
@@ -85,8 +84,7 @@ export function contentItemSchema<D extends z.ZodTypeAny>(data: D) {
       mediaId: mediaId.nullable(),
       preparation: preparationSchema.nullable(),
       updatedAt: isoDate,
-    })
-    .strict();
+    });
 }
 
 /** openapi `ContentItem`, for the Military module. */
@@ -94,20 +92,19 @@ export const militaryItemSchema = contentItemSchema(militaryDataSchema);
 export type MilitaryItem = z.infer<typeof militaryItemSchema>;
 
 /** openapi `ContentItemList`. */
-export const militaryItemListSchema = z.object({ items: z.array(militaryItemSchema).max(2000) }).strict();
+export const militaryItemListSchema = z.object({ items: z.array(militaryItemSchema).max(2000) });
 
 /** openapi `ContentItemPreparationChange`. */
-export const preparationChangeSchema = z.object({ changed: z.boolean(), item: militaryItemSchema }).strict();
+export const preparationChangeSchema = z.object({ changed: z.boolean(), item: militaryItemSchema });
 
 /** openapi `ContentItemPreparationRequest`: what the desk sends, checked here before it goes on. */
 export const preparationRequestSchema = z
-  .object({ version, stage: z.enum(prepStages), evidence: prepEvidenceSchema, mediaId: mediaId.nullable() })
+  .object({ version, stage: z.enum(prepStages), evidence: prepEvidenceRequestSchema, mediaId: mediaId.nullable() })
   .strict();
 
 /** openapi `ReleasePointer`. */
 const pointerSchema = z
-  .object({ current: positive.nullable(), history: z.array(positive).max(10000), version: pointerVersion })
-  .strict();
+  .object({ current: positive.nullable(), history: z.array(positive).max(10000), version: pointerVersion });
 
 /** openapi `ReleaseSummary`. */
 export const releaseSummarySchema = z
@@ -118,23 +115,19 @@ export const releaseSummarySchema = z
     createdAt: isoDate,
     note: z.string().max(500).nullable(),
     status: z.enum(["uploaded", "released"]),
-  })
-  .strict();
+  });
 
 /** openapi `ReleaseState` (activate, restore). */
 export const releaseStateSchema = z
-  .object({ pointer: pointerSchema, releases: z.array(releaseSummarySchema).max(50) })
-  .strict();
+  .object({ pointer: pointerSchema, releases: z.array(releaseSummarySchema).max(50) });
 
 /** openapi `OwnRankCounts`. */
 const ownRankCountsSchema = z
-  .object(Object.fromEntries(rankIds.map((id) => [id, z.number().int().min(0)])) as Record<(typeof rankIds)[number], z.ZodNumber>)
-  .strict();
+  .object(Object.fromEntries(rankIds.map((id) => [id, z.number().int().min(0)])) as Record<(typeof rankIds)[number], z.ZodNumber>);
 
 /** openapi `ReleaseList`. */
 export const releaseListSchema = z
-  .object({ pointer: pointerSchema, releases: z.array(releaseSummarySchema).max(50), ownRankCounts: ownRankCountsSchema })
-  .strict();
+  .object({ pointer: pointerSchema, releases: z.array(releaseSummarySchema).max(50), ownRankCounts: ownRankCountsSchema });
 
 const note = z.string().max(500);
 /** openapi `ReleaseUploadRequest`. Ids repeat-free, as the backend requires. */

@@ -539,8 +539,20 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       backlog with the 12-01 ruling as the note.
 - [ ] **Economy settings: read-only view (B3, OI-09).** Values stay in Backend code; later versioned settings never
       re-rank players. Needs the Backend's read-only economy route.
-- [ ] **No editing of client answers (B4, OI-10).** Content desks never edit answers; corrections come through a
+- [x] **No editing of client answers (B4, OI-10).** Content desks never edit answers; corrections come through a
       client sheet import. The Backend refuses the edit on `PATCH /v1/admin/content/{module}/items/{id}`.
+      **Done 2026-12-08 (audit finding 3):** the Identifier desk shows the sheet's answers as text and sends only
+      `{ rank, version }`; `identifierEditRequestSchema` has no `data`, so the route answers 400 to a body with it.
+      Military was already read-only; no other content desk edits answers. Left: when the Backend ships its 422 code
+      for an answer edit, re-vendor the contract and show "Answers come from Josh's sheet. Fix them there and
+      re-import." Verified locally: `npm run typecheck`, `npm test` (452 pass), `npm run build`, eslint on changed
+      files (no new problems; one pre-existing error in `AdminApp.tsx`). Not deployed.
+- [x] **Backend answers tolerate new fields (audit 2026-12-08 finding 5).** Every schema that parses a backend answer
+      drops unknown keys instead of refusing them (`.strict()` stays on browser requests); a missing or mistyped field
+      still fails closed. `readOwnRoles` and the router log `method route status issue-paths` for an off-contract
+      answer (`backendContract` in `lib/errors.ts`), never values or tokens. Tests: `tests/backend-contract.test.mjs`
+      plus the desks' extra-key cases flipped. The website makes the same `roles.ts` change in its own repo. Same
+      verification as above. Not deployed.
 - [ ] **Staff rank and Pass grants (B5, OI-25).** Grants only, never an edit in place: a required reason, audited; a
       Pass grant has an end date. Needs the Backend grant routes.
 - [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the

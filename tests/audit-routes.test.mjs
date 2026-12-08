@@ -160,7 +160,6 @@ test("an answer off the contract is refused whole", async () => {
     { events: [event({ action: "" })] },
     { events: [event({ id: "aud-0" })] },
     { events: [event({ id: "42" })] },
-    { events: [event({ email: "editor@example.com" })] },
     { events: [event({ detail: ["x"] })] },
     { events: [event({ detail: "x" })] },
     { events: [event({ detail: null })] },
@@ -168,7 +167,6 @@ test("an answer off the contract is refused whole", async () => {
     { events: [event({ createdAt: "yesterday" })] },
     { events: [{ ...event(), actor: undefined }] },
     { events: Array.from({ length: 51 }, (_, i) => event({ id: `aud-${i + 1}` })) },
-    { events: [], next: "aud-1" },
     { items: [] },
     null,
   ];
@@ -177,6 +175,13 @@ test("an answer off the contract is refused whole", async () => {
     assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"], JSON.stringify(body)?.slice(0, 80));
     assert.equal(res.body.events, undefined);
   }
+});
+
+test("an extra key in the answer is tolerated and stripped", async () => {
+  const res = await harness({ reply: () => ({ events: [event({ email: "editor@example.com" })], next: "aud-1" }) }).call("GET", "admin/audit");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.events[0].email, undefined);
+  assert.equal(res.body.next, undefined);
 });
 
 test("an action the Admin does not know yet is listed, not a reason to refuse the whole log", async () => {

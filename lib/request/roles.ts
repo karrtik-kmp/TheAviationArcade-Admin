@@ -26,13 +26,12 @@ export const ownRoleSchema = z
     revision,
     requestedAt: z.string(),
     decidedAt: z.string().nullable(),
-  })
-  .strict();
+  });
 export type OwnRole = z.infer<typeof ownRoleSchema>;
 /** openapi `OwnRolesEnvelope`. */
-export const ownRolesEnvelopeSchema = z.object({ roles: z.array(ownRoleSchema) }).strict();
+export const ownRolesEnvelopeSchema = z.object({ roles: z.array(ownRoleSchema) });
 /** openapi `PhotographerRequestResult`. */
-export const photographerRequestResultSchema = z.object({ role: ownRoleSchema, changed: z.boolean() }).strict();
+export const photographerRequestResultSchema = z.object({ role: ownRoleSchema, changed: z.boolean() });
 
 /**
  * openapi `AdminRoleRow`. Every email is for display to admins only, never for authorisation.
@@ -53,16 +52,14 @@ export const adminRoleRowSchema = z
     grantEmail: z.string().nullable(),
     email: z.string().nullable(),
     emailSource: z.enum(["verified_at_request", "typed"]).nullable(),
-  })
-  .strict();
+  });
 export type AdminRoleRow = z.infer<typeof adminRoleRowSchema>;
 /** openapi `RoleRequestList`. */
 export const roleRequestListSchema = z
-  .object({ requests: z.array(adminRoleRowSchema), nextCursor: z.string().nullable() })
-  .strict();
+  .object({ requests: z.array(adminRoleRowSchema), nextCursor: z.string().nullable() });
 export type RoleRequestList = z.infer<typeof roleRequestListSchema>;
 /** openapi `AdminRoleEnvelope`. */
-export const adminRoleEnvelopeSchema = z.object({ role: adminRoleRowSchema }).strict();
+export const adminRoleEnvelopeSchema = z.object({ role: adminRoleRowSchema });
 
 /** What the website knows about the caller's roles for this request. */
 export type RoleSnapshot =
@@ -122,7 +119,11 @@ export const accountPrincipalPattern = /^firebase:[A-Za-z0-9-]{1,64}:[^:/\s\u000
 export async function readOwnRoles(client: BackendClient): Promise<RoleSnapshot> {
   try {
     const parsed = ownRolesEnvelopeSchema.safeParse(await client.getJson("/v1/me/roles"));
-    return parsed.success ? { status: "ok", roles: parsed.data.roles } : { status: "unavailable" };
+    if (parsed.success) return { status: "ok", roles: parsed.data.roles };
+    // Issue paths only, never values or the token: an off-contract answer locks staff out, so it must be visible.
+    const paths = parsed.error.issues.slice(0, 10).map((issue) => issue.path.join(".") || "(root)");
+    console.error("Backend answer off contract", "GET", "/v1/me/roles", 200, paths.join(","));
+    return { status: "unavailable" };
   } catch (error) {
     if (error instanceof BackendNotConnected) return { status: "not-connected" };
     if (error instanceof BackendError) return { status: "unavailable" };

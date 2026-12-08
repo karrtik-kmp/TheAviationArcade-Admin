@@ -7,7 +7,7 @@
  * passed on; a failure is mapped to a website code, never retried and never resent with another
  * version. Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
   adminStoreProductListSchema,
@@ -41,7 +41,7 @@ function backendFailure(error: unknown, hadVersion: boolean): never {
     throw new HttpError(503, "The store catalog needs the game backend, which is not connected to this website.", codes.BACKEND_NOT_CONNECTED);
   if (error instanceof BackendError) {
     const { status, code } = error;
-    const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+    const contract = backendContract;
     if (status === 400) throw new HttpError(400, "The game backend rejected this request.", codes.INVALID_REQUEST);
     if (status === 401) throw new HttpError(401, "Your sign-in has expired. Sign in again.", codes.SIGNED_OUT);
     if (status === 403)
@@ -59,11 +59,11 @@ function backendFailure(error: unknown, hadVersion: boolean): never {
           "The game backend refused these values. A product's kind and placeholder setting are fixed once it exists, a hint pack needs 1 to 1000 hints, a Miles pack 1 to 1,000,000 Miles, a First Class Pass needs a term, and placeholder products can't be created in production.",
           codes.CONTENT_INVALID,
         );
-      throw contract();
+      throw contract(status);
     }
     if (status === 429)
       throw new HttpError(429, "Too many requests. Wait a moment and try again.", codes.RATE_LIMITED, undefined, error.retryAfter === undefined ? undefined : Math.ceil(error.retryAfter));
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -77,7 +77,7 @@ async function viaBackend<T>(schema: ZodType<T>, run: () => Promise<unknown>): P
     backendFailure(error, true);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+  if (!parsed.success) throw backendContract(parsed.error);
   return parsed.data;
 }
 
@@ -159,7 +159,7 @@ async function put(ctx: Ctx) {
   }
   const product = adminStoreProductSchema.safeParse(answer.body);
   if (!product.success || (answer.status !== 200 && answer.status !== 201))
-    throw new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+    throw backendContract(product.error ?? answer.status);
   return respond(product.data, answer.status);
 }
 

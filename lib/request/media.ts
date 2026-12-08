@@ -1,8 +1,8 @@
 /**
  * Backend media (openapi 0.19.0 `Media*` and `ImageRef` schemas). Server side only: the browser
- * imports types from here, never these schemas. Every object is strict, so an answer that drifts
- * from the contract is refused rather than passed on. Relative imports only, so this loads under
- * plain `node --test`.
+ * imports types from here, never these schemas. A missing or mistyped field is refused; extra keys in
+ * a backend answer are dropped (a new backend field must not lock staff out). Browser requests are
+ * strict. Relative imports only, so this loads under plain `node --test`.
  */
 import { z } from "zod";
 import { normaliseDescription } from "../media-form.ts";
@@ -80,8 +80,7 @@ export const mediaLicenceSchema = z
     sourceUrl: httpUrl.nullable(),
     attributionText: z.string().max(1000).nullable(),
     creditRequired: z.boolean(),
-  })
-  .strict();
+  });
 export type MediaLicence = z.infer<typeof mediaLicenceSchema>;
 
 /** openapi `MediaLicenceUpdate`: a partial edit, at least one key; `null` clears (not `creditRequired`). */
@@ -105,8 +104,7 @@ export const mediaRightsSchema = z
     statement: z.enum(mediaRightsStatements),
     statedAt: isoDate,
     statedBy: z.string().min(1).max(256).optional(),
-  })
-  .strict();
+  });
 export type MediaRights = z.infer<typeof mediaRightsSchema>;
 
 /** openapi `MediaVersion`. */
@@ -131,8 +129,7 @@ export const mediaVersionSchema = z
     rights: mediaRightsSchema.nullable(),
     publishedAt: isoDate.nullable(),
     createdAt: isoDate,
-  })
-  .strict();
+  });
 export type MediaVersion = z.infer<typeof mediaVersionSchema>;
 
 /**
@@ -147,8 +144,7 @@ export const mediaSubmissionSchema = z
       .nullable(),
     instagramHandle: z.string().regex(/^[A-Za-z0-9._]{1,30}$/).nullable(),
     instagramDisplayConsent: z.boolean(),
-  })
-  .strict();
+  });
 export type MediaSubmission = z.infer<typeof mediaSubmissionSchema>;
 
 /** openapi `MediaReview` (0.30.0) values for `decision`, and `GET media?review=` (which adds `none`). */
@@ -168,8 +164,7 @@ export const mediaReviewSchema = z
     version: positive,
     decidedAt: isoDate,
     decidedBy: z.string().min(1).max(256).optional(),
-  })
-  .strict();
+  });
 export type MediaReview = z.infer<typeof mediaReviewSchema>;
 
 /** openapi `MediaItem`. `owner` (and `review.decidedBy`) are present only for admin callers. */
@@ -186,8 +181,7 @@ export const mediaItemSchema = z
     owner: z.string().min(1).max(256).optional(),
     createdAt: isoDate,
     updatedAt: isoDate,
-  })
-  .strict();
+  });
 export type MediaItem = z.infer<typeof mediaItemSchema>;
 
 const imageRefBase = {
@@ -212,25 +206,23 @@ const httpsUrl = z
 
 /** openapi `ImageRef`: a signed https link with its expiry, or both null with `reason: cdn_not_configured`. */
 export const imageRefSchema = z.union([
-  z.object({ ...imageRefBase, url: httpsUrl, expiresAt: isoDate, reason: z.null() }).strict(),
+  z.object({ ...imageRefBase, url: httpsUrl, expiresAt: isoDate, reason: z.null() }),
   z
-    .object({ ...imageRefBase, url: z.null(), expiresAt: z.null(), reason: z.literal("cdn_not_configured") })
-    .strict(),
+    .object({ ...imageRefBase, url: z.null(), expiresAt: z.null(), reason: z.literal("cdn_not_configured") }),
 ]);
 export type ImageRef = z.infer<typeof imageRefSchema>;
 
 /** openapi `MediaDetail`. */
 export const mediaDetailSchema = z
-  .object({ item: mediaItemSchema, versions: z.array(mediaVersionSchema), preview: imageRefSchema })
-  .strict();
+  .object({ item: mediaItemSchema, versions: z.array(mediaVersionSchema), preview: imageRefSchema });
 export type MediaDetail = z.infer<typeof mediaDetailSchema>;
 
 /** openapi `MediaList`. */
-export const mediaListSchema = z.object({ items: z.array(mediaItemSchema), nextCursor: z.string().nullable() }).strict();
+export const mediaListSchema = z.object({ items: z.array(mediaItemSchema), nextCursor: z.string().nullable() });
 export type MediaList = z.infer<typeof mediaListSchema>;
 
 /** openapi `MediaImages`. */
-export const mediaImagesSchema = z.object({ images: z.array(imageRefSchema).max(50) }).strict();
+export const mediaImagesSchema = z.object({ images: z.array(imageRefSchema).max(50) });
 export type MediaImages = z.infer<typeof mediaImagesSchema>;
 
 const fence = z.number().int().min(1).max(2147483647);

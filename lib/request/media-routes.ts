@@ -7,7 +7,7 @@
  * website code, never retried. Zod issues, inputs and URLs are never logged or echoed.
  * Relative imports only, so this loads under `node --test`.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
   mediaDetailSchema,
@@ -91,7 +91,7 @@ function backendFailure(error: unknown, who: Who, ownerOnly?: string): never {
         throw new HttpError(422, "This upload key was already used for a different photo. Try the upload again.", codes.IDEMPOTENCY_KEY_REUSED);
       if (code === "content_invalid")
         throw new HttpError(422, "This version can't be published yet. It needs a licence name, a credit where one is required, and a rights statement.", codes.LICENCE_INCOMPLETE);
-      throw new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+      throw backendContract(status);
     }
     // 0.32.0: a non-admin owner with 20 photos waiting for review can't add another (admins are exempt).
     if (status === 429 && code === "submission_limit")
@@ -113,7 +113,7 @@ async function viaBackend<T>(schema: ZodType<T>, who: Who, run: () => Promise<un
     backendFailure(error, who, ownerOnly);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+  if (!parsed.success) throw backendContract(parsed.error);
   return parsed.data;
 }
 
@@ -285,7 +285,7 @@ async function upload(ctx: Ctx, versionOf?: string) {
   }
   const parsed = mediaItemSchema.safeParse(answer.body);
   if (!parsed.success || (answer.status !== 200 && answer.status !== 201))
-    throw new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+    throw backendContract(parsed.error ?? answer.status);
   return respond(parsed.data, answer.status);
 }
 

@@ -83,7 +83,7 @@ test("AdminStoreProduct accepts the contract's shapes and refuses everything els
   assert.equal(parse({ ...milesPack, miles: 1.5 }), false);
   const { hints, miles, passPeriod, ...bare } = pack;
   assert.equal(parse(bare), true, "hints, miles and passPeriod may be absent");
-  assert.equal(parse({ ...pack, extra: 1 }), false);
+  assert.equal(parse({ ...pack, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(parse({ ...pack, kind: "coins" }), false);
   assert.equal(parse({ ...pack, status: "deleted" }), false);
   assert.equal(parse({ ...pack, productId: "Bad Id" }), false);
@@ -95,7 +95,7 @@ test("AdminStoreProduct accepts the contract's shapes and refuses everything els
   assert.equal(parse({ ...pack, title: "\u{1F680}".repeat(101) }), false);
   assert.equal(parse({ ...pack, createdAt: "yesterday" }), false);
   assert.equal(store.adminStoreProductListSchema.safeParse({ products: [pack, pass] }).success, true);
-  assert.equal(store.adminStoreProductListSchema.safeParse({ products: [pack], extra: 1 }).success, false);
+  assert.equal(store.adminStoreProductListSchema.safeParse({ products: [pack], extra: 1 }).success, true, "extra keys are tolerated");
   assert.equal(parse({ ...pack, title: "Odd\ttitle\u0000" }), true, "a stored odd title still parses");
   assert.equal(parse({ ...pack, title: "Legacy\u0085row\n" }), true, "a legacy row with control characters still lists");
 });
@@ -453,7 +453,6 @@ test("PUT answers other than 200 or 201, or off contract, are 502 BACKEND_CONTRA
   for (const reply of [
     () => ({ __status: 202, body: pack }),
     () => ({ __status: 204, body: pack }),
-    () => ({ __status: 200, body: { ...pack, extra: 1 } }),
     () => ({ __status: 201, body: { products: [] } }),
     () => ({ __status: 200, body: null }),
   ]) {
@@ -544,9 +543,15 @@ test("429 passes Retry-After on, rounded up", async () => {
   assert.equal(none.headers.get("retry-after"), null);
 });
 
+test("extra keys in list and PUT answers are tolerated and stripped", async () => {
+  const list = await harness({ reply: () => ({ products: [{ ...pack, extra: 1 }] }) }).call("GET", base);
+  assert.deepEqual([list.status, list.body.products[0].extra], [200, undefined]);
+  const put = await harness({ reply: () => ({ __status: 200, body: { ...pack, extra: 1 } }) }).call("PUT", `${base}/hints.pack_5`, { body: edit });
+  assert.deepEqual([put.status, put.body.extra], [200, undefined]);
+});
+
 test("off-contract list and retire answers are 502 BACKEND_CONTRACT", async () => {
   for (const [method, path, opts, answer] of [
-    ["GET", base, {}, { products: [{ ...pack, extra: 1 }] }],
     ["GET", base, {}, { items: [] }],
     ["GET", base, {}, null],
     ["POST", `${base}/hints.pack_5/retire`, { body: { version: 1 } }, { ...pack, status: "gone" }],

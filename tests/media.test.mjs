@@ -148,7 +148,7 @@ test("ImageRef has two branches in the contract and the schema accepts exactly t
   assert.equal(parse({ ...noCdn, url: "https://cdn.example.com/x" }), false);
   assert.equal(parse({ ...noCdn, reason: "other" }), false);
   assert.equal(parse({ ...withUrl, reason: "cdn_not_configured" }), false);
-  assert.equal(parse({ ...withUrl, extra: 1 }), false);
+  assert.equal(parse({ ...withUrl, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(parse({ ...withUrl, width: 4097 }), false);
   assert.equal(parse({ ...withUrl, sha256: "A".repeat(64) }), false);
   assert.equal(parse({ ...withUrl, mediaId: "med-01" }), false);
@@ -159,7 +159,7 @@ test("MediaItem, versions and licences are checked against the contract limits",
   assert.equal(parse(item), true, "owner is optional");
   assert.equal(parse({ ...item, owner: "firebase:p:u" }), true);
   assert.equal(parse({ ...item, owner: "" }), false);
-  assert.equal(parse({ ...item, extra: 1 }), false);
+  assert.equal(parse({ ...item, extra: 1 }), true, "extra keys are tolerated");
   assert.equal(parse({ ...item, state: "deleted" }), false);
   assert.equal(parse({ ...item, id: "med-0" }), false);
   assert.equal(parse({ ...item, id: "med-1234567890123456" }), false, "16 digits");
@@ -616,7 +616,6 @@ test("429 and storage outages keep Retry-After in the header and the body", asyn
 
 test("answers off the contract are 502 BACKEND_CONTRACT, including a non-https image link", async () => {
   for (const [path, answer] of [
-    ["media", { items: [{ ...item, extra: 1 }], nextCursor: null }],
     ["media", { items: [] }],
     ["media/med-1", { ...detailAnswer, preview: { ...withUrl, url: "javascript:alert(1)" } }],
     ["media/med-1", { ...detailAnswer, preview: { ...withUrl, url: "http://cdn.example.com/x" } }],
@@ -626,6 +625,8 @@ test("answers off the contract are 502 BACKEND_CONTRACT, including a non-https i
     assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"], path);
     assert.equal(JSON.stringify(res.body).includes("javascript"), false, "the answer is not echoed");
   }
+  const extra = await mediaHarness({ reply: () => ({ items: [{ ...item, extra: 1 }], nextCursor: null }) }).call("GET", "media");
+  assert.deepEqual([extra.status, extra.body.items[0].extra], [200, undefined], "an extra key is tolerated and stripped");
   assert.equal((await mediaHarness({ reply: () => detailAnswer }).call("GET", "media/med-1")).status, 200);
   assert.equal((await mediaHarness({ reply: () => ({ ...detailAnswer, preview: withUrl }) }).call("GET", "media/med-1")).status, 200);
   const badUpload = await mediaHarness({ reply: () => ({ ...item, state: "deleted" }) }).call("POST", "media", upload());
@@ -781,10 +782,12 @@ test("0.29.0: a v2 item with its private submission parses; an erased one too; a
   assert.equal(media.mediaItemSchema.safeParse(v2).success, true);
   const erased = { ...v2, submission: { fullName: null, instagramHandle: null, instagramDisplayConsent: false } };
   assert.equal(media.mediaItemSchema.safeParse(erased).success, true);
+  const extra = media.mediaItemSchema.safeParse({ ...v2, submission: { ...v2.submission, email: "x@y.z" } });
+  assert.equal(extra.success, true, "extra keys are tolerated");
+  assert.equal(extra.data.submission.email, undefined, "and stripped");
   for (const off of [
     { ...v2, submission: { fullName: "Sam" } },
     { ...v2, submission: { ...v2.submission, instagramHandle: "@sam" } },
-    { ...v2, submission: { ...v2.submission, email: "x@y.z" } },
     { ...item, submission: undefined },
     { ...v2, draft: { ...v2.draft, title: "" } },
     { ...v2, draft: { ...v2.draft, title: undefined } },
@@ -837,7 +840,7 @@ test("0.30.0: a review parses with or without decidedBy; anything off the contra
   assert.equal(ok({ ...review, reason: "" }), false);
   assert.equal(ok({ ...review, reason: "\u{1F600}".repeat(500) }), true, "500 code points");
   assert.equal(ok({ ...review, reason: "\u{1F600}".repeat(501) }), false);
-  assert.equal(ok({ ...review, extra: 1 }), false);
+  assert.equal(ok({ ...review, extra: 1 }), true, "extra keys are tolerated");
   const missing = { ...item };
   delete missing.review;
   assert.equal(media.mediaItemSchema.safeParse(missing).success, false, "review is required");

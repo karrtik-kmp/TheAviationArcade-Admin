@@ -154,13 +154,16 @@ test("the list is read from the editorial kind and checked, and the kind becomes
   assert.deepEqual(calls, [{ method: "GET", path: `${base}/items`, body: undefined }]);
   for (const off of [
     item({ kind: "identifier" }),
-    item({ imageUrl: "https://x.test/a.jpg" }),
-    item({ data: { ...data(), hint: "x" } }),
     item({ dateKey: "1 Dec" }),
   ]) {
     const { call: offCall } = harness({ reply: () => ({ items: [off] }) });
     assert.equal((await offCall("GET", "admin/plane-of-the-day")).body.code, "BACKEND_CONTRACT", JSON.stringify(off));
   }
+  // Extra keys are tolerated and stripped.
+  const extra = harness({ reply: () => ({ items: [{ ...item(), imageUrl: "https://x.test/a.jpg", data: { ...data(), hint: "x" } }] }) });
+  const kept = await extra.call("GET", "admin/plane-of-the-day");
+  assert.equal(kept.status, 200);
+  assert.deepEqual([kept.body.items[0].imageUrl, kept.body.items[0].data.hint], [undefined, undefined]);
 });
 
 test("create and save go to the item routes as sent", async () => {

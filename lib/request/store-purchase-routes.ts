@@ -6,7 +6,7 @@
  * principal of the caller's own Firebase project, and another project's principal is refused before
  * any backend call. Zod issues, inputs, filters and URLs are never logged or echoed. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import { gate, invalid, jsonBody, noQuery } from "./store-routes.ts";
 import {
@@ -25,7 +25,7 @@ type Ctx = RouteContext<"member">;
 /** The page size the website asks for; the backend's own default, stated so the query string is exact. */
 const PAGE_LIMIT = 50;
 
-const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+const contract = backendContract;
 
 /** `cursorSent`: a 400 then means the cursor no longer fits, not that the filters are bad. */
 function backendFailure(error: unknown, kind: "search" | "player", cursorSent = false): never {
@@ -44,7 +44,7 @@ function backendFailure(error: unknown, kind: "search" | "player", cursorSent = 
       throw new HttpError(404, "No player with that id (or the account was deleted).", codes.PLAYER_NOT_FOUND);
     if (status === 429)
       throw new HttpError(429, "Too many requests. Wait a moment and try again.", codes.RATE_LIMITED, undefined, error.retryAfter === undefined ? undefined : Math.ceil(error.retryAfter));
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -72,7 +72,7 @@ async function viaBackend<T>(schema: ZodType<T>, kind: "search" | "player", curs
     backendFailure(error, kind, cursorSent);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw contract();
+  if (!parsed.success) throw contract(parsed.error);
   return parsed.data;
 }
 

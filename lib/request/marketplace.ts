@@ -2,7 +2,7 @@
  * Marketplace contract (openapi 0.38.0, tag `marketplace`): the staff import of the client's Bookshop sheet, the category
  * tree with counts, the product list, and the one staff edit (publish, feature, override image). Titles, authors, links and
  * descriptions are the client's and change only by a re-import, so no request here carries them. All product text is
- * plain: render it as text, never HTML. Strict, as the other parsers. Relative imports only, so `node --test` loads it.
+ * plain: render it as text, never HTML. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only, so `node --test` loads it.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -40,15 +40,13 @@ const isbn = z.string().regex(/^[0-9]{13}$/);
 const mediaId = z.string().regex(mediaIdPattern);
 
 const subcategorySchema = z
-  .object({ id: z.number().int().min(1), slug: z.string(), name: z.string(), published: count, total: count })
-  .strict();
+  .object({ id: z.number().int().min(1), slug: z.string(), name: z.string(), published: count, total: count });
 /** openapi `MarketplaceAdminCategories`, in display order. */
 export const marketplaceCategoriesSchema = z
-  .object({ categories: z.array(subcategorySchema.extend({ subcategories: z.array(subcategorySchema) }).strict()) })
-  .strict();
+  .object({ categories: z.array(subcategorySchema.extend({ subcategories: z.array(subcategorySchema) })) });
 export type MarketplaceCategories = z.infer<typeof marketplaceCategoriesSchema>;
 
-const categoryRef = z.object({ slug, name: z.string() }).strict();
+const categoryRef = z.object({ slug, name: z.string() });
 
 /** openapi `MarketplaceAdminProduct`: `MarketplaceProduct` plus the staff fields. */
 export const marketplaceProductSchema = z
@@ -62,7 +60,7 @@ export const marketplaceProductSchema = z
     retailer: z.literal("bookshop"),
     affiliateUrl: z.string().regex(/^https:\/\//),
     isbn: isbn.nullable(),
-    bookshop: z.object({ affiliateId: z.string().regex(/^[0-9]{1,10}$/), isbn }).strict().nullable(),
+    bookshop: z.object({ affiliateId: z.string().regex(/^[0-9]{1,10}$/), isbn }).nullable(),
     description: z.string().min(1).max(10000),
     imageMediaId: mediaId.nullable(),
     featured: z.boolean(),
@@ -72,13 +70,11 @@ export const marketplaceProductSchema = z
     sourceRow: z.number().int().min(1).nullable(),
     createdAt: z.string().datetime({ offset: true }),
     updatedAt: z.string().datetime({ offset: true }),
-  })
-  .strict();
+  });
 export type MarketplaceProduct = z.infer<typeof marketplaceProductSchema>;
 
 export const marketplaceProductListSchema = z
-  .object({ products: z.array(marketplaceProductSchema).max(100), page: z.number().int().min(1), pageSize: z.number().int().min(1), total: count })
-  .strict();
+  .object({ products: z.array(marketplaceProductSchema).max(100), page: z.number().int().min(1), pageSize: z.number().int().min(1), total: count });
 export type MarketplaceProductList = z.infer<typeof marketplaceProductListSchema>;
 
 /** The PATCH body: the version read and at least one change. */
@@ -95,17 +91,15 @@ export const marketplaceImportReportSchema = z
     dryRun: z.literal(true).optional(),
     applied: z.boolean().optional(),
     planHash: z.string().regex(planHashPattern),
-    counts: z.object({ rows: count, added: count, changed: count, unchanged: count, rejected: count, notInSheet: count }).strict(),
+    counts: z.object({ rows: count, added: count, changed: count, unchanged: count, rejected: count, notInSheet: count }),
     affiliateIds: z.array(z.string().regex(/^[0-9]{1,10}$/)),
-    categoriesAdded: z.array(z.object({ category: z.string(), subcategory: z.string() }).strict()),
-    added: z.array(z.object({ row, isbn, title: z.string() }).strict()),
+    categoriesAdded: z.array(z.object({ category: z.string(), subcategory: z.string() })),
+    added: z.array(z.object({ row, isbn, title: z.string() })),
     changed: z
       .array(
         z
-          .object({ row, isbn, title: z.string(), fields: z.array(z.enum(["title", "author", "category", "affiliateUrl", "description"])) })
-          .strict(),
+          .object({ row, isbn, title: z.string(), fields: z.array(z.enum(["title", "author", "category", "affiliateUrl", "description"])) }),
       ),
-    rejected: z.array(z.object({ row, message: z.string() }).strict()),
-  })
-  .strict();
+    rejected: z.array(z.object({ row, message: z.string() })),
+  });
 export type MarketplaceImportReport = z.infer<typeof marketplaceImportReportSchema>;

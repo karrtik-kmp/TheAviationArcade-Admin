@@ -165,11 +165,19 @@ test("the desk reads the items and the release state in one answer", async () =>
 });
 
 test("an answer off the contract is refused, not passed on", async () => {
-  for (const items of [[{ ...item(), extra: true }], [item({ data: { ...item().data, hint: "x" } })], [item({ rank: "pilot" })]]) {
+  for (const items of [[item({ rank: "pilot" })]]) {
     const { call } = harness({ reply: (_m, path) => (path.endsWith("/items") ? { items } : releaseList) });
     const res = await call("GET", "admin/military");
     assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"]);
   }
+});
+
+test("extra keys in an answer are tolerated and stripped", async () => {
+  const items = [{ ...item(), extra: true, data: { ...item().data, hint: "x" } }];
+  const { call } = harness({ reply: (_m, path) => (path.endsWith("/items") ? { items } : releaseList) });
+  const res = await call("GET", "admin/military");
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body.items, [item()]);
 });
 
 test("a preparation goes to the item's backend route as sent, with the base version", async () => {

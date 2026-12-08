@@ -135,9 +135,10 @@ test("the list is read from the content module and checked", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.body.items.length, 2);
   assert.deepEqual(calls, [{ method: "GET", path: `${base}/items`, body: undefined }]);
-  // A Military-shaped payload (with a photographer) is off this module's contract.
+  // A Military-shaped payload (with a photographer) is accepted; the extra key is stripped.
   const off = harness({ reply: () => ({ items: [item({ data: { ...item().data, photographer: "x" } })] }) });
-  assert.deepEqual((await off.call("GET", "admin/identifier")).body.code, "BACKEND_CONTRACT");
+  const extra = await off.call("GET", "admin/identifier");
+  assert.deepEqual([extra.status, extra.body.items[0].data.photographer], [200, undefined]);
 });
 
 test("edit, retire, restore and the photo link go to the item's backend routes as sent", async () => {

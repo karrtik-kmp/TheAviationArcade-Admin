@@ -6,7 +6,7 @@
  * as given. Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404 POTD_UNAVAILABLE and no backend
  * call is made. Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import { jsonBody } from "./military-routes.ts";
 import {
@@ -28,7 +28,7 @@ type Step = "read" | "create" | "save";
 const base = `/v1/admin/editorial/${potdBackendKind}`;
 const notConnected = () =>
   new HttpError(503, "The Plane of the Day desk needs the game backend, which is not connected to this website.", codes.BACKEND_NOT_CONNECTED);
-const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+const contract = backendContract;
 const invalid = (message: string) => new HttpError(400, message, codes.INVALID_REQUEST);
 const notFound = () => new HttpError(404, "That Plane of the Day item was not found.", codes.NOT_FOUND);
 const seconds = (value?: number) => (value === undefined ? undefined : Math.max(1, Math.ceil(value)));
@@ -77,7 +77,7 @@ export function potdFailure(error: unknown, step: Step): never {
     }
     if (status === 429)
       throw new HttpError(429, "Too many requests. Wait a moment and try again.", codes.RATE_LIMITED, undefined, seconds(error.retryAfter));
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -91,7 +91,7 @@ async function viaBackend<T>(schema: ZodType<T, ZodTypeDef, unknown>, step: Step
     potdFailure(error, step);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw contract();
+  if (!parsed.success) throw contract(parsed.error);
   return parsed.data;
 }
 

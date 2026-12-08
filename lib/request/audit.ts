@@ -81,10 +81,9 @@ export const auditEventSchema = z
     actor: z.string().max(500),
     detail: z.record(z.string(), z.unknown()),
     createdAt: z.string().datetime({ offset: true }),
-  })
-  .strict();
+  });
 export type AuditEvent = z.infer<typeof auditEventSchema>;
 
 /** openapi `AuditEventList`: at most 50 events, newest first. */
-export const auditEventListSchema = z.object({ events: z.array(auditEventSchema).max(50) }).strict();
+export const auditEventListSchema = z.object({ events: z.array(auditEventSchema).max(50) });
 export type AuditEventList = z.infer<typeof auditEventListSchema>;

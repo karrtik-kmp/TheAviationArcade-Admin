@@ -5,7 +5,7 @@
  * Only with `ROLES_SOURCE=backend`: on a mock deployment the route is 404 AUDIT_UNAVAILABLE and no backend call is made.
  * Zod issues and URLs are never logged or echoed. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { auditErrorCodes as codes, auditEventListSchema } from "./audit.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import { route, type RouteContext } from "./router.ts";
@@ -15,7 +15,7 @@ type Ctx = RouteContext<"member">;
 const path = "/v1/admin/audit";
 const notConnected = () =>
   new HttpError(503, "The Activity desk needs the game backend, which is not connected to this website.", codes.BACKEND_NOT_CONNECTED);
-const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+const contract = backendContract;
 const seconds = (value?: number) => (value === undefined ? undefined : Math.max(1, Math.ceil(value)));
 
 /** In order: mock deployment, no backend, roles unreadable, then the admin role itself. */
@@ -45,7 +45,7 @@ export function auditFailure(error: unknown): never {
       throw new HttpError(404, "The game backend does not offer the audit log. It needs API 0.26.0 or later.", codes.NOT_FOUND);
     if (status === 429)
       throw new HttpError(429, "Too many requests. Wait a moment and try again.", codes.RATE_LIMITED, undefined, seconds(error.retryAfter));
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -60,7 +60,7 @@ async function list(ctx: Ctx) {
     auditFailure(error);
   }
   const parsed = auditEventListSchema.safeParse(answer);
-  if (!parsed.success) throw contract();
+  if (!parsed.success) throw contract(parsed.error);
   return respond(parsed.data);
 }
 

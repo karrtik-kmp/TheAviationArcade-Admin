@@ -6,7 +6,7 @@
  * every route is 404 FAQ_UNAVAILABLE and no backend call is made. Inputs, answers and URLs are never logged or echoed.
  * Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
   FAQ_IMPORT_MAX_BYTES,
@@ -31,7 +31,7 @@ const base = "/v1/admin/content/documents/faq";
 const MAX_JSON_BYTES = 16384;
 const notConnected = () =>
   new HttpError(503, "The FAQ desk needs the game backend, which is not connected to this website.", codes.BACKEND_NOT_CONNECTED);
-const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+const contract = backendContract;
 const invalid = (message: string) => new HttpError(400, message, codes.INVALID_REQUEST);
 const tooLarge = () => new HttpError(413, "That request is too large.", codes.TOO_LARGE);
 const seconds = (value?: number) => (value === undefined ? undefined : Math.max(1, Math.ceil(value)));
@@ -78,7 +78,7 @@ export function faqFailure(error: unknown, step: Step): never {
       );
     if (status === 429)
       throw new HttpError(429, "Too many requests. Wait a moment and try again.", codes.RATE_LIMITED, undefined, seconds(error.retryAfter));
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -92,7 +92,7 @@ async function viaBackend<T>(schema: ZodType<T, ZodTypeDef, unknown>, step: Step
     faqFailure(error, step);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw contract();
+  if (!parsed.success) throw contract(parsed.error);
   return parsed.data;
 }
 

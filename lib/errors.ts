@@ -9,6 +9,8 @@ export class HttpError extends Error {
   errors?: string[];
   /** Whole seconds to wait, sent as `Retry-After` and `retryAfter` (rate limits, storage outages). */
   retryAfter?: number;
+  /** Logged by the router, never sent: zod issue paths or the backend's status. Never values, tokens or URLs. */
+  detail?: string;
   // Plain fields, not parameter properties: node --test strips types and cannot run those.
   constructor(status: number, message: string, code?: string, errors?: string[], retryAfter?: number) {
     super(message);
@@ -17,6 +19,23 @@ export class HttpError extends Error {
     this.errors = errors;
     this.retryAfter = retryAfter;
   }
+}
+/**
+ * A 502 for a backend answer off its contract. `cause` is the zod error (only its issue paths are kept) or the backend
+ * status that has no meaning here; the router logs it with the method and route.
+ */
+export function backendContract(cause?: { issues: readonly { path: readonly PropertyKey[] }[] } | number) {
+  const error = new HttpError(502, "The game backend answered off its contract.", "BACKEND_CONTRACT");
+  if (typeof cause === "number") error.detail = `backend-status=${cause}`;
+  else if (cause) error.detail = issuePaths(cause.issues);
+  return error;
+}
+/** `roles.0.state,roles.1` style: where a parse failed, without the values that failed it. At most 10. */
+export function issuePaths(issues: readonly { path: readonly PropertyKey[] }[]) {
+  return issues
+    .slice(0, 10)
+    .map((issue) => issue.path.map(String).join(".") || "(root)")
+    .join(",");
 }
 export function sameOrigin(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin)

@@ -5,7 +5,7 @@
  * revoked a moment ago is refused there even if this request's principal still said admin.
  * A stale `revision` comes back as 409 VERSION_CONFLICT and is never retried. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
   accountPrincipalPattern,
@@ -57,7 +57,7 @@ async function call<T>(schema: ZodType<T>, run: () => Promise<unknown>): Promise
     backendFailure(error);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw new HttpError(502, "The game backend answered off its contract.", "BACKEND_CONTRACT");
+  if (!parsed.success) throw backendContract(parsed.error);
   return parsed.data;
 }
 

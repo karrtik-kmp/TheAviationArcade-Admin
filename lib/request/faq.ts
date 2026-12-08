@@ -35,15 +35,12 @@ const isoDate = z.string().datetime({ offset: true });
 
 /** openapi `FaqEntry` / `FaqCategory` / `FaqDocument`, as the backend returns them (already normalised). */
 export const faqEntrySchema = z
-  .object({ id: faqId, question: stored(faqLimits.question), answer: stored(faqLimits.answer) })
-  .strict();
+  .object({ id: faqId, question: stored(faqLimits.question), answer: stored(faqLimits.answer) });
 export const faqCategorySchema = z
-  .object({ id: faqId, title: stored(faqLimits.title), entries: z.array(faqEntrySchema).max(faqLimits.entries) })
-  .strict();
+  .object({ id: faqId, title: stored(faqLimits.title), entries: z.array(faqEntrySchema).max(faqLimits.entries) });
 const faqCategories = z.array(faqCategorySchema).max(faqLimits.categories);
 export const faqDocumentSchema = z
-  .object({ format: z.literal("faq.v1"), version: z.number().int().min(0), categories: faqCategories })
-  .strict();
+  .object({ format: z.literal("faq.v1"), version: z.number().int().min(0), categories: faqCategories });
 
 const draftFields = {
   name: z.literal("faq"),
@@ -56,9 +53,9 @@ const draftFields = {
   changes: z.array(z.unknown()).max(200),
 };
 /** openapi `ContentDraftDetail` for `faq`: `body` is the document a publish would write. */
-export const faqDraftDetailSchema = z.object({ ...draftFields, body: faqDocumentSchema }).strict();
+export const faqDraftDetailSchema = z.object({ ...draftFields, body: faqDocumentSchema });
 /** openapi `ContentDraft` for `faq` (the PATCH, discard and import answer). */
-export const faqDraftSchema = z.object(draftFields).strict();
+export const faqDraftSchema = z.object(draftFields);
 /** openapi `ContentPublishResult` for `faq`. */
 export const faqPublishResultSchema = z
   .object({
@@ -70,8 +67,7 @@ export const faqPublishResultSchema = z
     draftVersion: z.number().int().min(1),
     changeCount: z.number().int().min(0),
     manifestVersion: z.string(),
-  })
-  .strict();
+  });
 /** openapi `FaqExport`: the published FAQ as one file, for the live Admin's import. */
 export const faqExportSchema = z
   .object({
@@ -82,8 +78,7 @@ export const faqExportSchema = z
     publishedAt: isoDate,
     sha256: z.string().regex(/^[0-9a-f]{64}$/),
     categories: faqCategories,
-  })
-  .strict();
+  });
 export type FaqExportFile = z.infer<typeof faqExportSchema>;
 
 /** Text as typed: the shared rule (lib/faq-desk.ts), which the backend applies again. */

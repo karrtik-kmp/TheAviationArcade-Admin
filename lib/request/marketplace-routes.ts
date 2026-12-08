@@ -5,7 +5,7 @@
  * Nothing is retried or resent with another version or plan. Only with `ROLES_SOURCE=backend`: on a mock deployment every
  * route is 404 MARKETPLACE_UNAVAILABLE and no backend call is made. Relative imports only.
  */
-import { HttpError, respond } from "../errors.ts";
+import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
 import {
   MARKETPLACE_IMPORT_MAX_BYTES,
@@ -29,7 +29,7 @@ type Step = "read" | "edit" | "import";
 const base = "/v1/admin/marketplace";
 const notConnected = () =>
   new HttpError(503, "The Marketplace desk needs the game backend, which is not connected to this website.", codes.BACKEND_NOT_CONNECTED);
-const contract = () => new HttpError(502, "The game backend answered off its contract.", codes.BACKEND_CONTRACT);
+const contract = backendContract;
 const invalid = (message: string) => new HttpError(400, message, codes.INVALID_REQUEST);
 const notFound = () => new HttpError(404, "That product was not found.", codes.NOT_FOUND);
 
@@ -76,7 +76,7 @@ export function marketplaceFailure(error: unknown, step: Step): never {
         undefined,
         error.retryAfter === undefined ? undefined : Math.max(1, Math.ceil(error.retryAfter)),
       );
-    if (status >= 400 && status < 500) throw contract();
+    if (status >= 400 && status < 500) throw contract(status);
     throw new HttpError(503, "The game backend is unavailable. Please try again.", codes.BACKEND_UNAVAILABLE);
   }
   throw error;
@@ -90,7 +90,7 @@ async function viaBackend<T>(schema: ZodType<T, ZodTypeDef, unknown>, step: Step
     marketplaceFailure(error, step);
   }
   const parsed = schema.safeParse(answer);
-  if (!parsed.success) throw contract();
+  if (!parsed.success) throw contract(parsed.error);
   return parsed.data;
 }
 
@@ -164,7 +164,7 @@ async function importSheet(ctx: Ctx) {
     marketplaceFailure(error, "import");
   }
   const report = marketplaceImportReportSchema.safeParse(answer.body);
-  if (!report.success || (answer.status !== 200 && answer.status !== 201)) throw contract();
+  if (!report.success || (answer.status !== 200 && answer.status !== 201)) throw contract(report.error ?? answer.status);
   // A dry run says so; an apply says whether it wrote. Anything else is off the contract.
   if (dryRun ? report.data.dryRun !== true : report.data.applied === undefined) throw contract();
   return respond(report.data, answer.status);

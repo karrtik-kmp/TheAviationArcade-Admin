@@ -172,7 +172,8 @@ test("the read gives the draft body and, once published, what is live through ex
   const later = harness({ reply: published });
   const after = await later.call("GET", "admin/faq");
   assert.deepEqual([after.body.live, after.body.liveVersion, after.body.livePublishedAt], [{ categories: [cat] }, 2, "2026-11-26T10:00:00.000Z"]);
-  assert.equal((await harness({ reply: () => ({ ...detail(), extra: 1 }) }).call("GET", "admin/faq")).status, 502, "strict");
+  const extra = await harness({ reply: () => ({ ...detail(), extra: 1 }) }).call("GET", "admin/faq");
+  assert.deepEqual([extra.status, extra.body.extra], [200, undefined], "extra key tolerated and stripped");
   assert.equal((await harness({ reply: () => detail({ name: "field-awards" }) }).call("GET", "admin/faq")).status, 502);
 });
 

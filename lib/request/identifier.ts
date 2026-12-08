@@ -2,7 +2,7 @@
  * The Aircraft Identifier desk on the game backend (A3.2; content module `identifier`, Backend slice I3, API 0.27.0):
  * the client's 2026-09-28 sheet as content items. Staff edit a question's rank (never its answers), retire or restore it, and
  * link its photo. There is no preparation and no release for this module (the backend answers 404). Server side only:
- * the browser imports types from here, never these schemas. Strict, as the Military parser. Relative imports only.
+ * the browser imports types from here, never these schemas. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -34,23 +34,21 @@ export const identifierErrorCodes = {
 const answer = z.string().max(500);
 /** The Identifier payload: `{ answer, wrong[3], sourceFile }`, all strings (no photographer: the credit is the photo's). */
 export const identifierDataSchema = z
-  .object({ answer, wrong: z.array(answer).length(3), sourceFile: z.string().max(500) })
-  .strict();
+  .object({ answer, wrong: z.array(answer).length(3), sourceFile: z.string().max(500) });
 export type IdentifierData = z.infer<typeof identifierDataSchema>;
 
 /** openapi `ContentItem` for this module. */
 export const identifierItemSchema = contentItemSchema(identifierDataSchema);
 export type IdentifierItem = z.infer<typeof identifierItemSchema>;
 
-export const identifierItemListSchema = z.object({ items: z.array(identifierItemSchema).max(2000) }).strict();
+export const identifierItemListSchema = z.object({ items: z.array(identifierItemSchema).max(2000) });
 
 /** openapi `FieldDiff`. */
-const fieldDiffSchema = z.object({ field: z.string().max(200), from: z.unknown(), to: z.unknown() }).strict();
+const fieldDiffSchema = z.object({ field: z.string().max(200), from: z.unknown(), to: z.unknown() });
 
 /** openapi `ContentItemChange` for this module. */
 export const identifierChangeSchema = z
-  .object({ changed: z.boolean(), item: identifierItemSchema, diff: z.array(fieldDiffSchema).max(100) })
-  .strict();
+  .object({ changed: z.boolean(), item: identifierItemSchema, diff: z.array(fieldDiffSchema).max(100) });
 
 const version = z.number().int().min(1).max(2147483647);
 

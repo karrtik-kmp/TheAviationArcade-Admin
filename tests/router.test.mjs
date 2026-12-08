@@ -299,11 +299,11 @@ test("a stale revision is 409 VERSION_CONFLICT and is not retried", async () => 
   assert.equal(backend.calls.length, 1);
 });
 
-test("a backend answer off the contract is refused, not passed on", async () => {
+test("a backend answer with an extra key is tolerated and the key stripped", async () => {
   const backend = fakeBackend(() => ({ requests: [{ ...adminRow(), extra: true }], nextCursor: null }));
   const { call } = harness({ backend });
   const res = await call("GET", "admin/roles", { as: "staff" });
-  assert.deepEqual([res.status, res.body.code], [502, "BACKEND_CONTRACT"]);
+  assert.deepEqual([res.status, res.body.requests[0].extra], [200, undefined]);
 });
 
 test("a backend refusal keeps its meaning: 403 is FORBIDDEN, not a lost session", async () => {

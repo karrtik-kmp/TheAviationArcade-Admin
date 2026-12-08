@@ -3,7 +3,7 @@
  * the backend's editorial items of kind `plane-of-the-day`. A draft links one PUBLISHED photo (`mediaId`, fixed at
  * create) and holds only what staff typed; scheduling is `status: "scheduled"` with a `dateKey`. The Admin's kind is
  * `potd`; it becomes the backend's `plane-of-the-day` here, at the edge, and nowhere else. Server side only: the browser
- * imports types from here, never these schemas. Strict, as the Military parser. Relative imports only.
+ * imports types from here, never these schemas. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -62,8 +62,7 @@ export const potdDataSchema = z
     distractors: z.array(text).max(20),
     difficulty: text,
     factualSource: text,
-  })
-  .strict();
+  });
 export type PotdData = z.infer<typeof potdDataSchema>;
 
 /** `EditorialData` as a request carries it: the same keys, any length (see `text`). More than 20 distractors is 400. */
@@ -94,18 +93,17 @@ export const potdItemSchema = z
     data: potdDataSchema,
     createdAt: isoDate,
     updatedAt: isoDate,
-  })
-  .strict();
+  });
 export type PotdItem = z.infer<typeof potdItemSchema>;
 
 /** openapi `EditorialItemList`: most recently updated first, at most 200 (no paging yet). */
-export const potdItemListSchema = z.object({ items: z.array(potdItemSchema).max(200) }).strict();
+export const potdItemListSchema = z.object({ items: z.array(potdItemSchema).max(200) });
 
 /** openapi `EditorialCreated`. */
-export const potdCreatedSchema = z.object({ item: potdItemSchema }).strict();
+export const potdCreatedSchema = z.object({ item: potdItemSchema });
 
 /** openapi `EditorialChange`. */
-export const potdChangeSchema = z.object({ changed: z.boolean(), item: potdItemSchema }).strict();
+export const potdChangeSchema = z.object({ changed: z.boolean(), item: potdItemSchema });
 
 /** openapi `EditorialCreateRequest`: a published photo, and optionally what staff typed. An `imageUrl` is 400. */
 export const potdCreateRequestSchema = z.object({ mediaId, data: potdDataRequestSchema.optional() }).strict();
