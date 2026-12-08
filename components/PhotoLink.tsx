@@ -80,6 +80,41 @@ export function usePublishedPhotos(sessionKey: string, onBlocked: (status: numbe
   return state;
 }
 
+type Submission = {
+  publicName?: string | null;
+  publicLink?: string | null;
+  airport?: string | null;
+  instagramHandle?: string | null;
+  instagramDisplayConsent?: boolean;
+};
+
+/** The public credit as the photographer's submission sets it; staff text never fills it. */
+function PublicCredit({ submission }: { submission?: Submission }) {
+  const name = submission?.publicName ?? null;
+  const handle = submission?.instagramDisplayConsent ? (submission.instagramHandle ?? null) : null;
+  const airport = submission?.airport ?? null;
+  if (!name && !handle && !airport) return <small>From the photographer&apos;s submission.</small>;
+  return (
+    <small>
+      {name && (
+        <>
+          Photographer:{" "}
+          {submission?.publicLink ? (
+            <a href={submission.publicLink} target="_blank" rel="nofollow noopener noreferrer ugc">
+              {name}
+            </a>
+          ) : (
+            name
+          )}
+          .{" "}
+        </>
+      )}
+      {airport && <>Airport: {airport}. </>}
+      {handle && <>Instagram: @{handle}.</>}
+    </small>
+  );
+}
+
 /** The linked photo's current draft, from the Media routes, to check what the question shows. The link is short-lived. */
 export function LinkedPhoto({
   mediaId,
@@ -87,6 +122,7 @@ export function LinkedPhoto({
   onBlocked,
   use,
   subject = "question",
+  credit = false,
 }: {
   mediaId: string;
   sessionKey: string;
@@ -95,8 +131,10 @@ export function LinkedPhoto({
   use: "release" | "players";
   /** What players see the photo on, for the warning: a question, or a Plane of the Day feature. */
   subject?: "question" | "feature";
+  /** Also show who the public credits, from the photo's submission (the Plane of the Day preview). */
+  credit?: boolean;
 }) {
-  const [preview, setPreview] = useState<{ id: string; url: string; text: string; warning: string } | null>(null);
+  const [preview, setPreview] = useState<{ id: string; url: string; text: string; warning: string; submission?: Submission } | null>(null);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -112,7 +150,7 @@ export function LinkedPhoto({
           return;
         }
         const shown = body.preview as { url?: unknown; version?: unknown } | undefined;
-        const item = body.item as { state?: unknown; publishedVersion?: unknown } | undefined;
+        const item = body.item as { state?: unknown; publishedVersion?: unknown; submission?: Submission | null } | undefined;
         const published =
           item?.state === "published" && typeof item.publishedVersion === "number" ? item.publishedVersion : null;
         // The preview is the photo's DRAFT (any state). A release freezes the PUBLISHED version, so a differing draft
@@ -129,7 +167,7 @@ export function LinkedPhoto({
               : "";
         setPreview(
           response.ok && shown && typeof shown.url === "string"
-            ? { id: mediaId, url: shown.url, text: "", warning }
+            ? { id: mediaId, url: shown.url, text: "", warning, submission: item?.submission ?? undefined }
             : { id: mediaId, url: "", text: typeof body.error === "string" ? body.error : "The photo preview is not available.", warning: "" },
         );
       } catch {
@@ -153,6 +191,7 @@ export function LinkedPhoto({
       ) : (
         <small>{current.text}</small>
       )}
+      {credit && current && <PublicCredit submission={current.submission} />}
     </div>
   );
 }

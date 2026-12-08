@@ -243,7 +243,7 @@ function DeskDetail({
   const [checked, setChecked] = useState<ReviewTicks>({ key: "", ids: [] });
   const [justPublished, setJustPublished] = useState<MediaItem | null>(null);
   // A removal of the photographer's private data waiting for its confirmation (privacy request, agreement section 8).
-  const [clearAsk, setClearAsk] = useState<"name" | "handle" | "display" | null>(null);
+  const [clearAsk, setClearAsk] = useState<"name" | "handle" | "display" | "public" | null>(null);
   // A review decision being written (0.30.0): null withdraws the current decision. The reason as typed.
   const [reviewAsk, setReviewAsk] = useState<{ decision: ReviewDecision | null; label: string } | null>(null);
   const [reason, setReason] = useState("");
@@ -394,14 +394,16 @@ function DeskDetail({
    * Removes the photographer's private data on a privacy request. A non-owner admin may only remove (the backend
    * answers 403 to anything else), so the Admin never sends a new value. Fenced by the revision like every write.
    */
-  async function removeDetail(what: "name" | "handle" | "display") {
+  async function removeDetail(what: "name" | "handle" | "display" | "public") {
     if (!item || busy) return;
     const change =
       what === "name"
         ? { fullName: null }
-        : what === "handle"
-          ? { instagram: { handle: null, displayConsent: false } }
-          : { instagram: { handle: item.submission?.instagramHandle ?? null, displayConsent: false } };
+        : what === "public"
+          ? { publicLink: null }
+          : what === "handle"
+            ? { instagram: { handle: null, displayConsent: false } }
+            : { instagram: { handle: item.submission?.instagramHandle ?? null, displayConsent: false } };
     const mine = ++writeGeneration.current;
     setBusy(true);
     setNotice(null);
@@ -877,8 +879,9 @@ function DeskDetail({
         <section className="media-desk-submission" aria-labelledby={`${uid}-submission`}>
           <h3 id={`${uid}-submission`}>Photographer&apos;s details</h3>
           <p className="media-desk-note">
-            Private: only the photographer and admins see these. Only the photographer can set or change them; an admin
-            can only remove them, on a privacy request.
+            The full name is private: only the photographer and admins see it. The airport, public name and link, and the
+            Instagram handle (only with the photographer&apos;s consent) are shown with the photo once it is a Plane of the
+            Day. Only the photographer can set or change them; an admin may only remove them.
           </p>
           <dl className="media-desk-facts">
             <div>
@@ -893,6 +896,26 @@ function DeskDetail({
               <dt>Show the handle publicly</dt>
               <dd>{submission.instagramDisplayConsent ? "Yes" : "No"}</dd>
             </div>
+            <div>
+              <dt>Airport</dt>
+              <dd>{submission.airport ?? "None"}</dd>
+            </div>
+            <div>
+              <dt>Public name</dt>
+              <dd>{submission.publicName ?? "None"}</dd>
+            </div>
+            <div>
+              <dt>Public link</dt>
+              <dd>
+                {submission.publicLink ? (
+                  <a href={submission.publicLink} target="_blank" rel="nofollow noopener noreferrer ugc">
+                    {submission.publicLink}
+                  </a>
+                ) : (
+                  "None"
+                )}
+              </dd>
+            </div>
           </dl>
           {clearAsk ? (
             <div className="media-desk-confirm" role="group" aria-label="Confirm removal">
@@ -902,10 +925,14 @@ function DeskDetail({
                     ? "Remove the photographer's full name?"
                     : clearAsk === "handle"
                       ? "Remove the Instagram handle?"
-                      : "Stop showing the Instagram handle?"}
+                      : clearAsk === "public"
+                        ? "Clear the public name and link?"
+                        : "Stop showing the Instagram handle?"}
                 </b>{" "}
                 {clearAsk === "name"
                   ? "Only the photographer can add it again, and a new agreement version can't be published without it."
+                  : clearAsk === "public"
+                    ? "Only the photographer can set them again."
                   : "Only the photographer can turn this back on."}
               </p>
               <div className="admin-actions">
@@ -932,6 +959,11 @@ function DeskDetail({
               {submission.instagramDisplayConsent && (
                 <Button disabled={busy || confirm !== null} onClick={() => setClearAsk("display")}>
                   Stop showing the handle
+                </Button>
+              )}
+              {submission.publicLink && (
+                <Button disabled={busy || confirm !== null} onClick={() => setClearAsk("public")}>
+                  Clear public name and link
                 </Button>
               )}
             </div>

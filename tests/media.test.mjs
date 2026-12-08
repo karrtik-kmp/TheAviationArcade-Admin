@@ -70,7 +70,7 @@ const noCdn = { ...refBase, url: null, expiresAt: null, reason: "cdn_not_configu
 /** The keys of `MediaItem.submission`'s object branch in the contract. */
 function itemSubmissionKeys() {
   const itemBlock = block("MediaItem");
-  const found = itemBlock.match(/required: \[(fullName, instagramHandle, instagramDisplayConsent)\]/);
+  const found = itemBlock.match(/required: \[(fullName, instagramHandle, instagramDisplayConsent, airport, publicName, publicLink)\]/);
   assert.ok(found, "MediaItem.submission lists its required keys");
   return found[1].split(",").map((each) => each.trim()).sort();
 }
@@ -88,7 +88,7 @@ test("media schemas list the contract's required keys", () => {
   const editBlock = block("MediaEditRequest");
   assert.deepEqual(list(editBlock, "required"), ["revision"]);
   assert.ok(editBlock.includes("- required: [licence]") && editBlock.includes("- required: [description]"));
-  const editKeys = ["description", "fullName", "instagram", "licence", "note", "revision", "title"];
+  const editKeys = ["airport", "description", "fullName", "instagram", "licence", "note", "publicLink", "revision", "title"];
   assert.deepEqual(Object.keys(media.mediaEditRequestObject.shape).sort(), editKeys);
   assert.deepEqual(propertyNames(editBlock).sort(), editKeys);
   // 0.29.0: MediaRightsRequest is a union by statement. The Admin sends only the v1 branch (v2 moves are the
@@ -794,6 +794,55 @@ test("0.29.0: a v2 item with its private submission parses; an erased one too; a
     { ...v2, draft: { ...v2.draft, rights: { statement: "v3_future", statedAt: "2026-12-01T10:00:00.000Z" } } },
   ])
     assert.equal(media.mediaItemSchema.safeParse(off).success, false, JSON.stringify(off).slice(0, 120));
+});
+
+test("0.41.0: submission airport, public name and link: absent reads as null, present must match the contract", () => {
+  const old = { fullName: "Sam", instagramHandle: null, instagramDisplayConsent: false };
+  const parse = (submission) => media.mediaItemSchema.safeParse({ ...item, submission });
+  const bare = parse(old);
+  assert.equal(bare.success, true, "a 0.40.0 submission has none of the keys");
+  assert.deepEqual(
+    [bare.data.submission.airport, bare.data.submission.publicName, bare.data.submission.publicLink],
+    [null, null, null],
+  );
+  const full = parse({ ...old, airport: "KLAX", publicName: "Sam S", publicLink: "https://example.com/sam" });
+  assert.equal(full.success, true);
+  assert.equal(full.data.submission.airport, "KLAX");
+  assert.equal(full.data.submission.publicLink, "https://example.com/sam");
+  for (const off of [
+    { airport: "klax" },
+    { airport: "LA" },
+    { airport: "KLAXX" },
+    { publicName: "" },
+    { publicName: "x".repeat(101) },
+    { publicLink: "ftp://example.com" },
+    { publicLink: "javascript:alert(1)" },
+  ])
+    assert.equal(parse({ ...old, ...off }).success, false, JSON.stringify(off));
+});
+
+test("0.41.0: an edit may set or clear the airport and clear the public link; a staff request never sets a link", async () => {
+  const ok = (body) => media.mediaEditRequestSchema.safeParse({ revision: 1, ...body }).success;
+  assert.equal(ok({ publicLink: null }), true);
+  assert.equal(ok({ airport: "klax" }), true, "the backend trims and upper-cases");
+  assert.equal(ok({ airport: " KLAX " }), true);
+  assert.equal(ok({ airport: null }), true);
+  assert.equal(ok({ airport: "LA" }), false);
+  assert.equal(ok({ publicLink: { name: "Sam", url: "https://example.com" } }), false);
+  assert.equal(ok({}), false, "revision alone is no change");
+  const { call, backend } = mediaHarness({ reply: () => item });
+  const patch = (body) => call("PATCH", "media/med-7", { as: "staff", body });
+  assert.equal((await patch({ revision: 2, publicLink: null })).status, 200);
+  assert.equal((await patch({ revision: 3, airport: "klax" })).status, 200);
+  assert.equal((await patch({ revision: 4, publicLink: { name: "Sam", url: "https://example.com" } })).status, 400);
+  assert.equal((await patch({ revision: 4 })).status, 400);
+  assert.deepEqual(
+    backend.calls.map((c) => c.body),
+    [
+      { revision: 2, publicLink: null },
+      { revision: 3, airport: "klax" },
+    ],
+  );
 });
 
 test("0.29.0: an admin's removal of private data is forwarded as sent; a body with no change is still 400", async () => {

@@ -32,8 +32,6 @@ type TextKey = keyof typeof potdFieldLabels;
 const textFields: { key: TextKey; label: string; long?: boolean; hint?: string }[] = [
   { key: "title", label: potdFieldLabels.title },
   { key: "aircraft", label: potdFieldLabels.aircraft },
-  { key: "photographer", label: potdFieldLabels.photographer },
-  { key: "instagram", label: potdFieldLabels.instagram, hint: "Empty, a handle such as @name, or an https link." },
   { key: "credit", label: potdFieldLabels.credit, hint: "Never public. Players see the photo's licence credit." },
   { key: "factualSource", label: potdFieldLabels.factualSource, hint: "An https link. Needed before scheduling or publishing." },
   { key: "description", label: potdFieldLabels.description, long: true, hint: "At least 15 characters before scheduling or publishing." },
@@ -285,6 +283,10 @@ export function PotdDesk({
                       {hint && <small>{hint}</small>}
                     </label>
                   ))}
+                  <p className="field-hint full">
+                    The photographer&apos;s name, link, airport and Instagram come from the photo&apos;s submission, not from this
+                    form. Staff can clear the name and link in the Media desk.
+                  </p>
                   {form.data.distractors.map((value, i) => (
                     <label className="admin-field" key={`distractor-${i}`}>
                       <span>Distractor {i + 1}</span>
@@ -343,12 +345,10 @@ export function PotdDesk({
                       <p role="status">Save to preview your changes</p>
                     ) : (
                       <>
-                        <LinkedPhoto mediaId={open.mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" />
+                        <LinkedPhoto mediaId={open.mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" credit />
                         <h3>{open.data.title.trim() || "Untitled"}</h3>
                         <p>{open.dateKey ?? "No date"}</p>
                         <p>Aircraft: {open.data.aircraft.trim() || "None"}</p>
-                        <p>Photographer: {open.data.photographer.trim() || "None"}</p>
-                        <p>Instagram: {open.data.instagram.trim() || "None"}</p>
                         <p>{open.data.description.trim() || "No description"}</p>
                       </>
                     )}

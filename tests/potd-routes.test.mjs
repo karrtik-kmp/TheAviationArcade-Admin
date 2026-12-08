@@ -270,11 +270,6 @@ test("a draft needs only a well-formed shape; scheduling needs the backend's fie
     "Choose the date it runs.",
   ]);
   const form = live();
-  assert.deepEqual(potdErrors({ ...form, data: { ...form.data, instagram: "not a handle!" } }), [
-    "Instagram must be empty, a handle such as @name, or an https link.",
-  ]);
-  for (const instagram of ["@spotter.one", "spotter_1", "https://instagram.com/x"])
-    assert.deepEqual(potdErrors({ ...form, data: { ...form.data, instagram } }), [], instagram);
   assert.deepEqual(potdErrors({ ...form, data: { ...form.data, difficulty: "Captain" } }), ["Choose a rank for the difficulty, or none."]);
   assert.deepEqual(potdErrors({ ...form, dateKey: "2026-02-29" }), ["Use a real calendar date."]);
 });
@@ -299,6 +294,18 @@ test("the dev waiver allows only an EMPTY source; a given source must still be h
   assert.deepEqual(potdErrors(empty), ["Add a factual source that starts with https://."]);
   const http = { ...form, data: { ...form.data, factualSource: "http://example.org" } };
   assert.deepEqual(potdErrors(http, { devDemoWaiver: true }), ["Add a factual source that starts with https://."]);
+});
+
+test("a save sends photographer and instagram as stored; a new draft sends them blank", () => {
+  const stored = item({ data: data({ photographer: "Ann Spotter", instagram: "ann.spots", title: "Old" }) });
+  const form = formOf(stored);
+  form.data.title = "New title";
+  const body = saveBody(form);
+  assert.equal(body.data.photographer, "Ann Spotter");
+  assert.equal(body.data.instagram, "ann.spots");
+  assert.equal(body.data.title, "New title");
+  const fresh = saveBody(formOf(item()));
+  assert.deepEqual([fresh.data.photographer, fresh.data.instagram], ["", ""]);
 });
 
 test("the form always holds three distractors, saves null for no date, and knows when it changed", () => {

@@ -541,6 +541,21 @@
     Playwright suites (no Playwright package and no Java for the Auth emulator on this machine), so the rewritten QA
     scripts are checked by reading the source only. `npm run build` completes. Not deployed.
 
+- 2026-12-08: Backend API 0.41.0, Plane of the Day gallery (T17; Backend `f5020b6`). Contract re-vendored. Built by two
+  Sonnet implementers, reviewed by a Sonnet `code-reviewer` (SHIP; the Media desk privacy note reworded by the lead).
+  - PotD desk: staff edit only the staff credit note (ruling B8). The Photographer and Instagram inputs and the Instagram
+    check are gone; a save sends both as stored (a new draft blank), so the 0.41.0 422 `content_invalid` never fires.
+    The preview takes the public name (linked, `rel="nofollow noopener noreferrer ugc"`), airport and consented Instagram
+    handle from the photo's submission (`LinkedPhoto credit`, no new backend call).
+  - Media desk: `MediaItem.submission` reads `airport`, `publicName`, `publicLink` (null when absent, so a 0.40.0 dev
+    backend still parses); shown read-only, with "Clear public name and link" (`PATCH { revision, publicLink: null }`,
+    same fencing and confirm as the other removals; only shown when a link is set). The edit request also accepts
+    `airport`, with no UI yet.
+  - Verified: `npx tsc --noEmit` clean; `npm test` 502/502; `npm run build` completes; eslint shows no new problems (the
+    4 errors and 3 warnings in `MediaDesk.tsx`/`media.ts` were there before). Not walked in a browser; not deployed.
+  - Known during the switch: while dev runs 0.40.0 the public site still shows staff-typed photographer text, which the
+    preview no longer shows; staff can no longer clear a stored staff-typed photographer/Instagram from this desk.
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.

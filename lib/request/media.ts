@@ -144,6 +144,14 @@ export const mediaSubmissionSchema = z
       .nullable(),
     instagramHandle: z.string().regex(/^[A-Za-z0-9._]{1,30}$/).nullable(),
     instagramDisplayConsent: z.boolean(),
+    // 0.41.0. Hosted dev still answers 0.40.0 without these, so a missing key reads as null.
+    airport: z.string().regex(/^[A-Z]{3,4}$/).nullable().default(null),
+    publicName: z
+      .string()
+      .refine((text) => codePoints(text) >= 1 && codePoints(text) <= 100)
+      .nullable()
+      .default(null),
+    publicLink: httpUrl.nullable().default(null),
   });
 export type MediaSubmission = z.infer<typeof mediaSubmissionSchema>;
 
@@ -284,16 +292,22 @@ export const mediaEditRequestObject = z
     // website's defensive bound, as for the other strings.
     instagram: z.object({ handle: z.string().max(200).nullable(), displayConsent: z.boolean() }).strict().optional(),
     note: z.string().refine((s) => codePoints(s) >= 1 && codePoints(s) <= 500).optional(),
+    // 0.41.0. `airport` is trimmed and upper-cased by the backend. Staff only ever clear the public link: setting it is
+    // the owner's, so the Admin accepts `null` alone.
+    airport: z.string().regex(/^\s*[A-Za-z]{3,4}\s*$/).nullable().optional(),
+    publicLink: z.null().optional(),
   })
   .strict();
-/** openapi `MediaEditRequest`: at least one of `licence`, `description`, `title`, `fullName` and `instagram`. */
+/** openapi `MediaEditRequest`: at least one of `licence`, `description`, `title`, `fullName`, `instagram`, `airport` and `publicLink`. */
 export const mediaEditRequestSchema = mediaEditRequestObject.refine(
   (body) =>
     body.licence !== undefined ||
     body.description !== undefined ||
     body.title !== undefined ||
     body.fullName !== undefined ||
-    body.instagram !== undefined,
+    body.instagram !== undefined ||
+    body.airport !== undefined ||
+    body.publicLink !== undefined,
   { message: "a change is required" },
 );
 export type MediaEditRequest = z.infer<typeof mediaEditRequestSchema>;

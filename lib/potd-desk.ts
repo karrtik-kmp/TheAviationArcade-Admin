@@ -19,13 +19,11 @@ export const potdStatusLabel: Record<PotdStatus, string> = {
 export const potdFieldLabels = {
   title: "Title",
   aircraft: "Aircraft",
-  photographer: "Photographer",
-  instagram: "Instagram",
   credit: "Staff credit note",
   factualSource: "Factual source",
   description: "Description",
   correctAnswer: "Correct answer",
-} as const satisfies Record<Exclude<keyof PotdData, "distractors" | "difficulty">, string>;
+} as const satisfies Record<Exclude<keyof PotdData, "distractors" | "difficulty" | "photographer" | "instagram">, string>;
 
 /** The backend's cap on each stored string (openapi `EditorialData`). */
 export const potdTextLimit = 2400;
@@ -56,7 +54,6 @@ export function isDirty(item: PotdItem, form: PotdForm): boolean {
 }
 
 const length = (value: string) => [...value.trim()].length;
-const instagramPattern = /^@?[A-Za-z0-9._]{1,30}$/;
 
 function realDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -72,9 +69,6 @@ function realDate(value: string): boolean {
 export function potdErrors(form: PotdForm, waiver: { devDemoWaiver?: boolean } = {}): string[] {
   const { data, status, dateKey } = form;
   const errors: string[] = [];
-  const instagram = data.instagram.trim();
-  if (instagram && !instagramPattern.test(instagram) && !/^https:\/\//.test(instagram))
-    errors.push("Instagram must be empty, a handle such as @name, or an https link.");
   if (data.difficulty && !ranks.some((rank) => rank.id === data.difficulty)) errors.push("Choose a rank for the difficulty, or none.");
   if (dateKey && !realDate(dateKey)) errors.push("Use a real calendar date.");
   if (data.distractors.length !== 3) errors.push("Give exactly three distractors.");
