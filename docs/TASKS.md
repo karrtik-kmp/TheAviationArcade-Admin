@@ -951,7 +951,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       Its deployed commit can't be seen from outside (`/api/admin/*` answers 401 before routing). Also not verified:
       Google sign-in, a real (not simulated) mid-load conflict, the dev backend's own history row naming the admin
       (from the code: `withHistory(..., principal, "edit")`).
-    - Open for the user: the First Class Pass LINK TBD text (lines 127, 131), "(CONTACT US FORM)" (line 281), renaming
+    - Open for the user: the First Class Pass LINK TBD text (lines 127, 131), "(CONTACT US FORM)" (line 281; linked to /contact 2026-12-08), renaming
       "Photo of the Day" inside Josh's text, the "browser" lines 279/290, per-game categories, deploying from `main` or a
       branch zip. The Military Aircraft Identifier section has no client text: client question sent to the website
       session for `CLIENT_CONTENT_IMPORT.md`.

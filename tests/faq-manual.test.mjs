@@ -197,6 +197,7 @@ test("the Flight Manual loads whole: 13 categories, 94 questions, word for word 
         .replaceAll("atc@airplanegames.com", "atc@playairplanegames.com")
         .replace("[Photo Submission page – LINK TBD]", "Photo Submission page (/contribute)")
         .replace("[Photo Submission Terms and Conditions – LINK TBD]", "Photo Submission Terms and Conditions (/photo-submission-policy)")
+        .replace("(CONTACT US FORM)", "the contact form (/contact)")
         .replaceAll("Photos of the Day", "Planes of the Day")
         .replaceAll("Photo of the Day", "Plane of the Day")
         .replace("your browser or app is up to date", "your app is up to date")
@@ -212,7 +213,7 @@ test("the Flight Manual loads whole: 13 categories, 94 questions, word for word 
 
   assert.deepEqual(
     plan.applied.map((change) => change.line).sort((a, b) => a - b),
-    [45, 137, 149, 153, 195, 205, 207, 211, 215, 217, 219, 245, 251, 263, 278, 279, 290, 300],
+    [45, 137, 149, 153, 195, 205, 207, 211, 215, 217, 219, 245, 251, 263, 278, 279, 281, 290, 300],
   );
   assert.deepEqual(
     plan.notLoaded.map((skip) => skip.line),
@@ -220,7 +221,7 @@ test("the Flight Manual loads whole: 13 categories, 94 questions, word for word 
   );
   const openLines = (start) => plan.open.find((item) => item.text.startsWith(start))?.lines;
   assert.deepEqual(openLines("A link Josh left as LINK TBD"), [127, 131]);
-  assert.deepEqual(openLines('"(CONTACT US FORM)"'), [281]);
+  assert.ok(!plan.open.some((item) => item.text.includes("CONTACT US FORM")), "the contact form is linked");
   assert.equal(openLines("Mentions a browser"), undefined, "no browser line is left");
   assert.equal(openLines('"Photo of the Day" left'), undefined, "every Photo of the Day is renamed");
   for (const category of plan.doc.categories)

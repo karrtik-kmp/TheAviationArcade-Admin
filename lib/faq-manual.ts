@@ -59,6 +59,7 @@ const RULINGS: { find: string; replace: string | null; ruling: string }[] = [
     replace: "Photo Submission Terms and Conditions (/photo-submission-policy)",
     ruling: `${A6}: link the LINK TBD spots`,
   },
+  { find: "(CONTACT US FORM)", replace: "the contact form (/contact)", ruling: "User, 2026-12-08: link the contact form to the website's /contact page (website 4dfa3f1)" },
   // Applied in the load since 2026-12-02 (root session: the 12-01 rulings cover them, so Josh doesn't redo them by hand).
   { find: "Photos of the Day", replace: "Planes of the Day", ruling: `${NAMES}: the daily photo is Plane of the Day` },
   { find: "Photo of the Day", replace: "Plane of the Day", ruling: `${NAMES}: the daily photo is Plane of the Day` },
@@ -71,10 +72,6 @@ const OPEN: { test: (line: string) => boolean; text: string }[] = [
   {
     test: (line) => line.includes("LINK TBD"),
     text: "A link Josh left as LINK TBD. The First Class Pass page isn't built yet (WB-FCP-01), so there is no URL to put here.",
-  },
-  {
-    test: (line) => line.includes("(CONTACT US FORM)"),
-    text: "\"(CONTACT US FORM)\": the contact form isn't built. Use the address atc@playairplanegames.com, or link the form later?",
   },
   {
     test: (line) => /\bPhotos? of the Day\b/.test(line),

@@ -34,6 +34,7 @@ Changed, by the rulings of 2026-12-01 (root `docs/PROJECT_STATE.md` §3), and no
 | 195 | "[Photo Submission Terms and Conditions – LINK TBD]" → "Photo Submission Terms and Conditions (/photo-submission-policy)" | A6 (the site's only submission terms: "Photo Submission Policy and Image License Agreement") |
 | 137 (heading), 149, 205, 207, 211, 217, 219 | "Photo of the Day" → "Plane of the Day" | Names, 12-01 (added to the load 2026-12-02) |
 | 215 | "Can I see previous Photos of the Day?" → "Can I see previous Planes of the Day?" | Names, 12-01 (added 2026-12-02) |
+| 281 | "(CONTACT US FORM)" → "the contact form (/contact)" | User, 2026-12-08: link the website's `/contact` page (website `4dfa3f1`) |
 | 279 | "Make sure your browser or app is up to date." → "Make sure your app is up to date." | A6: the games are app-only (added 2026-12-02) |
 | 290 | "Your browser or app version, if available." → "Your app version, if available." | A6: the games are app-only (added 2026-12-02) |
 
@@ -44,7 +45,6 @@ heading with no answer), and the whole "Still Have Questions?" section (580–59
 
 Left as Josh wrote it, to settle on the desk before publishing:
 - Lines 127, 131: "[First Class Pass page – LINK TBD]". There's no First Class Pass page yet (WB-FCP-01).
-- Line 281: "Contact our ground crew at (CONTACT US FORM)". The contact form isn't built.
 - No Military Aircraft Identifier section. A6 asks for one, but the manual has no client text for it, so none was
   written. It is on Josh's list as Q20 and joins the FAQ when he sends it.
 
