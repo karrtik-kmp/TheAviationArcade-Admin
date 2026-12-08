@@ -341,8 +341,8 @@
   .admin-record-grid {
     grid-template-columns: 1fr;
   }
-  .admin-table th:nth-child(3),
-  .admin-table td:nth-child(3) {
+  .media-desk-table th:nth-child(3),
+  .media-desk-table td:nth-child(3) {
     display: none;
   }
 }
@@ -782,8 +782,8 @@
 .admin-table td {
   vertical-align: middle;
 }
-.admin-table th:first-child,
-.admin-table td:first-child {
+.media-desk-table th:first-child,
+.media-desk-table td:first-child {
   width: 60px;
 }
 .admin-table tbody tr {
@@ -804,18 +804,18 @@
   border-radius: 5px;
   object-fit: cover;
 }
-.admin-table td:nth-child(2) b,
-.admin-table td:nth-child(2) small {
+.media-desk-table td:nth-child(2) b,
+.media-desk-table td:nth-child(2) small {
   display: block;
 }
-.admin-table td:nth-child(2) b {
+.media-desk-table td:nth-child(2) b {
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 10px;
 }
-.admin-table td:nth-child(2) small {
+.media-desk-table td:nth-child(2) small {
   margin-top: 4px;
   color: var(--muted, #68757b);
   font-size: 9px;
@@ -975,7 +975,7 @@
   min-width: 0;
   gap: 7px;
   color: var(--ink, #14242c);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 .admin-field > span {
@@ -985,7 +985,7 @@
 .admin-field small,
 .admin-app .field-hint {
   color: var(--muted, #68757b);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.6;
 }
@@ -1456,19 +1456,19 @@
   .admin-table {
     min-width: 610px;
   }
-  .admin-table th:nth-child(3),
-  .admin-table td:nth-child(3) {
+  .media-desk-table th:nth-child(3),
+  .media-desk-table td:nth-child(3) {
     display: none;
   }
-  .admin-table th:nth-child(2),
-  .admin-table td:nth-child(2) {
+  .media-desk-table th:nth-child(2),
+  .media-desk-table td:nth-child(2) {
     display: table-cell;
   }
   .admin-table th,
   .admin-table td {
     padding: 10px 9px;
   }
-  .admin-table td:nth-child(2) b {
+  .media-desk-table td:nth-child(2) b {
     max-width: 125px;
   }
   .submissions-split.has-selection .admin-table-wrap.mobile-hidden {
@@ -2645,6 +2645,7 @@
 
 .admin-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   max-width: 1440px;
   padding: 32px 40px 56px;
@@ -3147,5 +3148,67 @@
 @media (max-width: 640px) {
   .marketplace-import {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Workspace h2s: the website's global h2 (up to 60px) leaked into desk panels. :where keeps this at element
+   specificity, so every desk's own h2 rule still wins. */
+:where(.admin-content) h2 {
+  font-size: 24px;
+}
+
+/* Collapsible sidebar (desktop and tablet; the phone layout is a strip, so the toggle is hidden there). */
+.admin-sidebar-toggle {
+  flex: none;
+}
+@media (min-width: 768px) {
+  .admin-layout[data-sidebar="collapsed"] {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-sidebar {
+    padding-inline: 10px;
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-brand {
+    padding: 0;
+    justify-items: center;
+  }
+  .admin-layout[data-sidebar="collapsed"] .brand-name,
+  .admin-layout[data-sidebar="collapsed"] .admin-brand-caption,
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-caption,
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-planned,
+  .admin-layout[data-sidebar="collapsed"] .admin-side-bottom span {
+    display: none;
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-brand .brand img {
+    width: 40px;
+    height: 40px;
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-item {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  /* Label stays for screen readers; the button's title shows it on hover. */
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-nav-count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+  .admin-layout[data-sidebar="collapsed"] .admin-side-bottom {
+    display: flex;
+    justify-content: center;
+  }
+}
+@media (max-width: 767px) {
+  .admin-sidebar-toggle {
+    display: none;
   }
 }

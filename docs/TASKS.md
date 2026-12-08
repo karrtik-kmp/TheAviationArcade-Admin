@@ -458,6 +458,18 @@
     button's computed values in light and dark, the toggle 0 px off centre. Google sign-in itself not walked.
   - [ ] Website session: copy the same `AuthForm.tsx` and `account.css` changes, plus the Roboto font, its licence
         and its `@font-face` (README "Copied common modules").
+- 2026-12-08: Collapsible sidebar and layout fixes (`AdminApp.tsx`, `WorkspaceMap.tsx`, `admin.css`).
+  - Sidebar toggle in the top bar (`aria-expanded`/`aria-controls`, APG disclosure): 72 px icon rail, choice kept in
+    `localStorage` (`admin-sidebar`) via `useSyncExternalStore`; nav items get a `title`, labels stay for screen
+    readers. ≥768 px only; the phone strip is unchanged.
+  - The Media table's rules (60 px first column, column-2 ellipsis, column 3 hidden on narrow screens) were on every
+    `.admin-table`; now scoped to `.media-desk-table`. Marketplace lost its Status column below 1150 px.
+  - The website's global `h2` (up to 60 px) leaked into desk panels: `:where(.admin-content) h2` is 24 px. Field labels
+    10→13 px, hints 9→12 px. `.admin-content` gets `grid-template-columns: minmax(0, 1fr)` (grid blowout).
+  - Verification: typecheck clean, `npm test` 454/454, lint unchanged (the existing `set-state-in-effect` error). In
+    the demo preview (port 5187) at 1440/1280/1024/375: toggle, persistence over reload, no sideways scroll on phone;
+    tables and the PotD create panel checked with injected copies of their markup. Not walked: the staff desks with
+    real data, light theme, keyboard-only use of the toggle.
 
 ## Next
 

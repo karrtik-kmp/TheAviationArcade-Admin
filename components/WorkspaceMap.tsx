@@ -100,6 +100,7 @@ export function SidebarNav({
                   onClick={() => onSelect(item)}
                   className={`admin-nav-item${current ? " active" : ""}${planned ? " planned" : ""}`}
                   aria-current={current ? "page" : undefined}
+                  title={item}
                 >
                   <Icon size={18} weight={current ? "fill" : "regular"} aria-hidden />
                   <span className="admin-nav-label">{item}</span>

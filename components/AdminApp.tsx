@@ -23,9 +23,10 @@ import {
   Newspaper,
   Question,
   ShieldCheck,
+  SidebarSimple,
 } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { AccountControl } from "@/components/AccountControl";
 import { useAccountSession } from "@/components/AccountSession";
@@ -50,6 +51,7 @@ import { CoveragePanel, PlannedArea, SidebarNav, groupOf, sectionIcons } from "@
 import { isPlanned, type DeskSection, type Section } from "@/lib/srs-areas";
 import type { AuditEvent } from "@/lib/audit-desk";
 import "@/components/admin.css";
+
 import {
   accountHeaders,
   accountSignInPath,
@@ -79,6 +81,16 @@ import {
   type SourceStates,
   type WorkspaceSource,
 } from "@/lib/workspace-load";
+
+const readSidebarCollapsed = () => localStorage.getItem("admin-sidebar") === "collapsed";
+function subscribeSidebar(onChange: () => void) {
+  window.addEventListener("admin-sidebar", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("admin-sidebar", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
 type AdminUser = { sessionKey: string };
 type Notice = { kind: "error" | "success"; text: string } | null;
@@ -178,6 +190,12 @@ export function AdminApp({
   const fluentTheme = resolvedTheme === "dark" ? webDarkTheme : webLightTheme;
   const brandBackground = resolvedTheme === "dark" ? "#c64731" : "#a93825";
   const [section, setSection] = useState<Section>("Overview");
+  // Desktop only (the phone layout is a strip); remembered per browser.
+  const sidebarCollapsed = useSyncExternalStore(subscribeSidebar, readSidebarCollapsed, () => false);
+  const toggleSidebar = () => {
+    localStorage.setItem("admin-sidebar", sidebarCollapsed ? "open" : "collapsed");
+    window.dispatchEvent(new Event("admin-sidebar"));
+  };
   // A Plane of the Day draft just made from the Submissions desk, opened on arrival.
   const [potdArrival, setPotdArrival] = useState("");
   const navRef = useRef<HTMLElement>(null);
@@ -817,8 +835,8 @@ export function AdminApp({
       className="admin-fluent"
     >
       <div className="admin-app">
-        <div className="admin-layout">
-          <aside className="admin-sidebar">
+        <div className="admin-layout" data-sidebar={sidebarCollapsed ? "collapsed" : undefined}>
+          <aside className="admin-sidebar" id="admin-sidebar">
             <div className="admin-brand">
               <Brand />
               <span className="admin-brand-caption">
@@ -850,6 +868,17 @@ export function AdminApp({
           <main className="admin-main">
             <header className="admin-topbar">
               <div className="admin-topbar-title">
+                <button
+                  type="button"
+                  className="icon-button admin-sidebar-toggle"
+                  aria-label="Sidebar"
+                  aria-expanded={!sidebarCollapsed}
+                  aria-controls="admin-sidebar"
+                  title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  onClick={toggleSidebar}
+                >
+                  <SidebarSimple size={18} />
+                </button>
                 <span className="admin-topbar-icon" aria-hidden>
                   <SectionIcon size={18} weight="fill" />
                 </span>
