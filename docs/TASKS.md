@@ -607,10 +607,11 @@
   - Store → Player pass: both dev accounts answer "No player with that id", so the grant forms (T13) could not be shown
     on dev. They need a player who has played a Round on dev; until then they are covered only by the unit tests.
   - No console errors other than the expected 404 from a player lookup.
-  - Findings, fixed the same day (not yet deployed):
+  - Findings, fixed the same day (`ed1f9f3`, `58fae44`; `main` and both remotes at `58fae44`, deployed to `dev.admin.` by
+    the user):
     - Media → Submissions kept the open Media detail. Both desks are `<MediaDesk key={sessionKey}>` among the same
       children, so React matched them by key and reused one instance. Each now has its own key (`media:…`,
-      `submissions:…`). Not re-walked: it needs the backend desks, so check it on `dev.admin.` after the deploy.
+      `submissions:…`). Re-walked on `dev.admin.` after the deploy (below).
     - The Admin ignored `?section=`, so the address bar kept whatever it was opened with and a reload always went to
       Overview. Now `lib/section-url.ts` reads it on arrival and on back/forward (only a known section this account
       may open; anything else opens Overview and the URL is corrected with `replaceState`), and each desk change adds
@@ -622,9 +623,18 @@
     - Plane of the Day's empty state now says to start a draft below from a published photo, not "run the content seed
       again".
     - Marketplace, Progression, Content sheets and Game documents had no `<h1>`; each now has an eyebrow and heading
-      like the Store desk. Not seen in a browser (backend desks only).
+      like the Store desk. Seen on `dev.admin.` after the deploy (below).
     - Checks: `npm run typecheck` clean; `npm test` 526 pass; `npm run build` completes; eslint on the changed files leaves
       only the error at `AdminApp.tsx:362` (was 356) that was there before.
+  - Re-walked on `dev.admin.` after the deploy (`58fae44`, the dev admin signed in, read only, no write sent):
+    - `?section=Media` opens Media. med-30's detail, then Submissions, shows the "To review" list (not the detail); Back
+      returns to Media's list with `?section=Media`.
+    - Marketplace (WEBSITE), Progression (GAME ECONOMY), Content sheets and Game documents (GAME CONTENT) show their
+      eyebrow and `<h1>`, and the URL follows each desk.
+    - Plane of the Day shows the new empty-state copy; a reload stays on Plane of the Day.
+    - No console errors on the walked loads. Right after the restart every page answered 500 for a short while (the API
+      answered 200); it cleared without a change. A local `build:node` of `58fae44` and of `34dae3e` both serve
+      `/admin/sign-in`, so it was the restart, not the code.
 
 ## Priority (2026-12-08)
 
