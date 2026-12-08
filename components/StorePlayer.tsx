@@ -3,6 +3,7 @@
 import { Button, Input, MessageBar, MessageBarBody } from "@fluentui/react-components";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { PlayerGrants } from "@/components/PlayerGrants";
 import type { StaffEntitlements } from "@/lib/request/store";
 import { blockStatusOf } from "@/lib/store-form";
 import {
@@ -47,12 +48,20 @@ export function StorePlayer({
   const [result, setResult] = useState<StaffEntitlements | null>(null);
   const [load, setLoad] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [notice, setNotice] = useState<Notice>(null);
+  const [grantBusy, setGrantBusy] = useState(false);
+  const [reread, setReread] = useState(false);
   const generation = useRef(0);
+  const grantBusyRef = useRef(false);
+  const onGrantBusy = useCallback((busy: boolean) => {
+    grantBusyRef.current = busy;
+    setGrantBusy(busy);
+  }, []);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const focusAfter = useRef<"notice" | "heading" | null>(null);
-  const lookup = useCallback(async (raw: string) => {
+  const lookup = useCallback(async (raw: string, keepFocus = false) => {
+    if (grantBusyRef.current) return; // a grant is writing for the player on screen
     const value = raw.trim();
     if (!value) {
       setFieldError("Enter a Firebase UID or the full player id.");
@@ -62,9 +71,11 @@ export function StorePlayer({
     setFieldError("");
     const mine = ++generation.current;
     setLoad("loading");
+    setReread(keepFocus);
     setNotice(null);
     const reply = await call(`/api/admin/store/players/${encodeURIComponent(value)}/entitlements`);
     if (mine !== generation.current) return;
+    setReread(false);
     const blocked = blockStatusOf(reply.status, reply.code);
     if (blocked !== null) {
       onBlocked(blocked);
@@ -74,7 +85,13 @@ export function StorePlayer({
     if (found) {
       setResult(found);
       setLoad("ready");
-      focusAfter.current = "heading";
+      focusAfter.current = keepFocus ? null : "heading"; // a re-read after a grant leaves focus on the grant result
+      return;
+    }
+    if (keepFocus) {
+      // The grant is written; keep the player and the grant result on screen.
+      setLoad("ready");
+      setNotice({ kind: "error", text: "The grant was written; the Pass shown could not be refreshed." });
       return;
     }
     setResult(null);
@@ -115,7 +132,7 @@ export function StorePlayer({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (load === "loading") return;
+    if (load === "loading" || grantBusy) return;
     void lookup(text);
   }
 
@@ -124,7 +141,7 @@ export function StorePlayer({
     <div>
       <p className="store-view-intro">
         One player&apos;s First Class Pass and store subscriptions, as the game backend records them. Staff only;
-        nothing here can be changed.
+        the records can&apos;t be edited here. Staff can grant a rank or a Pass below the result.
       </p>
 
       {notice && (
@@ -152,6 +169,7 @@ export function StorePlayer({
             </label>
             <Input
               id={inputId}
+              disabled={grantBusy}
               ref={inputRef}
               value={text}
               autoComplete="off"
@@ -173,7 +191,7 @@ export function StorePlayer({
             )}
           </div>
           <div className="admin-actions">
-            <Button type="submit" appearance="primary" disabled={load === "loading"}>
+            <Button type="submit" appearance="primary" disabled={load === "loading" || grantBusy}>
               {load === "loading" ? "Looking up…" : "Look up"}
             </Button>
           </div>
@@ -264,6 +282,19 @@ export function StorePlayer({
           </div>
         )}
       </section>
+
+      {result && (
+        <div hidden={load === "loading" && !reread}>
+          <PlayerGrants
+            key={result.principal}
+            call={call}
+            onBlocked={onBlocked}
+            principal={result.principal}
+            onBusy={onGrantBusy}
+            onGranted={() => void lookup(result.principal, true)}
+          />
+        </div>
+      )}
     </div>
   );
 }

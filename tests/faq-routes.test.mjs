@@ -29,7 +29,7 @@ const required = (name) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the FAQ parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.42.0\n/);
+  assert.match(yaml, /\n  version: 0.43.0\n/);
   assert.deepEqual(required("FaqDocument"), keys(faq.faqDocumentSchema));
   assert.deepEqual(required("FaqCategory"), keys(faq.faqCategorySchema));
   assert.deepEqual(required("FaqEntry"), keys(faq.faqEntrySchema));

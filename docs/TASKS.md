@@ -568,6 +568,24 @@
   - Verified: `npx tsc --noEmit` clean; `npm test` 509/509; eslint clean on the new files; `npm run build` completes.
     Not walked in a browser (needs a 0.42.0 Backend); not deployed.
 
+- 2026-12-08: Backend API 0.43.0, staff rank and Pass grants (T13; Backend `55e7612`; OI-25, AD-USR-02/05). Contract
+  re-vendored. Built by two Sonnet implementers (routes; UI) and a Haiku one (audit actions), reviewed by a Sonnet
+  `code-reviewer` (SHIP AFTER FIXES; all three major and two minor UI findings fixed).
+  - `lib/request/grants{,-routes}.ts`: `POST /api/admin/players/{principal}/grants/rank|pass`, admin only, mock roles 404
+    `GRANTS_UNAVAILABLE` with no backend call, the principal resolved like the Store player view (same project only),
+    reason trimmed 1..500 code points, no retry; every backend refusal (`rank_not_higher`, `pass_not_extended`,
+    `grant_target_guest`, `player_not_found`, `reason_*`, `end_date_*`) comes back with a plain message.
+  - `components/PlayerGrants.tsx` in the Store desk's player view: "Grant a rank" and "Grant a First Class Pass until"
+    (a date = 23:59:59 UTC that day), reason required with a live counter, a confirm dialog, the result panel (ranks,
+    Status Points credited, Pass end and previous end, grant #) and the entitlements re-read. The lookup is disabled
+    while a grant is in flight; status 0/502/503 says "The result is unknown. Check Activity before trying again."
+  - Audit actions `rank_grant`, `pass_grant` parsed (Activity shows them as "rank grant", "pass grant").
+  - SRS: AD-USR-02 and AD-USR-05 built.
+  - Verified: `npx tsc --noEmit` clean; `npm test` 523/523; eslint clean on the changed files; `npm run build`
+    completes. Not walked in a browser (dialog focus, 375 px unverified); not run against a real 0.43.0 Backend.
+  - Left as is: a Backend 403 (also an admin cookie older than 24 h) shows inline as "needs an active admin role", not
+    the re-sign-in path; the Economy desk does the same. Revisit with the session-cookie work (T36).
+
 ## Priority (2026-12-08)
 
 Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on someone named.
@@ -701,7 +719,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       fix. The same run was also 5/5 clean without it, so the race did not reproduce here; the unit test covers the
       rule. `npm run test:auth` is stale in this repo: it waits for the Website's "Photo submissions aren't open
       yet" page, which the Admin does not have, so it fails at its second check on any code (left as is).
-- [ ] **Staff rank and Pass grants (B5, OI-25).** Grants only, never an edit in place: a required reason, audited; a
+- [x] **Staff rank and Pass grants (B5, OI-25).** Done 2026-12-08 (API 0.43.0, Store desk player view). Grants only, never an edit in place: a required reason, audited; a
       Pass grant has an end date. Needs the Backend grant routes.
 - [ ] **Plane of the Day desk (B8, B9, OI-26, OI-27, OI-29).** Staff edit only the entry's credit text (the
       photographer's own name and handle stay theirs; staff may only remove them). The archive is entries past their

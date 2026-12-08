@@ -16,6 +16,7 @@ import { storeRoutes } from "./store-routes.ts";
 import { storePurchaseRoutes } from "./store-purchase-routes.ts";
 import { marketplaceRoutes } from "./marketplace-routes.ts";
 import { economyRoutes } from "./economy-routes.ts";
+import { grantRoutes } from "./grants-routes.ts";
 import { contentSheetRoutes } from "./content-sheet-routes.ts";
 import { documentRoutes } from "./documents-routes.ts";
 
@@ -32,6 +33,7 @@ export const routes: Route[] = [
   ...storePurchaseRoutes,
   ...marketplaceRoutes,
   ...economyRoutes,
+  ...grantRoutes,
   ...contentSheetRoutes,
   ...documentRoutes,
 ];

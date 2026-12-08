@@ -178,10 +178,10 @@ export const srsAreas: SrsArea[] = [
     planned: "Player tools",
     requirements: [
       { id: "AD-USR-01", text: "Find and view players", status: "partial", note: "The Store desk's player view; the Users desk for roles." },
-      { id: "AD-USR-02", text: "Manage a player's rank", status: "backlog", note: "A grant with a required reason, audited (OI-25, ruled 12-01). Needs the backend grant route." },
+      { id: "AD-USR-02", text: "Manage a player's rank", status: "built", note: "A rank grant from the Store desk's player view: required reason, confirm, audited, no undo (OI-25)." },
       { id: "AD-USR-03", text: "Monitor achievements", status: "backlog", note: "Needs a backend read for staff." },
       { id: "AD-USR-04", text: "Statistics dashboard", status: "backlog", note: "OI-22: the metrics are not specified." },
-      { id: "AD-USR-05", text: "Manage First Class Pass memberships", status: "partial", note: "Entitlements are read-only. Manual grants carry a reason and an end date (OI-25); need the backend route." },
+      { id: "AD-USR-05", text: "Manage First Class Pass memberships", status: "built", note: "Entitlements and a Pass grant with an end date and a required reason, from the Store desk's player view (OI-25)." },
       { id: "AD-USR-06", text: "Grant and revoke staff; block and unblock photo submission", status: "built", note: "Backend roles only." },
     ],
   },
