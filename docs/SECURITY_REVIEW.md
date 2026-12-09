@@ -37,6 +37,53 @@ Immediate revocation enforcement remains separate work. The owner-private hostin
 audience is preserved. Contributor review consent does not establish final rights
 to publish a photo.
 
+## Session-cookie mode (T36, built 2026-12-09, not yet verified live)
+
+Applies when `AUTH_SESSION_KIND=session-cookie`. Flow: [AUTH_FLOW_REVIEW.md](AUTH_FLOW_REVIEW.md). Keys:
+[FIREBASE_SETUP.md](FIREBASE_SETUP.md). In this mode revocation works: the Backend checks every request, and a
+disabled or revoked account is refused at the next renewal at the latest. Not a penetration test, and the real
+Google, securetoken and Backend round trips are still to be run (A6).
+
+1. **Accepted risk (D14): a Firebase refresh token is held at the Backend.** A Firebase refresh token never expires
+   by itself and can mint ID tokens that work on game routes. The Backend stores one per sign-in, encrypted with
+   AES-256-GCM (envelope `v1`, key id, random 96-bit IV, AAD = family id + uid) under a key the Admin holds
+   (`ADMIN_REFRESH_KEY_FILE`). Using it needs both the Backend's envelope and the Admin's key. Someone with only the
+   Backend database or only the Admin's key file cannot mint tokens; someone with both can, until the account's
+   tokens are revoked in Firebase.
+2. **Reuse detection.** A refresh cookie is replaced on every use. A used token presented again inside 60 s gets the
+   same successor (the successor is derived, so two tabs agree). After 60 s, or with a different successor hash, the
+   Backend revokes the whole family and logs `REFRESH_REUSE`; the Admin signs that browser out. A copied refresh
+   cookie is caught only after the window, and only once the real owner or the thief renews second. The accepted
+   cost: a reply lost on the network and retried after the window signs the family out.
+3. **At most 20 live families per account at the Backend** (contract 0.36.0). A 21st sign-in evicts the oldest. An
+   editor signed in on many browsers can lose the oldest one's renewal; that browser signs in again after at most
+   24 h.
+4. **D5, sign-out.** Sign-out revokes the family at the Backend (by the `familyId` in the signed meta cookie) and
+   clears all three cookies. If the revoke fails, the cookies are still cleared and the family dies at its 2-day
+   idle limit (14-day absolute limit). There is **no "sign out of all devices"** and no Firebase
+   `revokeRefreshTokens`. Ending an account at the Backend (admin role revoked, account blocked or deleted) also
+   ends its families.
+5. **Shared Unix user.** The website's and the Admin's key files are owned by `root:aviation`, mode 0640, and both
+   Node processes run as `aviation`. Either site's process can read the other's service-account key. One key per
+   site limits the damage to rotation, not to reading. Accepted.
+6. **D1 limit.** The Backend gives `admin` authority only to a session cookie with `exp - iat` of 24 h or less. Any
+   holder of a service-account key with `createSession` (the website's too) can mint a 24-hour cookie for any uid
+   and so act as an admin. The lifetime tells the two sites' cookies apart; it is not a barrier against a stolen key.
+   A leaked key is deleted first (see the runbook).
+7. **Internal routes.** The Backend's rotate, envelope and revoke routes answer only a loopback caller with
+   `X-Internal-Key` and no forwarding header; anything else gets 404. The Admin calls `GAME_API_INTERNAL_URL`, which
+   the server refuses unless it is loopback http. Possession of the opaque token is not enough on its own.
+8. **No COOP header.** The Google sign-in popup needs `window.opener`; `Cross-Origin-Opener-Policy: same-origin`
+   would break it. Clickjacking is covered by `frame-ancestors 'none'` and `X-Frame-Options: DENY`. A full CSP is
+   still open work.
+9. **Cookies.** HttpOnly, `SameSite=Lax`, Secure and `__Host-` on hosted hosts. `Lax` lets a top-level arrival from a
+   link renew; renewal only sets cookies, and every non-GET still needs `sameOrigin` before the principal. The
+   meta cookie holds a family id and a time, signed under an HKDF subkey; it is not a secret.
+10. **Logs.** One `[auth]` line per event; never a token, cookie, ciphertext or key. Accounts appear as the first 12
+    hex of SHA-256 of the uid, keys as the first 12 hex of their SHA-256 (start line only).
+11. **Outages never make a guest.** Securetoken, Backend or certificate failures answer 503 with cookies kept; only
+    the four named securetoken codes and the Backend's definitive reasons end a session.
+
 ## Integration fixes and verified behavior
 
 The browser regression found that returning asynchronous route promises without awaiting them bypassed

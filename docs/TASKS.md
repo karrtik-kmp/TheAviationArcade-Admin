@@ -764,6 +764,18 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       Editor; no cookie readable from script; `firebaseLocalStorageDb` deleted; log `[auth] sign-in
       outcome=signed-in code=session-only` (register unreachable: no Backend, as designed); sign-out → guest.
     - Not walked: renewal, the banner, the gate copy, cross-tab (need a Backend with the refresh routes: A6).
+  - **A5 done 2026-12-09 (docs).** `FIREBASE_SETUP.md` (setup, start refusals, rotation runbooks),
+    `AUTH_FLOW_REVIEW.md` (the flow as built, what A6 must verify), `SECURITY_REVIEW.md` (D14 risk, reuse window,
+    20-family eviction, D5, shared Unix user, D1 limit, no COOP), `web.env.example` (`CHANGE_ME` placeholders with
+    their sources), README (copied modules, Admin-only differences, emulator needs Java), plan status and an
+    "As built" block. Review fixes in the same pass: the internal key file is read once (the proxy built its deps
+    per request); `/api/account` clears the session cookies when it answers guest to a request that still carries
+    one (a Backend-revoked editor; pages cannot set cookies). Checks: typecheck, `npm test` 545 pass, build,
+    `build:node`.
+  - Left for A6: the `/sign-out` page goes through renewal, so a Backend outage there shows the 503 page (the
+    DELETE itself never renews); a 403 at register (blocked or demo account) signs in with the session cookie only,
+    with no message. Not sent yet: `install_from_zip` should refuse service-account JSON (already in `server/` per
+    the integration session).
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [x] **Done 2026-12-08 (T40, user's ruling: "cloudflare d1 export code can be removed").** Removed as listed below, plus

@@ -38,6 +38,20 @@ router) must be made in the other as well until they're shared properly:
 - Platform: `lib/paths.ts`, `lib/settings.ts`, `components/SiteLink.tsx`, `components/Providers.tsx`,
   `lib/demo-*`, `proxy.ts`, `scripts/node-server.mjs`, build/test `scripts/`, styles and fonts
 
+**Deliberate Admin-only differences: a copy-back from the website must not undo them** (plan D11, D14):
+
+- `lib/auth-policy.ts` exists in both repos but holds the Admin's values: providers `password` and `google.com`
+  only (no Apple), the 24 h session, the 2-day refresh idle limit, the 14-day absolute limit, the `aa_admin_*` cookie
+  names. Keep it in step with the website's by hand, value by value.
+- The D14 renewal code, which the website does not have (it rejects a server-held refresh token): `lib/session-*.ts`
+  (`session-signin`, `session-renewal`, `session-server`, `session-cookies`, `session-client`, `session-types`),
+  `lib/refresh-*.ts` (`refresh-crypto`, `refresh-client`), `lib/auth-log.ts`, `lib/auth-mode.ts`,
+  `lib/auth-client-logic.ts`, `lib/firebase-admin.ts`, and the renewal in `proxy.ts`.
+- `lib/request/router.ts` (no D1, no `submissions/` rule, `sameOrigin` before the principal, cookie clearing on 401),
+  `components/AccountSession.tsx` (mode switch, `sessionKey` compare, banner), `AccessGate` and
+  `app/api/auth/session/route.ts` (refresh token, family registration, revoke on sign-out), `lib/firebase-verifier.ts`
+  (no Apple, session-cookie verifier), `lib/request/roles.ts` (`signed-out` on a Backend 401).
+
 Admin-only changes made to the copies: `accountSignInPath` always goes to `/admin/sign-in`, the
 access gates drop the public `/account`, `/contribute` and `/play` links, sign-out lands on
 `/admin/sign-in`. The account menu's "My account" and "Contribute" and the sign-in page's "Back to the
@@ -77,6 +91,20 @@ There is no `deploy` script and no Cloudflare Worker any more.
   nginx hop (`VINEXT_TRUST_PROXY=1`; `X-Forwarded-Host` stays untrusted) and exits within 15 s on SIGTERM.
 - `npm start` runs the built server locally with `.dev.vars`; a production build refuses the demo
   project and the emulator, so walk sign-in on `npm run dev` instead.
+
+## Session cookies
+
+`AUTH_SESSION_KIND` switches sign-in. Unset or `id-token`: the ID token is mirrored into a one-hour cookie, as
+before. `session-cookie`: a 24-hour Firebase session cookie renewed in `proxy.ts` from a rotating refresh cookie
+held at the Backend; the server refuses to start unless `ROLES_SOURCE=backend` and every key file is valid. An empty
+value refuses to start. Switch it back and `apm2 restart` to roll back (everyone signs in once). Read:
+
+- `docs/SESSION_COOKIES_PLAN.md` for the decisions and steps (A0 to A6; A6, the live checks, is open),
+- `docs/FIREBASE_SETUP.md` for the keys, start refusals and rotation runbooks,
+- `docs/AUTH_FLOW_REVIEW.md` for the flow as built, `docs/SECURITY_REVIEW.md` for the accepted risks.
+
+The local Auth emulator (`npm run auth:emulator`) needs Java. If it is missing, put a JDK on `PATH`, e.g. Android
+Studio's `jbr/bin`.
 
 ## Rules
 

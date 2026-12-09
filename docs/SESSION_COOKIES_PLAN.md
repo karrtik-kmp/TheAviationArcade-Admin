@@ -2,8 +2,11 @@
 
 **Status:** decided 2026-11-30, after the review gate (2026-11-27, all four reviewers **approve with changes**,
 folded in) and the user's answers (2026-11-30). The user's renewal design (D14) replaces the website plan's
-"no server-held refresh token" for the Admin; it went through a second review round (see "Review"). Not started; no
-code changes until Josh's dev demo sign-off.
+"no server-held refresh token" for the Admin; it went through a second review round (see "Review").
+**Built 2026-12-09 on `feat/a3-desks`: A2 (`66eabf5`), A3 (`4a3e345`), A4 (`2794606`) and A5 (docs).** Off unless
+`AUTH_SESSION_KIND=session-cookie`. **Still open:** A0 (the user's keys and Authorized domains), A1 on live, A6
+(emulator + Backend walk, `dev.admin.`, live). Where the build chose differently from the plan, a "Built:" note sits
+next to the plan text.
 **Why:** the user asked (2026-11-27, "update the admin with this too") to move the Admin to the same documented
 Firebase session-cookie flow as the website.
 **Brief:** `../docs/briefs/admin-session-cookies.md`. **Reference plan:** `../website/docs/SESSION_COOKIES_PLAN.md`
@@ -138,6 +141,31 @@ are kept).
 | A4 | Admin | Client per the section above, behind D10a; D8 copy and `ActionCodeSettings`; D9 cleanup and the D12 clear; D13 banner; `/api/account` adds `sessionEndsIn` | `npm run typecheck`, `npm test`, `npm run build`, `npm run build:node`; unit tests: changed `sessionKey` is an account change; `id-token` mode still mirrors; banner announced once |
 | A5 | Admin | Docs: `FIREBASE_SETUP.md` (service account, refresh key, install, **rotation runbooks**: service-account key → `install … 0640` → `apm2 restart aviation-web-<devadmin\|admin>` → check logged `private_key_id` + one sign-in → delete the old key in IAM, every 90 days, a leaked key deleted first with 503s on new sign-ins until the new key is in; refresh key rotation = every family becomes undecryptable → everyone signs in once, so rotate it only on leak or with notice), `AUTH_FLOW_REVIEW.md`, `SECURITY_REVIEW.md` (D14 risk, D5, shared Unix user, D1 limit, no COOP), `web.env.example`, README (copied-module list, `auth-policy.ts`). `server/` changes go to the design-docs session as a message (also: `install_from_zip` should refuse `*.json` holding `"type": "service_account"`) | Docs match the code |
 | A6 | verify | Emulator + local Backend with S1 and D14: `npm run test:auth`, `browser-qa.mjs`, `api-qa.mjs`, `role-auth-qa.mjs`, `session-return-qa.mjs`, `demo-admin-qa.mjs`, plus the website's S7 (a)–(f) on the Admin, and: (g) a website 5-day cookie gets no `admin` authority at the Backend, while the website's photographer media routes still work with it; (h) website and Admin dev servers on localhost at once keep separate sessions and the Admin never clears `aa_session`; (i) renewal with an expired session cookie and a draft open: the next request renews, no 401, the draft stays; arriving from an outside link after > 24 h renews (Lax) and is never a cookie clear; two tabs renewing at once both stay signed in; a replayed old refresh cookie after the grace window signs everyone in that family out; (j) a disabled account is refused at the next renewal; (k) a different account still drops drafts with 409, a status-0 write then Save gets the conflict copy; (l) flag flip both ways leaves no stale cookie. **`dev.admin.`:** the user signs in with email and Google, closes the browser, returns after > 24 h (and < 2 days) and is still signed in; after > 2 days unused, signed out; a disabled **test** staff account is refused. **Live:** the user's own sign-in check after the flip | Evidence recorded; live Google claimed only after the user's check |
+
+### As built (A2-A5), where the code differs from the text above
+
+The code wins. Docs: `FIREBASE_SETUP.md`, `AUTH_FLOW_REVIEW.md`, `SECURITY_REVIEW.md`.
+
+- **A3, proxy 503 shapes:** `/api/*` answers JSON `{ error, retryAfter }`, a page a small HTML page, both with
+  `Retry-After: 10` and the successor `Set-Cookie` lines after a committed rotation.
+- **A3, certificates:** `proxy.ts` also answers 503 when Google's session-cookie certificates are unreachable (D3 in
+  the proxy, not only in the verifier), after renewal and before the request reaches a page or route.
+- **A3, `/api/auth/session` never renews** (the proxy skips it), so sign-out works during a Backend outage.
+- **A3, Backend 401:** `readOwnRoles` maps 401 to `signed-out` (guest) in **both** modes. In session-cookie mode
+  every 401 reply clears the cookies, including the plain "Sign in to continue." 401. A page cannot set cookies, so a
+  page showing guest does not clear them.
+- **A3, meta cookie:** `absoluteExpiresAt` is epoch seconds. Refresh and meta `Max-Age` = min(2 days, time to the
+  absolute limit), not a flat 2 days.
+- **A3, sign-in:** register 401 or 409 gives 503 with no cookie; any other register failure (including 403 and 5xx)
+  gives the session cookie only. A roles-read 401 after registering revokes that family.
+- **A2, start log:** `Auth session: ... client_email= private_key_id= refresh_key= internal_key= internal_url=`
+  (two fingerprints, the internal URL). The file checks run only when the settings checks passed.
+- **A4, config:** `/api/auth/config` is fetched once per page load (`lib/auth-mode.ts`); there is no
+  `sessionStorage` cache of the mode.
+- **A4, SDK:** `AuthForm` still imports the Firebase SDK statically; it loads only in the sign-in route's chunk, not
+  lazily from the desks.
+- **A5:** `server/` changes (including refusing `*.json` with `"type": "service_account"` in `install_from_zip`)
+  have not been sent to the design-docs session yet.
 
 ### Backend contract as shipped (API 0.36.0, live on `dev.api.` 2026-12-02, Backend `ff56752`)
 
