@@ -68,7 +68,9 @@ export type RoleSnapshot =
   /** No `GAME_API_BASE_URL`: nobody holds a role on this deployment. */
   | { status: "not-connected" }
   /** The backend could not be read or answered off the contract. */
-  | { status: "unavailable" };
+  | { status: "unavailable" }
+  /** The backend answered 401 (D3b): the session was revoked or is not valid there. The visitor is a guest. */
+  | { status: "signed-out" };
 
 export const noRoles: RoleSnapshot = { status: "ok", roles: [] };
 
@@ -126,7 +128,7 @@ export async function readOwnRoles(client: BackendClient): Promise<RoleSnapshot>
     return { status: "unavailable" };
   } catch (error) {
     if (error instanceof BackendNotConnected) return { status: "not-connected" };
-    if (error instanceof BackendError) return { status: "unavailable" };
+    if (error instanceof BackendError) return error.status === 401 ? { status: "signed-out" } : { status: "unavailable" };
     throw error;
   }
 }

@@ -1,8 +1,9 @@
 /** Builds the principal's dependencies from the server environment. Server-only. */
 import { setting } from "@/lib/settings";
 import { firebaseSettings } from "@/lib/firebase-config";
-import { productCookieName } from "@/lib/product-auth";
-import { firebaseTokenVerifier } from "@/lib/request/firebase-token-verifier";
+import { authSessionKind } from "@/lib/auth-policy";
+import { productCookieName, sessionCookieNames } from "@/lib/product-auth";
+import { firebaseSessionCookieVerifier, firebaseTokenVerifier } from "@/lib/request/firebase-token-verifier";
 import { backendClient } from "@/lib/request/backend";
 import { resolvePrincipal, type Bearer, type PrincipalDeps } from "@/lib/request/principal";
 import { mockRoles, parseEmailList, readOwnRoles, rolesSource } from "@/lib/request/roles";
@@ -31,12 +32,12 @@ export async function rolesOf(bearer: Bearer, user: { email: string; emailVerifi
 
 export function principalDeps(host: string): PrincipalDeps {
   const settings = firebaseSettings(host);
+  // session-cookie mode: the bearer for the Backend is the session cookie itself (plan D2).
+  const sessions = authSessionKind(setting("AUTH_SESSION_KIND")) === "session-cookie";
+  const options = settings.config && { projectId: settings.config.projectId, emulator: !!settings.emulatorUrl };
   return {
-    verifier:
-      settings.configured && settings.config
-        ? firebaseTokenVerifier({ projectId: settings.config.projectId, emulator: !!settings.emulatorUrl })
-        : null,
-    cookieName: productCookieName(host),
+    verifier: !settings.configured || !options ? null : sessions ? firebaseSessionCookieVerifier(options) : firebaseTokenVerifier(options),
+    cookieName: sessions ? sessionCookieNames(host).session : productCookieName(host),
     roles: rolesOf,
     projectId: setting("FIREBASE_PROJECT_ID"),
     demoUid: setting("DEMO_ACCOUNT_UID"),

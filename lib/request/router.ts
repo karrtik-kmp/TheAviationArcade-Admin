@@ -1,12 +1,12 @@
 /**
  * The API router. Each route declares its audience; dispatch runs the same checks in a fixed order
  * for every request:
+ *   0. a non-GET request from another origin gets 403 before anything else (no principal, no Backend call);
  *   1. the principal is resolved once, and only for routes that are not public;
  *   2. a guest gets 401 and the demo account 403 DEMO_ACCOUNT on any non-public route;
  *   3. the account fence: an X-Account-Session header that differs from the session gets 409;
  *   4. a non-staff member on a staff route gets 403 (staff = an active backend admin role);
- *   5. a mutation from another origin gets 403;
- *   6. the handler runs. "owner" routes check the row owner themselves.
+ *   5. the handler runs. "owner" routes check the row owner themselves.
  * An unknown path under admin/ is checked as a staff route before its 404; any other unknown path
  * is a plain 404. Relative imports only, so the table runs under `node --test`.
  */
@@ -18,6 +18,8 @@ export type Audience = "public" | "member" | "owner" | "staff";
 
 export type RouteDeps = {
   principal: (request: Request) => Promise<RequestPrincipal>;
+  /** Session-cookie mode: the `Set-Cookie` lines that sign the browser out, attached to every 401 (plan D3b). */
+  clearCookies?: (request: Request) => string[];
   /** The game backend as the given member, with their own token. */
   backend: (bearer: Bearer) => BackendClient;
 };
@@ -84,14 +86,15 @@ export function dispatch(routes: Route[], deps: RouteDeps) {
   return async (request: Request, path: string[]): Promise<Response> => {
     let route = "";
     try {
+      // D6: another origin never gets as far as the principal or the Backend (every method but GET and HEAD).
+      if (request.method !== "GET" && request.method !== "HEAD") sameOrigin(request);
       for (const r of routes) {
         if (r.method !== request.method) continue;
         const params = match(r.path, path);
         if (!params) continue;
         route = r.path;
         const principal = await admit(r.audience, request, deps);
-        if (r.mutation) sameOrigin(request);
-        const { principal: _resolve, ...rest } = deps;
+        const { principal: _resolve, clearCookies: _clear, ...rest } = deps;
         return await r.run({ ...rest, request, params, principal } as RouteContext);
       }
       const implicit = implicitAudience(path);
@@ -101,7 +104,10 @@ export function dispatch(routes: Route[], deps: RouteDeps) {
       // The route pattern, never the path: no ids or query values. `detail` is issue paths or a status only.
       if (error instanceof HttpError && error.code === "BACKEND_CONTRACT")
         console.error("Backend answer off contract", request.method, route, error.status, error.detail ?? "");
-      return failure(error);
+      const response = failure(error);
+      if (response.status === 401 && deps.clearCookies)
+        for (const line of deps.clearCookies(request)) response.headers.append("Set-Cookie", line);
+      return response;
     }
   };
 }

@@ -2,6 +2,8 @@ export type AccountSnapshot = {
   user: { displayName: string; emailVerified: boolean } | null;
   isStaff: boolean;
   sessionKey: string | null;
+  /** Session-cookie mode: seconds until the absolute sign-in limit (plan D13); null without one. */
+  sessionEndsIn?: number | null;
 };
 
 /** How long a confirmed account stays fresh before returning to the tab checks it again. */

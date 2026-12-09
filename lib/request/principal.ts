@@ -113,6 +113,8 @@ export async function resolvePrincipal(headers: Headers, deps: PrincipalDeps): P
   const bearer = new Bearer(token);
   // The demo account never holds a role here, so its roles are not asked for.
   const roles = demo ? noRoles : await deps.roles(bearer, user);
+  // The backend refused the session itself (revoked): a guest, whatever the cookie's signature says.
+  if (roles.status === "signed-out") return guest;
   return {
     kind: "member",
     userId: user.userId,

@@ -734,6 +734,21 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     renewal stays in `proxy.ts`. Auth emulator: securetoken refreshes, keeps `auth_time`, returns the same
     `refresh_token`, answers `USER_DISABLED`; a deleted user is `INVALID_REFRESH_TOKEN` (both definitive in A3).
     Emulator session cookies are unsigned (`alg: none`), accepted only in a dev build with the emulator.
+  - **A3 done 2026-12-09 (server side; off unless `session-cookie`).** `lib/session-signin.ts` (sign-in order,
+    one-time securetoken exchange with the uid check, family register: 401/409 → 503 with no cookie, unreachable →
+    session cookie only), `lib/session-renewal.ts` (renewal in `proxy.ts`, single-flight, successor cookie on every
+    reply after rotate, definitive vs outage mapping, revoke by `familyId`, `sessionEndsIn`), `lib/refresh-client.ts`
+    (securetoken + loopback internal routes with `X-Internal-Key`), `lib/session-cookies.ts`, `lib/auth-log.ts`
+    (`[auth]` lines, uid hash only), `lib/session-server.ts` (wiring). `dispatch` checks `sameOrigin` on every
+    non-GET before the principal; a 401 carries the clearing cookies; `readOwnRoles` maps a Backend 401 to
+    `signed-out` → guest (in both modes). Proxy 503: JSON for `/api/*`, a minimal page otherwise, `Retry-After: 10`;
+    it also answers 503 when Google's session-cookie certificates are unreachable. `/api/auth/session` never renews.
+    Checks: typecheck, `npm test` 540 pass, build, `build:node`; smoke of the built server in `session-cookie` mode
+    against a stub Backend (rotate 401 → guest + three clears; 503 → 503 with `Retry-After`; internal 404 → 503,
+    cookies kept; sign-out clears even when revoke fails; cross-origin POST 403). **Not run:** the Auth emulator (no
+    Java on this machine), real securetoken / firebase-admin. Check in A6: `createSessionCookie` at renewal with an
+    `auth_time` days old (the plan assumes Firebase does not enforce 5 minutes there). Until A4 the client posts no
+    refresh token, so `session-cookie` sign-in answers 400.
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [x] **Done 2026-12-08 (T40, user's ruling: "cloudflare d1 export code can be removed").** Removed as listed below, plus
