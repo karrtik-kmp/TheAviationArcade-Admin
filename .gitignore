@@ -37,6 +37,11 @@ web.env
 .dev.vars*
 !.dev.vars.example
 *.pem
+# Service-account keys and the Admin's key files (plan D4): never tracked.
+*service-account*.json
+firebase-admin*.json
+*-firebase-adminsdk-*.json
+*.key
 
 # Checkout-local tool state
 /.wrangler/

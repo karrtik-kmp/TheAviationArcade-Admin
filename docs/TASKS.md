@@ -723,6 +723,17 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       API 0.36.0 (`ff56752`, 2026-12-02) has the 24 h admin cap and the refresh store; the plan's "Backend contract as
       shipped" section records how it differs from the brief (`X-Internal-Key`, `POST /v1/me/admin-refresh-families`,
       loopback-only internal routes on `http://127.0.0.1:3001`). Full refresh round trip not yet run (runbook step 5 = A6).
+  - **A2 done 2026-12-09 (T36, D12 default names; nothing wired, everything off unless `session-cookie`).**
+    `firebase-admin` 14.5.1 (exact, external in the server build), `lib/auth-policy.ts`, `lib/firebase-admin.ts`,
+    session-cookie verifier (X.509 keys, ≤ 24 h, `iat` ≤ now + 60 s, same claim rules), `lib/refresh-crypto.ts`
+    (AES-256-GCM envelope with AAD, HKDF subkeys, derived successor, signed meta; token hash = sha256 of the 32
+    decoded bytes, per the contract), settings + start refusals (D3a/D4, `GAME_API_INTERNAL_URL` loopback http),
+    one start log line with fingerprints, `.gitignore` key patterns. Checks: typecheck, `npm test` 511 pass, build,
+    `build:node`; smoke in `session-cookie` mode with throwaway keys: `/api/health` 200, a missing key refuses.
+    Spike: vinext beta.5 `proxy.ts` can set cookies and override request headers (pages and routes see them), so
+    renewal stays in `proxy.ts`. Auth emulator: securetoken refreshes, keeps `auth_time`, returns the same
+    `refresh_token`, answers `USER_DISABLED`; a deleted user is `INVALID_REFRESH_TOKEN` (both definitive in A3).
+    Emulator session cookies are unsigned (`alg: none`), accepted only in a dev build with the emulator.
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [x] **Done 2026-12-08 (T40, user's ruling: "cloudflare d1 export code can be removed").** Removed as listed below, plus

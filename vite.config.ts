@@ -35,6 +35,9 @@ export default defineConfig(({ command }) => {
   if (command === "serve") loadDevVars();
 
   return {
+    // Vinext bundles every server dependency; firebase-admin must stay a bare import (it needs its own node_modules
+    // at run time, so `npm ci --omit=dev` must never be introduced). tests/build-output.test.mjs checks the result.
+    ssr: { external: ["firebase-admin"] },
     server: {
       // Loopback IPv4: the README and the browser suites use http://127.0.0.1:5175.
       ...(managedLinux
