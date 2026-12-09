@@ -276,6 +276,15 @@
   background: var(--raised);
   font-size: 11px;
 }
+.session-ends-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 10px 14px;
+  border-left: 3px solid var(--brass);
+  background: var(--raised);
+  font-size: 13px;
+}
 .auth-message.auth-error {
   border-color: var(--error);
 }

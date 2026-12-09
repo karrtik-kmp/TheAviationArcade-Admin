@@ -1,13 +1,17 @@
 "use client";
 import { getApps, initializeApp } from "firebase/app";
 import {
+  browserPopupRedirectResolver,
   connectAuthEmulator,
   getAuth,
+  inMemoryPersistence,
+  initializeAuth,
   signOut,
   type Auth,
   type User,
 } from "firebase/auth";
 import type { Audience } from "@/lib/account";
+import { getAuthConfig } from "@/lib/auth-mode";
 import { sitePath } from "@/lib/paths";
 
 let client: Promise<Auth | null> | null = null;
@@ -53,40 +57,23 @@ export function getFirebaseClient(): Promise<Auth | null> {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (!client)
     client = (async () => {
-      type Settings = {
-        configured: boolean;
-        config: {
-          apiKey: string;
-          authDomain: string;
-          projectId: string;
-          appId: string;
-        } | null;
-        emulatorUrl: string | null;
-      };
-      // Public settings that do not change during a visit: fetched once per tab.
-      const configKey = "aa-auth-config";
-      let settings: Settings | null = null;
-      try {
-        settings = JSON.parse(sessionStorage.getItem(configKey) ?? "null");
-      } catch {
-        settings = null;
-      }
-      if (typeof settings?.configured !== "boolean") {
-        const response = await fetch(sitePath("/api/auth/config"), { cache: "no-store" });
-        if (!response.ok)
-          throw new Error("Sign-in setup could not be loaded. Please retry.");
-        settings = (await response.json()) as Settings;
-        try {
-          sessionStorage.setItem(configKey, JSON.stringify(settings));
-        } catch {
-          // Storage blocked: fetched again on the next page.
-        }
-      }
+      const settings = await getAuthConfig();
       if (!settings.configured || !settings.config) return null;
       const app =
         getApps().find((entry) => entry.name === "airplane-games") ??
         initializeApp(settings.config, "airplane-games");
-      const auth = getAuth(app);
+      let auth: Auth;
+      if (settings.mode === "session-cookie") {
+        // The cookie is the session: nothing of the Firebase user is kept in the browser (D10a, S4).
+        try {
+          auth = initializeAuth(app, {
+            persistence: inMemoryPersistence,
+            popupRedirectResolver: browserPopupRedirectResolver,
+          });
+        } catch {
+          auth = getAuth(app); // already initialized (hot reload)
+        }
+      } else auth = getAuth(app);
       if (settings.emulatorUrl) {
         if (
           process.env.NODE_ENV === "production" ||

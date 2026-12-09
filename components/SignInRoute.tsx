@@ -15,6 +15,7 @@ import "@/components/admin-sign-in.css";
 export type SignInSearchParams = Promise<{
   return_to?: string | string[];
   as?: string | string[];
+  verified?: string | string[];
 }>;
 
 const first = (value: string | string[] | undefined) =>
@@ -32,7 +33,8 @@ export async function AdminSignInRoute({
 }: {
   searchParams: SignInSearchParams;
 }) {
-  const returnTo = landing("admin", first((await searchParams).return_to));
+  const params = await searchParams;
+  const returnTo = landing("admin", first(params.return_to));
   await redirectIfSignedIn("admin", returnTo);
   const website = publicWebsiteUrl((await headers()).get("host"), setting("PUBLIC_SITE_URL"));
   return (
@@ -55,7 +57,7 @@ export async function AdminSignInRoute({
         )}
       </aside>
       <main id="main" className="admin-signin-main">
-        <AuthForm audience="admin" returnTo={returnTo} />
+        <AuthForm audience="admin" returnTo={returnTo} verified={first(params.verified) === "1"} />
       </main>
     </div>
   );

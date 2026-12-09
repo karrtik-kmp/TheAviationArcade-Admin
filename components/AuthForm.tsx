@@ -8,11 +8,15 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signOut,
   updateProfile,
   type Auth,
   type User,
 } from "firebase/auth";
 import { getFirebaseClient, syncFirebaseSession } from "@/lib/firebase-client";
+import { getAuthConfig } from "@/lib/auth-mode";
+import { postSessionCookie, SessionExchangeError } from "@/lib/session-client";
+import type { AuthMode } from "@/lib/auth-client-logic";
 import {
   audiences,
   safeAccountReturn,
@@ -28,6 +32,7 @@ type Mode = "signin" | "signup" | "reset";
 type ConfigState = "checking" | "ready" | "missing" | "error";
 
 function errorCopy(error: unknown, emulator = false) {
+  if (error instanceof SessionExchangeError) return error.message;
   const code = (error as { code?: string })?.code;
   if (
     code === "auth/invalid-credential" ||
@@ -72,7 +77,10 @@ export function AuthForm({
   audience,
   returnTo,
   roles,
+  verified = false,
 }: {
+  /** Arrived from the confirmation email (D8). */
+  verified?: boolean;
   audience: Audience;
   /** Where to go for the initial `audience`; switching role goes to that role's home. */
   returnTo: string;
@@ -93,8 +101,9 @@ export function AuthForm({
   const [configState, setConfigState] = useState<ConfigState>("checking");
   const [auth, setAuth] = useState<Auth | null>(null);
   const [emulator, setEmulator] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("id-token");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(verified ? "Email confirmed. Sign in again to continue." : "");
   const [error, setError] = useState("");
   const [demo, setDemo] = useState<{ email: string; password: string } | null>(
     null,
@@ -108,18 +117,12 @@ export function AuthForm({
     let active = true;
     void (async () => {
       try {
-        const [response, firebaseAuth] = await Promise.all([
-          fetch(sitePath("/api/auth/config"), { cache: "no-store" }),
+        const [result, firebaseAuth] = await Promise.all([
+          getAuthConfig(),
           getFirebaseClient(),
         ]);
-        if (!response.ok)
-          throw new Error("Firebase configuration is unavailable");
-        const result = (await response.json()) as {
-          configured?: boolean;
-          emulatorUrl?: string | null;
-          demoLogin?: { email: string; password: string } | null;
-        };
         if (!active) return;
+        setAuthMode(result.mode);
         if (!result.configured || !firebaseAuth) {
           setConfigState("missing");
           return;
@@ -143,11 +146,23 @@ export function AuthForm({
   }, [audience]);
 
   async function finishSignIn(user: User, signup = false, suffix = "") {
-    const landing = await syncFirebaseSession(user, {
+    const intent = {
       audience: role,
       returnTo: safeAccountReturn(destination),
       signup,
-    });
+    };
+    let landing: string | null;
+    if (authMode === "session-cookie") {
+      // One post; the in-memory Firebase user is dropped whether or not it worked (D14).
+      try {
+        landing = await postSessionCookie(
+          { idToken: await user.getIdToken(), refreshToken: user.refreshToken },
+          intent,
+        );
+      } finally {
+        if (auth) await signOut(auth).catch(() => undefined);
+      }
+    } else landing = await syncFirebaseSession(user, intent);
     navigateTo((landing ?? audiences[role].home) + suffix);
   }
 
@@ -177,7 +192,10 @@ export function AuthForm({
         await credential.user.getIdToken(true);
         let verificationFailed = false;
         try {
-          await sendEmailVerification(credential.user);
+          // D8: the link comes back to this page, where the editor signs in again.
+          await sendEmailVerification(credential.user, {
+            url: window.location.origin + sitePath("/admin/sign-in?verified=1"),
+          });
         } catch {
           verificationFailed = true;
         }

@@ -15,6 +15,17 @@ import {
   type AccountSnapshot,
 } from "@/lib/account";
 import { appPath, sitePath } from "@/lib/paths";
+import {
+  bannerEnd,
+  bannerLeadMs,
+  deleteLegacyAuthStore,
+  sameUser as sameKey,
+  sessionEndsAt,
+  usesMirror,
+  type AuthMode,
+} from "@/lib/auth-client-logic";
+import { getAuthMode } from "@/lib/auth-mode";
+import { listenAuth } from "@/lib/session-client";
 
 /** The page being viewed, as a safe app path to come back to after an auth step. */
 export function currentReturnPath(pathname: string) {
@@ -66,6 +77,23 @@ async function readAccount(signal: AbortSignal): Promise<AccountSnapshot> {
     throw new Error("Invalid account response");
   return next;
 }
+/** D13: a visible, announced-once warning before the absolute sign-in limit (session-cookie mode). */
+function SessionEndsBanner({ endsAt }: { endsAt: number | null }) {
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    const check = () => setShown((prev) => bannerEnd(prev, endsAt, Date.now()));
+    const wait = endsAt === null ? 0 : endsAt - bannerLeadMs - Date.now();
+    const timer = setTimeout(check, wait <= 0 ? 0 : Math.min(wait + 500, 2 ** 31 - 1));
+    return () => clearTimeout(timer);
+  }, [endsAt]);
+  // Always mounted and empty until it has something to say, so the text is announced once, when it appears.
+  return (
+    <div className={shown === null ? undefined : "session-ends-banner"} role="status">
+      {shown !== null &&
+        `Your session ends at ${new Date(shown).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Save your work and sign in again.`}
+    </div>
+  );
+}
 export function AccountSessionProvider({
   children,
 }: {
@@ -73,6 +101,7 @@ export function AccountSessionProvider({
 }) {
   const [state, setState] = useState<AccountSession["state"]>("loading");
   const [account, setAccount] = useState<AccountSnapshot | null>(null);
+  const [endsAt, setEndsAt] = useState<number | null>(null);
   const serial = useRef(0),
     active = useRef(true),
     aborter = useRef<AbortController | null>(null),
@@ -81,6 +110,7 @@ export function AccountSessionProvider({
     confirmedFirebaseUid = useRef<string | null>(null),
     observedFirebaseUid = useRef<string | null>(null),
     firebaseAuth = useRef<{ currentUser: { uid: string } | null } | null>(null),
+    modeRef = useRef<AuthMode | null>(null),
     stateRef = useRef(state),
     accountRef = useRef<AccountSnapshot | null>(account);
   stateRef.current = state;
@@ -97,11 +127,13 @@ export function AccountSessionProvider({
     // Before Firebase loads, go by the cached uid; the sameUser check below re-checks the real one.
     let quiet =
       stateRef.current === "ready" &&
-      sameUser(
-        firebaseAuth.current
-          ? (firebaseAuth.current.currentUser?.uid ?? null)
-          : confirmedFirebaseUid.current,
-      );
+      (modeRef.current === "session-cookie"
+        ? !!accountRef.current?.user
+        : sameUser(
+            firebaseAuth.current
+              ? (firebaseAuth.current.currentUser?.uid ?? null)
+              : confirmedFirebaseUid.current,
+          ));
     if (!quiet) setState("loading");
     aborter.current?.abort();
     const controller = new AbortController();
@@ -109,6 +141,22 @@ export function AccountSessionProvider({
     const stale = () =>
       request !== serial.current || controller.signal.aborted;
     try {
+      const mode = await getAuthMode();
+      modeRef.current = mode;
+      if (!usesMirror(mode)) {
+        // Session-cookie mode: the cookie is the session, so there is no Firebase user to mirror or compare.
+        const next = await readAccount(controller.signal);
+        if (active.current && !stale()) {
+          // A key other than the one on screen is an account change: the workspace's own key check blocks it.
+          if (accountRef.current?.user && !sameKey(accountRef.current.sessionKey, next.sessionKey)) writeCache(null);
+          lastConfirmed.current = Date.now();
+          setEndsAt(sessionEndsAt(lastConfirmed.current, next.sessionEndsIn));
+          writeCache({ account: next, uid: next.sessionKey, at: lastConfirmed.current });
+          setAccount(next);
+          setState("ready");
+        }
+        return;
+      }
       const { getFirebaseClient, syncFirebaseSession } =
         await import("@/lib/firebase-client");
       const auth = await getFirebaseClient();
@@ -204,7 +252,22 @@ export function AccountSessionProvider({
     if (trusted) lastConfirmed.current = cached.at;
     else void refresh();
     let unsubscribe: (() => void) | undefined;
+    let stopListening: (() => void) | undefined;
     void (async () => {
+      const mode = await getAuthMode();
+      if (!active.current) return;
+      modeRef.current = mode;
+      if (!usesMirror(mode)) {
+        try {
+          deleteLegacyAuthStore(mode, localStorage, indexedDB);
+        } catch {
+          // Storage blocked: tried again on the next page.
+        }
+        // Other tabs only nudge: every tab re-reads /api/account and never writes.
+        stopListening = listenAuth(() => void refresh());
+        if (trusted) void refresh();
+        return;
+      }
       const { getFirebaseClient } = await import("@/lib/firebase-client");
       const auth = await getFirebaseClient();
       if (!auth || !active.current) return;
@@ -280,6 +343,7 @@ export function AccountSessionProvider({
       ++serial.current;
       aborter.current?.abort();
       unsubscribe?.();
+      stopListening?.();
       window.removeEventListener("aa-auth-changing", changing);
       window.removeEventListener("aa-auth-changed", changed);
       window.removeEventListener("aa-auth-error", failed);
@@ -292,6 +356,7 @@ export function AccountSessionProvider({
     <Context.Provider
       value={{ state, account, refresh, reportAccess }}
     >
+      <SessionEndsBanner endsAt={endsAt} />
       {children}
     </Context.Provider>
   );

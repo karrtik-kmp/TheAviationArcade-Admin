@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { AccessGate, AccountActions } from "@/components/AccessGate";
 import { requireArea } from "@/lib/access";
+import { holdsRole } from "@/lib/request/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,16 @@ export default async function AdminWorkspaceLayout({
               ? "Editor access is managed by the game backend, which is not connected to this website yet."
               : "Editor access couldn't be checked because the game backend didn't answer. Please try again in a moment."}
           </p>
+          <p>Signed in as {access.viewer.principal.displayName}.</p>
+        </AccessGate>
+      </AdminShell>
+    );
+  // D8: an admin whose email is not confirmed yet only needs to sign in again after confirming it.
+  if (access.kind === "denied" && !access.viewer.user.emailVerified && holdsRole(access.viewer.roles, "admin"))
+    return (
+      <AdminShell>
+        <AccessGate alert title="Sign in again to confirm your email" actions={<AccountActions />}>
+          <p>Your email address needs to be confirmed on a new sign-in. If you have just confirmed it, sign in again to continue.</p>
           <p>Signed in as {access.viewer.principal.displayName}.</p>
         </AccessGate>
       </AdminShell>

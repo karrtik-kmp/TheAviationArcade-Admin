@@ -749,6 +749,21 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     Java on this machine), real securetoken / firebase-admin. Check in A6: `createSessionCookie` at renewal with an
     `auth_time` days old (the plan assumes Firebase does not enforce 5 minutes there). Until A4 the client posts no
     refresh token, so `session-cookie` sign-in answers 400.
+  - **A4 done 2026-12-09 (client; mode read at run time from `/api/auth/config`).** `lib/auth-client-logic.ts` (pure
+    helpers), `lib/auth-mode.ts`, `lib/session-client.ts` (exchange, sign-out, BroadcastChannel `aa-admin-auth`),
+    `AccountSession` (session-cookie: `/api/account` only, `sessionKey` compare, D9 delete once, D13 banner at
+    ≤ 15 min), `AuthForm` (posts `refreshToken`, in-memory Firebase user signed out after the exchange, D8
+    `ActionCodeSettings`), sign-in `?verified=1` notice, D8 gate copy, `SignOutPage` by mode. id-token mode keeps the
+    mirror path. Checks: typecheck, `npm test` 545 pass, build, `build:node`; eslint adds nothing (6 old findings in
+    `AccountSession`/`SignOutPage`, same count before).
+  - Browser walk on the Auth emulator (Java from Android Studio's `jbr`), mock roles, no Backend:
+    - id-token (port 5187): `seedy@sites.test` signs in, the workspace loads, `firebaseLocalStorageDb` exists as
+      before; sign-out → guest.
+    - session-cookie (port 5186): sign-in exchanges the refresh token at the emulator's securetoken, mints the
+      session cookie with firebase-admin, the unsigned emulator cookie is accepted, the workspace loads as Local QA
+      Editor; no cookie readable from script; `firebaseLocalStorageDb` deleted; log `[auth] sign-in
+      outcome=signed-in code=session-only` (register unreachable: no Backend, as designed); sign-out → guest.
+    - Not walked: renewal, the banner, the gate copy, cross-tab (need a Backend with the refresh routes: A6).
 - [x] A3: move the desks off D1 onto the backend, per `docs/A3_PLAN.md`. A3.0 to A3.5 are done on `feat/a3-desks`
       (with the A3 fix wave, `docs/A3_FIX_WAVE.md`). Not pushed.
 - [x] **Done 2026-12-08 (T40, user's ruling: "cloudflare d1 export code can be removed").** Removed as listed below, plus

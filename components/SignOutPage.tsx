@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowClockwise, SignOut } from "@phosphor-icons/react";
-import { logoutFirebase } from "@/lib/firebase-client";
+import { getAuthMode } from "@/lib/auth-mode";
+import { logoutSessionCookie } from "@/lib/session-client";
 import { navigateTo } from "@/lib/paths";
 import { SiteLink } from "@/components/SiteLink";
 
@@ -12,7 +13,12 @@ export function SignOutPage() {
   const run = useCallback(async () => {
     setState("working");
     try {
-      if (!attempt.current) attempt.current = logoutFirebase();
+      // Session-cookie mode never loads the Firebase SDK: the server clears the cookies.
+      attempt.current ??= getAuthMode().then(async (mode) =>
+        mode === "session-cookie"
+          ? logoutSessionCookie()
+          : (await import("@/lib/firebase-client")).logoutFirebase(),
+      );
       await attempt.current;
       navigateTo("/admin/sign-in", { replace: true });
     } catch {
