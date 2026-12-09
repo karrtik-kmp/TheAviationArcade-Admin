@@ -35,9 +35,11 @@ let keys: Promise<RefreshKeys> | null = null;
 const refreshKeys = () => (keys ??= importRefreshKeys(new Uint8Array(readFileSync(setting("ADMIN_REFRESH_KEY_FILE")!))));
 const fetchFn = (url: string, init: RequestInit) => fetch(url, init);
 
+let internalKey: string | null = null;
 function internal() {
-  const key = readFileSync(setting("ADMIN_REFRESH_INTERNAL_KEY_FILE")!, "utf8").trim();
-  return internalClient(fetchFn, setting("GAME_API_INTERNAL_URL")!, key);
+  // Read once, like the refresh key: the proxy builds these deps for every request.
+  internalKey ??= readFileSync(setting("ADMIN_REFRESH_INTERNAL_KEY_FILE")!, "utf8").trim();
+  return internalClient(fetchFn, setting("GAME_API_INTERNAL_URL")!, internalKey);
 }
 
 function common(host: string) {
