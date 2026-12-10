@@ -67,6 +67,9 @@ async function admit(audience: Audience, request: Request, deps: RouteDeps): Pro
   if (principal.kind === "guest") throw new HttpError(401, "Sign in to continue.");
   if (principal.demo)
     throw new HttpError(403, "The shared demo account can only view sample content.", "DEMO_ACCOUNT");
+  // The roles read was rate limited: no privileges either way, but say so instead of "unavailable".
+  if (principal.roles.status === "unavailable" && principal.roles.retryAfter !== undefined)
+    throw new HttpError(429, "Too many requests. Wait a moment and try again.", "RATE_LIMITED", undefined, principal.roles.retryAfter);
   // Optional UI fence: reject an operation started under another account. It grants no access.
   const expected = request.headers.get("X-Account-Session");
   if (expected && expected !== principal.sessionKey)

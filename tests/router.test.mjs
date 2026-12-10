@@ -91,7 +91,7 @@ function harness({ backend = fakeBackend(), roles = backendRoles } = {}) {
       }),
       path.split("?")[0].split("/"),
     );
-    return { status: response.status, body: await response.json().catch(() => null) };
+    return { status: response.status, retryAfter: response.headers.get("Retry-After"), body: await response.json().catch(() => null) };
   }
   return { call, verifier };
 }
@@ -218,6 +218,14 @@ test("staff and photographer come only from active backend roles", async () => {
   assert.equal((await pending.call("GET", "admin/military", { as: "staff" })).status, 403, "a pending admin row grants nothing");
   const revoked = harness({ roles: { ...backendRoles, staff: [row("admin", "revoked")] } });
   assert.equal((await revoked.call("GET", "admin/military", { as: "staff" })).status, 403, "a revoked admin row grants nothing");
+});
+
+test("a rate-limited roles read is 429 with Retry-After, never as staff", async () => {
+  const { call } = harness({ roles: () => ({ status: "unavailable", retryAfter: 7 }) });
+  const res = await call("GET", "admin/military", { as: "staff" });
+  assert.deepEqual([res.status, res.body.code, res.retryAfter], [429, "RATE_LIMITED", "7"]);
+  const media = await call("GET", "media", { as: "photographer" });
+  assert.deepEqual([media.status, media.body.code], [429, "RATE_LIMITED"]);
 });
 
 test("unreadable roles fail closed with 503, never as staff", async () => {

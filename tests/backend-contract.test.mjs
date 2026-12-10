@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import { backendContract } from "../lib/errors.ts";
+import { BackendError } from "../lib/request/backend.ts";
 import { holdsRole, readOwnRoles } from "../lib/request/roles.ts";
 import { dispatch } from "../lib/request/router.ts";
 
@@ -31,6 +32,13 @@ test("a roles answer with an extra field still yields the admin role, and the fi
     assert.equal("grantedBy" in roles.roles[0], false);
   });
   assert.deepEqual(lines, []);
+});
+
+test("a 429 on the roles read is unavailable with retryAfter: no roles", async () => {
+  const limited = { getJson: async () => { throw new BackendError(429, "rate_limited", 12); } };
+  const roles = await readOwnRoles(limited);
+  assert.deepEqual(roles, { status: "unavailable", retryAfter: 12 });
+  assert.equal(holdsRole(roles, "admin"), false);
 });
 
 test("a roles answer missing a required field is unavailable (fail closed) and logged by path only", async () => {

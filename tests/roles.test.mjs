@@ -19,7 +19,7 @@ test("readOwnRoles keeps contract answers and turns every backend problem into n
   assert.deepEqual(await readOwnRoles(client({ roles: [{ ...row, extra: 1 }] })), { status: "ok", roles: [row] }, "extra key stripped");
   assert.deepEqual(await readOwnRoles(client({ roles: [{ ...row, role: "owner" }] })), { status: "unavailable" });
   assert.deepEqual(await readOwnRoles(client(new BackendNotConnected())), { status: "not-connected" });
-  assert.deepEqual(await readOwnRoles(client(new BackendError(429, "rate_limited"))), { status: "unavailable" });
+  assert.deepEqual(await readOwnRoles(client(new BackendError(429, "rate_limited"))), { status: "unavailable", retryAfter: 1 });
   await assert.rejects(readOwnRoles(client(new TypeError("bug"))), TypeError, "a programming error is not hidden");
 });
 
