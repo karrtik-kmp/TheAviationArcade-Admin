@@ -149,6 +149,8 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
                 ["Streak Miles cap per Round", n(s.streakMilesCap)],
                 ["First Class Pass multiplier", `×${s.firstClassMultiplier}`],
                 ["Pleasure Cruise cap per Round, on Status Points and on Miles each (before First Class)", n(s.pleasureCruiseCapPerRound)],
+                ["Perfect Trip bonus, Status Points (once per Trip, before First Class)", n(s.perfectTripBonusStatusPoints)],
+                ["Perfect Trip bonus, Miles (once per Trip, before First Class)", n(s.perfectTripBonusMiles)],
               ]}
             />
           </section>
@@ -219,7 +221,26 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
               items={[
                 ["Flights (Rounds) in one Trip", n(settings.trips.flightsPerTrip)],
                 ["Trips that earn one hint", n(settings.trips.tripsPerEarnedHint)],
+                ["Trips that earn one hint, First Class Pass member", n(settings.trips.tripsPerEarnedHintWithPass)],
                 ["Days of play that earn one hint", n(settings.trips.daysPerEarnedHint)],
+                ["Hints a First Class Pass member gets each new day", n(settings.trips.memberHintsPerDay)],
+              ]}
+            />
+          </section>
+
+          <section className="admin-panel" aria-labelledby={`${uid}-ads`}>
+            <div className="admin-panel-header">
+              <h2 id={`${uid}-ads`}>Rewarded videos</h2>
+            </div>
+            <Facts
+              items={[
+                ["Hints one rewarded video pays", n(settings.adRewards.hintsPerEvent)],
+                ["Most rewarded videos paid per day", n(settings.adRewards.hintsPerDay)],
+                ["Most rewarded videos paid in any 24 hours", n(settings.adRewards.maxPer24Hours)],
+                [
+                  "Last 24 hours: granted / capped / orphan",
+                  `${n(settings.adRewardEvents24h.granted)} / ${n(settings.adRewardEvents24h.capped)} / ${n(settings.adRewardEvents24h.orphan)}`,
+                ],
               ]}
             />
           </section>
