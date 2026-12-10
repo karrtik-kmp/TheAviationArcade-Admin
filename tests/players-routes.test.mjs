@@ -1,4 +1,4 @@
-// Player view (openapi 0.47.0): the parsers against the contract, the gate, what the routes send, and how failures come back.
+// Player view (openapi 0.53.0): the parsers against the contract, the gate, what the routes send, and how failures come back.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -24,7 +24,7 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the player parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.47.0\n/);
+  assert.match(yaml, /\n  version: 0.53.0\n/);
   assert.deepEqual(required(block("AdminPlayerRow")), keys(players.adminPlayerRowSchema));
   assert.deepEqual(required(block("AdminPlayerPage")), keys(players.adminPlayerPageSchema));
   assert.deepEqual(required(block("AdminPlayerAwards")), keys(players.adminPlayerAwardsSchema));

@@ -8,6 +8,7 @@
 import {
   AirplaneInFlight,
   AirplaneTilt,
+  ChatsCircle,
   ArrowRight,
   ChartLineUp,
   ClipboardText,
@@ -63,6 +64,7 @@ export const sectionIcons: Record<Section, Icon> = {
   Progression: ChartLineUp,
   FAQ: Question,
   "Aviation Community": Handshake,
+  Forum: ChatsCircle,
   Marketplace: ShoppingBag,
   "Website content": Globe,
 };

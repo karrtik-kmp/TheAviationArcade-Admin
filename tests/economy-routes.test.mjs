@@ -25,7 +25,7 @@ const requiredAt = (text, indent) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Economy parser lists the contract's keys and rank ladder", () => {
-  assert.match(yaml, /\n  version: 0.47.0\n/);
+  assert.match(yaml, /\n  version: 0.53.0\n/);
   const text = block("EconomySettings");
   assert.deepEqual(requiredAt(text, 6), keys(eco.economySettingsSchema));
   // Each nested group: the `required:` at 10 spaces, in contract order of appearance.
@@ -34,6 +34,8 @@ test("the Economy parser lists the contract's keys and rank ladder", () => {
     eco.economySettingsSchema.shape.scoring,
     eco.economySettingsSchema.shape.hints,
     eco.economySettingsSchema.shape.trips,
+    eco.economySettingsSchema.shape.adRewards,
+    eco.economySettingsSchema.shape.adRewardEvents24h,
     eco.economySettingsSchema.shape.dealing,
   ].map(keys);
   assert.deepEqual(groups, shapes);
@@ -50,6 +52,8 @@ const settings = (over = {}) => ({
     streakMilesCap: 50,
     firstClassMultiplier: 1.5,
     pleasureCruiseCapPerRound: 80,
+    perfectTripBonusStatusPoints: 200,
+    perfectTripBonusMiles: 100,
   },
   ranks: [
     { rank: "trainee", minStatusPoints: 0 },
@@ -59,7 +63,9 @@ const settings = (over = {}) => ({
     { rank: "chief-pilot", minStatusPoints: 400000 },
   ],
   hints: { starterHints: 3, hintsPerRound: 1, milesHintPackHints: 5, milesHintPackPriceMiles: 500 },
-  trips: { flightsPerTrip: 5, tripsPerEarnedHint: 3, daysPerEarnedHint: 7 },
+  trips: { flightsPerTrip: 5, tripsPerEarnedHint: 3, tripsPerEarnedHintWithPass: 2, daysPerEarnedHint: 7, memberHintsPerDay: 1 },
+  adRewards: { hintsPerEvent: 1, hintsPerDay: 5, maxPer24Hours: 8 },
+  adRewardEvents24h: { granted: 4, capped: 1, orphan: 0 },
   dealing: { maxFlightsAtOwnRank: 3, maxFlightsPerAirport: 2 },
   ...over,
 });

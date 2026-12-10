@@ -59,6 +59,8 @@ export const auditActions = [
   "marketplace_edit",
   "rank_grant",
   "pass_grant",
+  "forum_action",
+  "store_refund",
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 

@@ -33,12 +33,22 @@ export const economySettingsSchema = z.object({
     streakMilesCap: int,
     firstClassMultiplier: z.number(),
     pleasureCruiseCapPerRound: int,
+    perfectTripBonusStatusPoints: int,
+    perfectTripBonusMiles: int,
   }),
   ranks: z
     .array(z.object({ rank: z.enum(economyRankIds), minStatusPoints: int }))
     .refine((r) => r.length === economyRankIds.length && r.every((x, i) => x.rank === economyRankIds[i])),
   hints: z.object({ starterHints: int, hintsPerRound: int, milesHintPackHints: int, milesHintPackPriceMiles: int }),
-  trips: z.object({ flightsPerTrip: int, tripsPerEarnedHint: int, daysPerEarnedHint: int }),
+  trips: z.object({
+    flightsPerTrip: int,
+    tripsPerEarnedHint: int,
+    tripsPerEarnedHintWithPass: int,
+    daysPerEarnedHint: int,
+    memberHintsPerDay: int,
+  }),
+  adRewards: z.object({ hintsPerEvent: int, hintsPerDay: int, maxPer24Hours: int }),
+  adRewardEvents24h: z.object({ granted: int.min(0), capped: int.min(0), orphan: int.min(0) }),
   dealing: z.object({ maxFlightsAtOwnRank: int, maxFlightsPerAirport: int }),
 });
 export type EconomySettings = z.infer<typeof economySettingsSchema>;

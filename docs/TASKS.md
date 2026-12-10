@@ -710,6 +710,32 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
 6. **Josh:** content for the databases (airports, call signs, tails, runways), Aviation Community entries (Q17), Pass
    downloads (Q6), partner offers (Q19).
 
+- 2026-12-10: Forum moderation desk (T45, AD-COM-01; Backend 0.53.0 `99b54b7`, not on dev.api. yet). Contract vendored
+  at 0.53.0 (pins bumped in six route tests). Plan: `docs/FORUM_DESK_PLAN.md`; Backend brief
+  `forum-contract-0.53.0.md`; user rulings U-1…U-4 (2026-12-10).
+  - Drift 0.47 → 0.53 fixed: audit actions `forum_action`, `store_refund`; Economy settings gained the perfect-trip
+    bonus, `tripsPerEarnedHintWithPass`, `memberHintsPerDay`, `adRewards` and `adRewardEvents24h`, shown read-only.
+  - New: `lib/request/forum.ts`, `forum-routes.ts` (26 routes, one per admin operation, plus a server-side read of the
+    public `participationOpen`; mock roles 404 with no call; reasons, titles, bodies and names checked in NFC code
+    points before any call; `version_conflict`, every `forum_state_conflict` reason, `forum_text_invalid`, 429, 503,
+    502 mapped), `lib/forum-desk.ts`, `lib/forum-source.ts`, `components/ForumDesk.tsx` + `components/forum/*`: tabs
+    Topics, Approval queue, Reports, Members (T15 search), Appeals, Action log; counts from `/summary`. Every reason
+    field warns the member sees it word for word and it outlives account deletion. Report-reason labels marked
+    provisional (U-4). Participation shown as text only, no switch (U-3). All member text rendered as plain text.
+  - Checks: typecheck, `npm test` 568 pass, build. **Not walked**: needs 0.53.0 on `dev.api.`.
+- 2026-12-10: dev walk on `dev.admin.` (devadmin redeployed to `3d3d37f`, `/api/auth/config` says `id-token`).
+  - T15, read only: the search sends nothing at 2 characters and one request after the third; `a@b.com`, `ab`,
+    `x!yz` and another project's principal → 400 with the plain message; `kar` finds KARRTIK and KARRTIK159 (both
+    Guest); a full principal finds exactly that player; an unknown player's awards → 404 PLAYER_NOT_FOUND; opening
+    KARRTIK159 shows the pass, 4 Clipper Cards, Field Awards 2 of 28, and the rank and Pass grant forms. Finding: a
+    burst of 12 quick searches made the next one 503 ROLES_UNAVAILABLE (the roles read is rate limited and is
+    reported as "unavailable", not 429); it cleared within a minute.
+  - Plane of the Day writes (user's yes): a draft from `med-30` could not be scheduled ("licence needs a credit",
+    correct); `ed-2` from `med-29` with TEST content scheduled for 2026-12-31, then published for 2026-12-10 (the
+    public read showed it), then archived; `ed-1` archived. Public read empty again.
+  - Rank and Pass grants: not done. The only players found are guests (a Pass can't go to a guest) and the grant is
+    final; waiting for the user to name a test player.
+
 ## Next
 
 - [ ] **Firebase session cookies (user 2026-11-27, "update the admin with this too").** Plan:

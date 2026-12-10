@@ -3244,3 +3244,50 @@
     display: none;
   }
 }
+
+/* Forum desk: text from members is shown as plain text; line breaks inside a paragraph are kept, long words wrap. */
+.forum-text {
+  margin: 6px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.forum-empty,
+.forum-meta {
+  color: var(--muted);
+}
+.forum-meta {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.forum-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.forum-card {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.forum-card-head {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.forum-removal,
+.forum-quote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--line);
+}
+.forum-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+}
+.forum-topic-body {
+  margin: 8px 0;
+}

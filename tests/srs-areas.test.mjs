@@ -14,6 +14,7 @@ const desks = [
   "Users",
   "FAQ",
   "Aviation Community",
+  "Forum",
   "Marketplace",
   "Content sheets",
   "Game documents",

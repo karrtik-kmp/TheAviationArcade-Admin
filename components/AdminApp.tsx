@@ -40,6 +40,7 @@ import { MediaDesk } from "@/components/MediaDesk";
 import { FaqDesk } from "@/components/FaqDesk";
 import { createFaqSource } from "@/lib/faq-source";
 import { CommunityDesk } from "@/components/CommunityDesk";
+import { ForumDesk } from "@/components/ForumDesk";
 import { createCommunitySource } from "@/lib/community-source";
 import { StoreDesk } from "@/components/StoreDesk";
 import { UsersDesk } from "@/components/UsersDesk";
@@ -109,8 +110,8 @@ function urlWith(search: string) {
 
 function deskVisible(section: DeskSection, readOnly: boolean, manageRoles: boolean) {
   if (readOnly)
-    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Aviation Community", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
-  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Aviation Community", "Content sheets", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
+    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
+  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
 }
 const ranks = rankNames;
 
@@ -1111,6 +1112,9 @@ export function AdminApp({
                   )}
                   {section === "Aviation Community" && !readOnly && manageRoles && (
                     <CommunityDesk key={user.sessionKey} source={communitySource} readOnly={false} onBlocked={blockAccess} />
+                  )}
+                  {section === "Forum" && !readOnly && manageRoles && (
+                    <ForumDesk key={user.sessionKey} sessionKey={user.sessionKey} onBlocked={blockAccess} />
                   )}
                   {section === "Activity" && <ActivityDesk events={events} />}
                   {isPlanned(section) && (

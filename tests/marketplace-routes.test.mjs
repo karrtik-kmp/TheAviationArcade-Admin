@@ -27,7 +27,7 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Marketplace parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.47.0\n/);
+  assert.match(yaml, /\n  version: 0.53.0\n/);
   const product = [...required(block("MarketplaceProduct")), ...required(block("MarketplaceAdminProduct"))].sort();
   assert.deepEqual(product, keys(mkt.marketplaceProductSchema));
   assert.deepEqual(required(block("MarketplaceImportReport")), keys(mkt.marketplaceImportReportSchema).filter((k) => k !== "dryRun" && k !== "applied"));

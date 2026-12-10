@@ -13,6 +13,7 @@ import { auditRoutes } from "./audit-routes.ts";
 import { potdRoutes } from "./potd-routes.ts";
 import { faqRoutes } from "./faq-routes.ts";
 import { communityRoutes } from "./community-routes.ts";
+import { forumRoutes } from "./forum-routes.ts";
 import { storeRoutes } from "./store-routes.ts";
 import { storePurchaseRoutes } from "./store-purchase-routes.ts";
 import { marketplaceRoutes } from "./marketplace-routes.ts";
@@ -31,6 +32,7 @@ export const routes: Route[] = [
   ...potdRoutes,
   ...faqRoutes,
   ...communityRoutes,
+  ...forumRoutes,
   ...mediaRoutes,
   ...storeRoutes,
   ...storePurchaseRoutes,
