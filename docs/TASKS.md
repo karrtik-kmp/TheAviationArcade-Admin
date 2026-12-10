@@ -722,7 +722,10 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     Topics, Approval queue, Reports, Members (T15 search), Appeals, Action log; counts from `/summary`. Every reason
     field warns the member sees it word for word and it outlives account deletion. Report-reason labels marked
     provisional (U-4). Participation shown as text only, no switch (U-3). All member text rendered as plain text.
-  - Checks: typecheck, `npm test` 568 pass, build. **Not walked**: needs 0.53.0 on `dev.api.`.
+  - Checks: typecheck, `npm test` 568 pass, build.
+  - Dev walk 2026-12-10, read only (devadmin at `4e2922b`, dev.api. 0.53.0): all 8 desk reads 200 (topics, categories,
+    summary, participation, queue, reports, appeals, actions); the 4 client categories listed in order; "Member
+    participation is off" shown; every count 0, every list empty; Members tab shows the T15 search. No writes.
 - 2026-12-10: dev walk on `dev.admin.` (devadmin redeployed to `3d3d37f`, `/api/auth/config` says `id-token`).
   - T15, read only: the search sends nothing at 2 characters and one request after the third; `a@b.com`, `ab`,
     `x!yz` and another project's principal → 400 with the plain message; `kar` finds KARRTIK and KARRTIK159 (both
