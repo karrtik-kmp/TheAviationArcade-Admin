@@ -726,6 +726,9 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - Dev walk 2026-12-10, read only (devadmin at `4e2922b`, dev.api. 0.53.0): all 8 desk reads 200 (topics, categories,
     summary, participation, queue, reports, appeals, actions); the 4 client categories listed in order; "Member
     participation is off" shown; every count 0, every list empty; Members tab shows the T15 search. No writes.
+  - Topic writes (user's yes): created topic 1 `game-feedback-help/test-walk-topic` (TEST), edited its title, locked,
+    unlocked and hid it, each with a TEST reason; each shows in the Action log with the reason and details. Public
+    read: the category lists no topics and the topic answers 404. It stays on dev hidden (no delete in the API).
 - 2026-12-10: dev walk on `dev.admin.` (devadmin redeployed to `3d3d37f`, `/api/auth/config` says `id-token`).
   - T15, read only: the search sends nothing at 2 characters and one request after the third; `a@b.com`, `ab`,
     `x!yz` and another project's principal → 400 with the plain message; `kar` finds KARRTIK and KARRTIK159 (both
