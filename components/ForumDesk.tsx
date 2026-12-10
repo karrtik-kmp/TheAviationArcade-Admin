@@ -67,7 +67,7 @@ export function ForumDesk({ sessionKey, onBlocked }: { sessionKey: string; onBlo
   ];
 
   return (
-    <div>
+    <div className="forum-desk">
       <div className="admin-heading">
         <div>
           <p className="eyebrow">WEBSITE</p>

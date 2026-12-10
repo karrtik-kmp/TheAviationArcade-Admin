@@ -3286,7 +3286,40 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 8px 0;
+}
+.forum-filters > * {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+/* .admin-panel has no padding of its own: inside a Forum panel, everything below the header sits on the header's 20px
+   lines with one gap between blocks. A table panel keeps its table edge to edge. */
+.forum-desk .admin-panel:not(.admin-table-wrap) {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 20px;
+}
+.forum-desk .admin-panel:not(.admin-table-wrap) > :not(.admin-panel-header) {
+  min-width: 0;
+  margin: 0 20px;
+}
+/* A list footer holding only its empty live region (kept in the page for screen readers) takes no space and no gap. */
+.forum-desk .admin-panel > :empty {
+  display: none;
+}
+.forum-desk .store-view-intro:empty {
+  margin: 0;
+}
+.forum-desk .admin-panel > div:has(> p:empty:only-child) {
+  margin-top: -16px;
+}
+.forum-desk .admin-panel-header {
+  flex-wrap: wrap;
+}
+.forum-desk .admin-actions {
+  margin-top: 10px;
+}
+.forum-card-head .store-id {
+  word-break: break-all;
 }
 .forum-topic-body {
   margin: 8px 0;

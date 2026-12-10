@@ -729,6 +729,11 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - Topic writes (user's yes): created topic 1 `game-feedback-help/test-walk-topic` (TEST), edited its title, locked,
     unlocked and hid it, each with a TEST reason; each shows in the Action log with the reason and details. Public
     read: the category lists no topics and the topic answers 404. It stays on dev hidden (no delete in the API).
+  - Padding fix (user report, 2026-12-10): Forum panels had no inner padding (`.admin-panel` sets none), so filters,
+    selects and cards sat on the panel edge and the slug ran past it. Now every block sits on the header's 20px lines
+    with a 16px gap, filters wrap (one row at 1280, stacked at 375), slugs in topic cards wrap, an empty list footer
+    adds no gap. Previewed on dev.admin. by injecting the CSS; equal 20px edges at 544, 1280 and 375. The earlier
+    padding fix `0fa3237` (Plane of the Day) was already deployed; the Forum desk never had one.
 - 2026-12-10: dev walk on `dev.admin.` (devadmin redeployed to `3d3d37f`, `/api/auth/config` says `id-token`).
   - T15, read only: the search sends nothing at 2 characters and one request after the third; `a@b.com`, `ab`,
     `x!yz` and another project's principal → 400 with the plain message; `kar` finds KARRTIK and KARRTIK159 (both
