@@ -1,5 +1,5 @@
 // The Plane of the Day desk on the game backend (A3.3): contract checks of the parsers, the routes' gate, what they send,
-// how a refusal comes back, and the desk's browser rules. The backend is a fake that records each call.
+// how a refusal comes back, and the desk's browser rules, including the aircraft/gallery fields openapi 0.56.0 plans (T47). The backend is a fake that records each call.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -9,7 +9,20 @@ import { potdRoutes } from "../lib/request/potd-routes.ts";
 import { resolvePrincipal } from "../lib/request/principal.ts";
 import { dispatch } from "../lib/request/router.ts";
 import { routes } from "../lib/request/routes.ts";
-import { comparePotd, formOf, isDirty, photosInUse, potdErrors, saveBody, storedLength } from "../lib/potd-desk.ts";
+import {
+  aircraftTextError,
+  comparePotd,
+  formOf,
+  galleryErrors,
+  galleryFormOf,
+  galleryPatch,
+  hasGallery,
+  isDirty,
+  photosInUse,
+  potdErrors,
+  saveBody,
+  storedLength,
+} from "../lib/potd-desk.ts";
 
 // ===== Contract tests =====
 
@@ -30,7 +43,15 @@ const keys = (schema) => Object.keys(schema.shape).sort();
 const properties = (text) => [...text.matchAll(/\n {8}([A-Za-z]+):/g)].map((m) => m[1]).sort();
 
 test("the Plane of the Day parsers list the contract's keys and values", () => {
-  assert.deepEqual(list(block("EditorialItem"), "required"), keys(potd.potdItemSchema));
+  // The T47 keys are PLANNED (0.56.0): optional in the parser, listed under x-planned-properties, not under required.
+  const planned = properties(block("EditorialItem").split("x-planned-properties:")[1]);
+  assert.deepEqual(planned, ["featured", "galleryOrder", "manufacturer", "model", "submissionAircraft", "variant"]);
+  assert.deepEqual(
+    keys(potd.potdItemSchema).filter((key) => !planned.includes(key)),
+    list(block("EditorialItem"), "required"),
+  );
+  for (const key of planned) assert.ok(potd.potdItemSchema.shape[key].isOptional(), `${key} is optional`);
+  assert.deepEqual(properties(block("EditorialPatchRequest")), keys(potd.potdPatchRequestSchema._def.schema));
   assert.deepEqual(list(block("EditorialData"), "required"), keys(potd.potdDataSchema));
   assert.deepEqual(list(block("EditorialItemList"), "required"), keys(potd.potdItemListSchema));
   assert.deepEqual(list(block("EditorialCreated"), "required"), keys(potd.potdCreatedSchema));
@@ -120,7 +141,7 @@ function harness({ reply = () => ({}), roles = { status: "ok", roles: [adminRow]
 const saveRequest = (over = {}) => ({ version: 1, status: "draft", data: data(), dateKey: null, ...over });
 
 test("the Plane of the Day routes are staff routes, and every write is marked as a mutation", () => {
-  assert.equal(potdRoutes.length, 3);
+  assert.equal(potdRoutes.length, 4);
   for (const r of potdRoutes) {
     assert.equal(r.audience, "staff", r.path);
     assert.equal(!!r.mutation, r.method !== "GET", r.path);
@@ -133,6 +154,7 @@ test("with mock roles every Plane of the Day route says why and makes no backend
     ["GET", "admin/plane-of-the-day"],
     ["POST", "admin/plane-of-the-day", { mediaId: "med-7" }],
     ["PUT", "admin/plane-of-the-day/ed-4", saveRequest()],
+    ["PATCH", "admin/plane-of-the-day/ed-4", { version: 1, featured: true }],
   ]) {
     const res = await mock.call(method, path, body);
     assert.deepEqual([res.status, res.body.code], [404, "POTD_UNAVAILABLE"], `${method} ${path}`);
@@ -248,7 +270,91 @@ test("an over-long text goes to the backend, whose 422 names the field; more tha
   assert.equal(calls.length, 1);
 });
 
+const planned = (over = {}) => ({
+  manufacturer: "Boeing",
+  model: null,
+  variant: null,
+  featured: true,
+  galleryOrder: 3,
+  submissionAircraft: { manufacturer: "Boeing", model: "747", variant: null },
+  ...over,
+});
+
+test("an item parses without the planned T47 keys and with them", async () => {
+  const without = harness({ reply: () => ({ items: [item()] }) });
+  const a = await without.call("GET", "admin/plane-of-the-day");
+  assert.equal(a.status, 200);
+  assert.equal(a.body.items[0].featured, undefined);
+  const withKeys = harness({ reply: () => ({ items: [item(planned())] }) });
+  const b = await withKeys.call("GET", "admin/plane-of-the-day");
+  assert.deepEqual([b.status, b.body.items[0].manufacturer, b.body.items[0].galleryOrder, b.body.items[0].submissionAircraft.model], [200, "Boeing", 3, "747"]);
+  for (const bad of [planned({ galleryOrder: 0 }), planned({ featured: "yes" }), planned({ model: "" })]) {
+    const off = harness({ reply: () => ({ items: [item(bad)] }) });
+    assert.equal((await off.call("GET", "admin/plane-of-the-day")).body.code, "BACKEND_CONTRACT", JSON.stringify(bad));
+  }
+});
+
+test("the aircraft and gallery PATCH sends exactly the body; a bad body or id never leaves", async () => {
+  const body = { version: 2, manufacturer: null, model: "737", featured: true, galleryOrder: null };
+  const { call, calls } = harness({ reply: () => ({ changed: true, item: item(planned({ version: 3 })) }) });
+  const res = await call("PATCH", "admin/plane-of-the-day/ed-1", body);
+  assert.deepEqual([res.status, res.body.item.version], [200, 3]);
+  assert.deepEqual(calls, [{ method: "PATCH", path: `${base}/items/ed-1`, body }]);
+  for (const bad of [{ version: 2 }, { version: 2, extra: 1 }, { version: 0, featured: true }, { version: 2, featured: null }, { version: 2, galleryOrder: 1.5 }, { featured: true }])
+    assert.equal((await call("PATCH", "admin/plane-of-the-day/ed-1", bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await call("PATCH", "admin/plane-of-the-day/ed-0", body)).status, 404);
+  assert.equal(calls.length, 1);
+});
+
+test("PATCH refusals: not built yet, conflict, and the backend's reasons", async () => {
+  const body = { version: 2, galleryOrder: 20000 };
+  const reasons = ["galleryOrder must be at most 10000."];
+  for (const [error, status, code] of [
+    [new BackendError(404, "not_found"), 404, "GALLERY_UNAVAILABLE"],
+    [new BackendError(409, "version_conflict"), 409, "VERSION_CONFLICT"],
+    [new BackendError(422, "content_invalid", undefined, reasons), 422, "CONTENT_INVALID"],
+  ]) {
+    const { call } = harness({
+      reply: () => {
+        throw error;
+      },
+    });
+    const res = await call("PATCH", "admin/plane-of-the-day/ed-1", body);
+    assert.deepEqual([res.status, res.body.code], [status, code]);
+    if (status === 422) assert.deepEqual([res.body.error, res.body.errors], ["The game backend refused these settings.", reasons]);
+  }
+});
+
 // ===== The desk's browser rules =====
+
+test("the planned fields: form, errors, patch of only what changed", () => {
+  assert.equal(hasGallery(item()), false);
+  assert.equal(hasGallery(item(planned())), true);
+  assert.equal(hasGallery(item(planned({ featured: undefined }))), false);
+  const stored = item(planned());
+  const form = galleryFormOf(stored);
+  assert.deepEqual(form.manufacturer, { mode: "override", text: "Boeing" });
+  assert.deepEqual(form.model, { mode: "follow", text: "" });
+  assert.deepEqual([form.featured, form.galleryOrder], [true, "3"]);
+  assert.deepEqual(galleryPatch(stored, form), {});
+  assert.deepEqual(galleryPatch(stored, { ...form, manufacturer: { mode: "follow", text: "Boeing" }, model: { mode: "override", text: "  737 " }, featured: false, galleryOrder: "" }), {
+    manufacturer: null,
+    model: "737",
+    featured: false,
+    galleryOrder: null,
+  });
+  assert.deepEqual(galleryErrors(form), []);
+  assert.equal(galleryErrors({ ...form, variant: { mode: "override", text: "  " } }).length, 1);
+  assert.equal(galleryErrors({ ...form, variant: { mode: "follow", text: "  " } }).length, 0, "follow ignores the text");
+  for (const order of ["0", "10001", "1.5", "-2", "abc"]) assert.equal(galleryErrors({ ...form, galleryOrder: order }).length, 1, order);
+  assert.deepEqual(galleryErrors({ ...form, galleryOrder: "10000" }), []);
+  assert.equal(aircraftTextError("Model", "737"), null);
+  assert.equal(aircraftTextError("Model", "\u{1D538}".repeat(100)), null);
+  assert.match(aircraftTextError("Model", "a".repeat(101)), /Model/);
+  assert.match(aircraftTextError("Model", "a\u0007b"), /control/);
+  assert.match(aircraftTextError("Model", "a\u007fb"), /control/);
+  assert.match(aircraftTextError("Model", "a\u0085b"), /control/);
+});
 
 const live = (over = {}) =>
   formOf(

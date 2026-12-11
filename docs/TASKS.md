@@ -760,6 +760,20 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     needs backend roles, so it renders only on `dev.admin.` after a redeploy; a phone-width check and a real upload are
     still to do there (an upload is a write and needs the user's yes).
   - Open for Josh: the v1 rights options speak as the uploader; confirm that wording for staff uploads.
+- 2026-12-11: PotD aircraft overrides, featured and gallery order (T48b; Backend T47 PLANNED contract, API 0.56.0,
+  Backend `c1fba5d`). Contract vendored byte-identical at 0.56.0 (pins bumped in seven route tests; `tests/media.test.mjs`
+  ignores `MediaEditRequest`'s planned keys). User ruling 12-11: the entry's `manufacturer`/`model`/`variant` are staff
+  overrides, null follows the submission.
+  - Item parser reads the six planned keys as optional. New Admin route `PATCH /api/admin/plane-of-the-day/:id`
+    (strict body, at least one of the five) to `PATCH /v1/admin/editorial/plane-of-the-day/items/{id}`; 404 is
+    `GALLERY_UNAVAILABLE` ("not offered yet, or removed"), 409 version conflict, 422 keeps the reasons.
+  - PotD editor: an "Aircraft and gallery" panel with its own save and undo. Each aircraft field is "Follow the
+    photographer: <submission value>" or "Use staff text" (no blank option); Featured checkbox; gallery order 1–10000
+    or empty. Sends only the changed keys. Same draft key as the PUT, so the base version advances and a later PUT is
+    not stale; a conflict reloads and resends nothing. Until the backend sends the fields the panel shows a note only.
+  - Not built: aircraft fields on the Media desk (owner-only PATCH; staff never edit others' photos there).
+  - Checks: typecheck, `npm test` 576 pass, build. **Not walked**: the backend answers the PATCH 404 and sends none of
+    the fields until T47 is built (migration 0049), so the panel shows only its note on dev today.
 
 ## Next
 

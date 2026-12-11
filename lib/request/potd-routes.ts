@@ -4,7 +4,8 @@
  * with a `dateKey`), through the game backend with their own Firebase ID token. A save is optimistic on the item
  * version; a conflict is never retried or resent with another version. The backend's reasons (`errors[]`) are passed on
  * as given. Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404 POTD_UNAVAILABLE and no backend
- * call is made. Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
+ * call is made. openapi 0.56.0 plans (T47) a PATCH for aircraft overrides, featured and gallery order: it is 404 on the
+ * backend until built, which says so (GALLERY_UNAVAILABLE). Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
  */
 import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
@@ -17,13 +18,14 @@ import {
   potdErrorCodes as codes,
   potdIdPattern,
   potdItemListSchema,
+  potdPatchRequestSchema,
   potdSaveRequestSchema,
 } from "./potd.ts";
 import { route, type RouteContext } from "./router.ts";
 import type { ZodType, ZodTypeDef } from "zod";
 
 type Ctx = RouteContext<"member">;
-type Step = "read" | "create" | "save";
+type Step = "read" | "create" | "save" | "patch";
 
 const base = `/v1/admin/editorial/${potdBackendKind}`;
 const notConnected = () =>
@@ -58,19 +60,29 @@ export function potdFailure(error: unknown, step: Step): never {
     if (status === 401) throw new HttpError(401, "Your sign-in has expired. Sign in again.", codes.SIGNED_OUT);
     if (status === 403)
       throw new HttpError(403, "The game backend refused this. It needs an active admin role and a verified email.", codes.FORBIDDEN);
+    if (status === 404 && step === "patch")
+      throw new HttpError(
+        404,
+        "The game backend does not offer these Plane of the Day settings yet, or the item was removed. Reload the list.",
+        codes.GALLERY_UNAVAILABLE,
+      );
     if (status === 404)
       throw step === "read" || step === "create"
         ? new HttpError(404, "The game backend does not offer the Plane of the Day desk. It needs API 0.23.0 or later.", codes.NOT_FOUND)
         : notFound();
-    // Only a save is versioned (contract: 409 `version_conflict`); anything else is off the contract.
-    if (status === 409 && step === "save") throw new HttpError(409, "Someone changed this Plane of the Day item first.", codes.VERSION_CONFLICT);
+    // Only a save or a patch is versioned (contract: 409 `version_conflict`); anything else is off the contract.
+    if (status === 409 && (step === "save" || step === "patch")) throw new HttpError(409, "Someone changed this Plane of the Day item first.", codes.VERSION_CONFLICT);
     if (status === 413 && step !== "read") throw new HttpError(413, "That request is too large.", codes.TOO_LARGE);
     if (status === 422 && code === "content_invalid" && step !== "read") {
       // `EditorialInvalid`: every reason in `errors`, and `error.message` repeats them.
       const reasons = errors.length ? errors : detail ? [detail] : undefined;
       throw new HttpError(
         422,
-        step === "create" ? "This photo cannot be used for Plane of the Day yet." : "The game backend refused this save.",
+        step === "create"
+          ? "This photo cannot be used for Plane of the Day yet."
+          : step === "patch"
+            ? "The game backend refused these settings."
+            : "The game backend refused this save.",
         codes.CONTENT_INVALID,
         reasons,
       );
@@ -123,8 +135,17 @@ async function save(ctx: Ctx) {
   return respond(await viaBackend(potdChangeSchema, "save", () => ctx.backend(ctx.principal.bearer).send("PUT", `${base}/items/${id}`, body)));
 }
 
+async function patch(ctx: Ctx) {
+  gate(ctx);
+  const { id } = ctx.params;
+  if (!potdIdPattern.test(id)) throw notFound();
+  const body = await parsedBody(ctx, potdPatchRequestSchema, "Change at least one of the aircraft, featured or gallery order settings.");
+  return respond(await viaBackend(potdChangeSchema, "patch", () => ctx.backend(ctx.principal.bearer).send("PATCH", `${base}/items/${id}`, body)));
+}
+
 export const potdRoutes = [
   route({ method: "GET", path: "admin/plane-of-the-day", audience: "staff", run: list }),
   route({ method: "POST", path: "admin/plane-of-the-day", audience: "staff", mutation: true, run: create }),
   route({ method: "PUT", path: "admin/plane-of-the-day/:id", audience: "staff", mutation: true, run: save }),
+  route({ method: "PATCH", path: "admin/plane-of-the-day/:id", audience: "staff", mutation: true, run: patch }),
 ];

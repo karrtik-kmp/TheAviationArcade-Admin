@@ -1,7 +1,8 @@
 /**
  * The Plane of the Day desk's browser rules (A3.3): the backend's editorial items of kind `plane-of-the-day`. The
  * pre-checks mirror the save route's rules (openapi `saveEditorialItem`) in plain words; the backend checks again and is
- * the authority, including the photo rule (published, not demo-owned, with a licence credit). No zod.
+ * the authority, including the photo rule (published, not demo-owned, with a licence credit). No zod. The aircraft,
+ * featured and gallery-order helpers cover the fields openapi 0.56.0 PLANS (T47); they stay off until the backend sends them.
  */
 import { ranks } from "./catalog.ts";
 import type { PotdData, PotdItem, PotdStatus } from "./request/potd.ts";
@@ -87,6 +88,79 @@ export function potdErrors(form: PotdForm, waiver: { devDemoWaiver?: boolean } =
     if (!dateKey) errors.push("Choose the date it runs.");
   }
   return errors;
+}
+
+export const aircraftKeys = ["manufacturer", "model", "variant"] as const;
+export type AircraftKey = (typeof aircraftKeys)[number];
+export const galleryOrderMax = 10000;
+
+/** What the editor holds for the planned fields (openapi 0.56.0, T47): "follow" sends null, "override" sends the text. */
+export type GalleryForm = {
+  manufacturer: { mode: "follow" | "override"; text: string };
+  model: { mode: "follow" | "override"; text: string };
+  variant: { mode: "follow" | "override"; text: string };
+  featured: boolean;
+  galleryOrder: string;
+};
+
+/** True only when the backend sent all six planned keys; until it is built none is present. */
+export function hasGallery(item: PotdItem): boolean {
+  return (
+    item.manufacturer !== undefined &&
+    item.model !== undefined &&
+    item.variant !== undefined &&
+    item.featured !== undefined &&
+    item.galleryOrder !== undefined &&
+    item.submissionAircraft !== undefined
+  );
+}
+
+export function galleryFormOf(item: PotdItem): GalleryForm {
+  const field = (key: AircraftKey) => ({ mode: item[key] == null ? ("follow" as const) : ("override" as const), text: item[key] ?? "" });
+  return {
+    manufacturer: field("manufacturer"),
+    model: field("model"),
+    variant: field("variant"),
+    featured: item.featured ?? false,
+    galleryOrder: item.galleryOrder == null ? "" : String(item.galleryOrder),
+  };
+}
+
+/** The backend's AircraftText rule: 1 to 100 code points once trimmed, no control characters. Null when fine. */
+export function aircraftTextError(label: string, value: string): string | null {
+  const text = value.trim();
+  const n = [...text].length;
+  if (n < 1 || n > 100) return `${label} must be 1 to 100 characters.`;
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(text)) return `${label} cannot contain control characters.`;
+  return null;
+}
+
+const aircraftLabels: Record<AircraftKey, string> = { manufacturer: "Manufacturer", model: "Model", variant: "Variant" };
+
+export function galleryErrors(form: GalleryForm): string[] {
+  const errors: string[] = [];
+  for (const key of aircraftKeys) {
+    if (form[key].mode !== "override") continue;
+    const problem = aircraftTextError(`${aircraftLabels[key]} (staff text)`, form[key].text);
+    if (problem) errors.push(problem);
+  }
+  const order = form.galleryOrder.trim();
+  if (order !== "" && !(/^\d+$/.test(order) && Number(order) >= 1 && Number(order) <= galleryOrderMax))
+    errors.push(`Gallery order must be a whole number from 1 to ${galleryOrderMax}, or empty.`);
+  return errors;
+}
+
+/** Only the keys that differ from the item: follow is null, staff text is trimmed, an empty order is null. */
+export function galleryPatch(item: PotdItem, form: GalleryForm): Record<string, string | number | boolean | null> {
+  const patch: Record<string, string | number | boolean | null> = {};
+  for (const key of aircraftKeys) {
+    const next = form[key].mode === "follow" ? null : form[key].text.trim();
+    if (next !== (item[key] ?? null)) patch[key] = next;
+  }
+  if (form.featured !== (item.featured ?? false)) patch.featured = form.featured;
+  const order = form.galleryOrder.trim() === "" ? null : Number(form.galleryOrder);
+  if (order !== (item.galleryOrder ?? null)) patch.galleryOrder = order;
+  return patch;
 }
 
 /** Scheduled and published items by date (soonest first), then drafts and archived items, most recently updated first. */

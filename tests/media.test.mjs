@@ -90,7 +90,8 @@ test("media schemas list the contract's required keys", () => {
   assert.ok(editBlock.includes("- required: [licence]") && editBlock.includes("- required: [description]"));
   const editKeys = ["airport", "description", "fullName", "instagram", "licence", "note", "publicLink", "revision", "title"];
   assert.deepEqual(Object.keys(media.mediaEditRequestObject.shape).sort(), editKeys);
-  assert.deepEqual(propertyNames(editBlock).sort(), editKeys);
+  // 0.56.0 plans manufacturer/model/variant here under x-planned-properties (owner only; not built in the Admin).
+  assert.deepEqual(propertyNames(editBlock.split("x-planned-properties:")[0]).sort(), editKeys);
   // 0.29.0: MediaRightsRequest is a union by statement. The Admin sends only the v1 branch (v2 moves are the
   // photographer's own, from the website), so its schema is that branch exactly.
   const rightsBlock = block("MediaRightsRequest");

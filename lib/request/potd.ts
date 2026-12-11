@@ -4,6 +4,7 @@
  * create) and holds only what staff typed; scheduling is `status: "scheduled"` with a `dateKey`. The Admin's kind is
  * `potd`; it becomes the backend's `plane-of-the-day` here, at the edge, and nowhere else. Server side only: the browser
  * imports types from here, never these schemas. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only.
+ * openapi 0.56.0 PLANS (T47) aircraft overrides, `featured`, `galleryOrder` and `submissionAircraft` on the item, and a PATCH for them: read as optional here.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -31,6 +32,8 @@ export const potdErrorCodes = {
   CONTENT_INVALID: "CONTENT_INVALID",
   TOO_LARGE: "TOO_LARGE",
   RATE_LIMITED: "RATE_LIMITED",
+  /** The aircraft/gallery PATCH answers 404 until the backend builds it (0.56.0 plans it). */
+  GALLERY_UNAVAILABLE: "GALLERY_UNAVAILABLE",
 } as const;
 
 export const potdStatuses = ["draft", "scheduled", "published", "archived"] as const;
@@ -47,6 +50,8 @@ const isoDate = z.string().datetime({ offset: true });
 const version = z.number().int().min(1).max(2147483647);
 const mediaId = z.string().regex(mediaIdPattern);
 const dateKey = z.string().regex(dateKeyPattern);
+/** `AircraftText` read back: the backend bounds it to 1..100 code points. */
+const aircraftText = z.string().refine((value) => [...value].length >= 1 && [...value].length <= 100).nullable();
 
 /** openapi `EditorialData`: every key, as staff typed it. There is no `imageUrl`: the image is the linked photo's. */
 export const potdDataSchema = z
@@ -93,6 +98,13 @@ export const potdItemSchema = z
     data: potdDataSchema,
     createdAt: isoDate,
     updatedAt: isoDate,
+    // Planned in 0.56.0 (T47): absent on a backend that has not built them, all present once it has.
+    manufacturer: aircraftText.optional(),
+    model: aircraftText.optional(),
+    variant: aircraftText.optional(),
+    featured: z.boolean().optional(),
+    galleryOrder: z.number().int().min(1).max(10000).nullable().optional(),
+    submissionAircraft: z.object({ manufacturer: z.string().nullable(), model: z.string().nullable(), variant: z.string().nullable() }).optional(),
   });
 export type PotdItem = z.infer<typeof potdItemSchema>;
 
@@ -112,3 +124,19 @@ export const potdCreateRequestSchema = z.object({ mediaId, data: potdDataRequest
 export const potdSaveRequestSchema = z
   .object({ version, status: z.enum(potdStatuses), data: potdDataRequestSchema, dateKey: dateKey.nullable().optional() })
   .strict();
+
+/**
+ * openapi `EditorialPatchRequest` (planned, 0.56.0): version plus at least one of the five fields. Absent keeps, null
+ * clears (not `featured`). Lengths and the range are the backend's 422, so plain strings and any integer pass here.
+ */
+export const potdPatchRequestSchema = z
+  .object({
+    version,
+    manufacturer: typed.nullable().optional(),
+    model: typed.nullable().optional(),
+    variant: typed.nullable().optional(),
+    featured: z.boolean().optional(),
+    galleryOrder: z.number().int().nullable().optional(),
+  })
+  .strict()
+  .refine((body) => ["manufacturer", "model", "variant", "featured", "galleryOrder"].some((key) => key in body));

@@ -592,6 +592,44 @@ export function AdminApp({
     }
   }
 
+  /** Saves the planned aircraft/gallery fields (API 0.56.0, T47). Same draft key as the save, so the base version advances. */
+  async function patchPotd(item: PotdItem, patch: Record<string, unknown>): Promise<PotdItem | null> {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const outcome = await drafts.save(
+        `potd:${item.id}`,
+        "PATCH",
+        `/api/admin/plane-of-the-day/${encodeURIComponent(item.id)}`,
+        patch,
+        (body) => (body.item as PotdItem | undefined)?.version,
+      );
+      if (outcome.kind !== "ok") {
+        if (outcome.kind !== "conflict") {
+          failed(outcome);
+          return null;
+        }
+        setNotice({
+          kind: "error",
+          text: `${outcome.message} Your settings have been kept and the list reloaded. Select the item again to load its latest version; that replaces your unsaved changes.`,
+        });
+        void reloadDesk("/api/admin/plane-of-the-day", "Plane of the Day", potdReloads, applyPotd).then(
+          (problem) => problem && setNotice({ kind: "error", text: `${outcome.message} ${problem}` }),
+        );
+        return null;
+      }
+      const updated = outcome.body.item as PotdItem;
+      setPotd((previous) => previous.map((each) => (each.id === updated.id ? updated : each)));
+      setNotice({
+        kind: "success",
+        text: outcome.body.changed === false ? "Nothing changed, so nothing was saved." : `${updated.id}: aircraft and gallery settings saved.`,
+      });
+      return updated;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   /** What the Submissions desk offers once a photo is published there. */
   function photoActions(item: { id: string }) {
     return (
@@ -1046,6 +1084,7 @@ export function AdminApp({
                       devDemoWaiver={devDemoWaiver}
                       onOpen={openPotd}
                       onSave={savePotd}
+                      onPatch={patchPotd}
                       onCreate={createPotd}
                       onBlocked={blockAccess}
                       onOpenMedia={manageRoles ? () => showSection("Media") : undefined}

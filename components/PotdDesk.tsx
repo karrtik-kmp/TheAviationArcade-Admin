@@ -1,20 +1,27 @@
 "use client";
 
-import { Button, Input, MessageBar, MessageBarBody, Textarea } from "@fluentui/react-components";
+import { Button, Checkbox, Field, Input, MessageBar, MessageBarBody, Radio, RadioGroup, Textarea } from "@fluentui/react-components";
 import { ArrowLeft, ImageSquare, Target } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
 import { LinkedPhoto, usePublishedPhotos } from "@/components/PhotoLink";
 import { ranks } from "@/lib/catalog";
 import { factualSourceText } from "@/lib/dev-waiver";
 import {
+  aircraftKeys,
   archiveOf,
   comparePotd,
   formOf,
+  galleryErrors,
+  galleryFormOf,
+  galleryOrderMax,
+  galleryPatch,
+  hasGallery,
   isDirty,
   photosInUse,
   potdErrors,
   potdFieldLabels,
   potdStatusLabel,
+  type GalleryForm,
   type PotdData,
   type PotdForm,
   type PotdItem,
@@ -28,6 +35,7 @@ const statusClass: Record<PotdStatus, string> = {
   published: "status-published",
   archived: "status-archived",
 };
+const aircraftNames = { manufacturer: "Manufacturer", model: "Model", variant: "Variant" } as const;
 type TextKey = keyof typeof potdFieldLabels;
 const textFields: { key: TextKey; label: string; long?: boolean; hint?: string }[] = [
   { key: "title", label: potdFieldLabels.title },
@@ -41,7 +49,8 @@ const textFields: { key: TextKey; label: string; long?: boolean; hint?: string }
 /**
  * Plane of the Day on the game backend (editorial kind `plane-of-the-day`): drafts made from published photos, their
  * text, and scheduling (`scheduled` with a date). Nothing is prefilled: staff type only what the client supplied. Every
- * save is checked and versioned by the backend.
+ * save is checked and versioned by the backend. The "Aircraft and gallery" panel covers the fields openapi 0.56.0 PLANS
+ * (T47); it has its own save (PATCH) and shows only a note while the backend does not send them.
  */
 export function PotdDesk({
   items: unsorted,
@@ -50,6 +59,7 @@ export function PotdDesk({
   devDemoWaiver,
   onOpen,
   onSave,
+  onPatch,
   onCreate,
   onBlocked,
   onOpenMedia,
@@ -63,6 +73,8 @@ export function PotdDesk({
   /** Records the version later saves are based on (the draft session keeps it). */
   onOpen: (id: string, version: number) => void;
   onSave: (item: PotdItem, form: PotdForm) => Promise<PotdItem | null>;
+  /** The aircraft/gallery PATCH: only the changed keys; the draft session adds the version. */
+  onPatch: (item: PotdItem, patch: Record<string, unknown>) => Promise<PotdItem | null>;
   onCreate: (mediaId: string) => Promise<PotdItem | null>;
   /** A photo read was refused for the account: the workspace stops and clears private data. */
   onBlocked: (status: number) => void;
@@ -80,6 +92,7 @@ export function PotdDesk({
   const arriving = initialOpenId ? (unsorted.find((each) => each.id === initialOpenId) ?? null) : null;
   const [openId, setOpenId] = useState(arriving?.id ?? "");
   const [form, setForm] = useState<PotdForm | null>(arriving ? formOf(arriving) : null);
+  const [gallery, setGallery] = useState<GalleryForm | null>(arriving ? galleryFormOf(arriving) : null);
   const [newPhoto, setNewPhoto] = useState("");
   // The item open now, read after an await: a late answer must never fill another item's form.
   const openRef = useRef(arriving?.id ?? "");
@@ -91,6 +104,7 @@ export function PotdDesk({
     setOpenId(item.id);
     onOpen(item.id, item.version);
     setForm(formOf(item));
+    setGallery(galleryFormOf(item));
   }
   function close() {
     openRef.current = "";
@@ -102,6 +116,13 @@ export function PotdDesk({
     const updated = await onSave(open, form);
     if (!updated || updated.id !== id || openRef.current !== id) return;
     setForm(formOf(updated));
+  }
+  async function saveGallery() {
+    if (!open || !gallery) return;
+    const id = open.id;
+    const updated = await onPatch(open, galleryPatch(open, gallery));
+    if (!updated || updated.id !== id || openRef.current !== id) return;
+    setGallery(galleryFormOf(updated));
   }
   async function create() {
     if (!newPhoto) return;
@@ -117,6 +138,9 @@ export function PotdDesk({
       : items.filter((item) => (filter === "current" ? item.status !== "archived" : item.status === filter));
   const errors = form ? potdErrors(form, { devDemoWaiver }) : [];
   const dirty = !!open && !!form && isDirty(open, form);
+  const galleryOn = !!open && hasGallery(open);
+  const galleryProblems = galleryOn && gallery ? galleryErrors(gallery) : [];
+  const galleryDirty = galleryOn && !!open && !!gallery && Object.keys(galleryPatch(open, gallery)).length > 0;
   const setData = (patch: Partial<PotdData>) => form && setForm({ ...form, data: { ...form.data, ...patch } });
   const scheduledCount = items.filter((item) => item.status === "scheduled").length;
   const activeCount = items.filter((item) => item.status !== "archived").length;
@@ -348,10 +372,96 @@ export function PotdDesk({
                         <LinkedPhoto mediaId={open.mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" credit />
                         <h3>{open.data.title.trim() || "Untitled"}</h3>
                         <p>{open.dateKey ?? "No date"}</p>
-                        <p>Aircraft: {open.data.aircraft.trim() || "None"}</p>
+                        <p>
+                          Aircraft:{" "}
+                          {(hasGallery(open)
+                            ? aircraftKeys
+                                .map((key) => open[key] ?? open.submissionAircraft?.[key])
+                                .filter(Boolean)
+                                .join(" ")
+                            : open.data.aircraft.trim()) || "None"}
+                        </p>
                         <p>{open.data.description.trim() || "No description"}</p>
                       </>
                     )}
+                  </div>
+                )}
+                <fieldset className="form-grid admin-fieldset" disabled={busy}>
+                  <h3 className="military-legend full">Aircraft and gallery</h3>
+                  {!galleryOn || !gallery ? (
+                    <p className="field-hint full">
+                      Aircraft overrides, featured and gallery order arrive with a later game backend update.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="field-hint full">The public sees staff text when set, otherwise the photographer&apos;s.</p>
+                      {aircraftKeys.map((key) => (
+                        <div className="admin-field full" key={key}>
+                          <Field label={aircraftNames[key]}>
+                            <RadioGroup
+                              value={gallery[key].mode}
+                              onChange={(_, data) => setGallery({ ...gallery, [key]: { ...gallery[key], mode: data.value as "follow" | "override" } })}
+                            >
+                              <Radio value="follow" label={`Follow the photographer: ${open.submissionAircraft?.[key] || "none given"}`} />
+                              <Radio value="override" label="Use staff text" />
+                            </RadioGroup>
+                          </Field>
+                          {gallery[key].mode === "override" && (
+                            <Input
+                              aria-label={`${aircraftNames[key]} (staff text)`}
+                              value={gallery[key].text}
+                              onChange={(_, data) => setGallery({ ...gallery, [key]: { ...gallery[key], text: data.value } })}
+                            />
+                          )}
+                        </div>
+                      ))}
+                      <div className="admin-field full">
+                        <Checkbox
+                          label="Featured"
+                          checked={gallery.featured}
+                          onChange={(_, data) => setGallery({ ...gallery, featured: data.checked === true })}
+                        />
+                        <small>A label on the website. Several items may be featured; it does not change the order.</small>
+                      </div>
+                      <label className="admin-field">
+                        <span>Gallery order</span>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={galleryOrderMax}
+                          value={gallery.galleryOrder}
+                          onChange={(_, data) => setGallery({ ...gallery, galleryOrder: data.value })}
+                        />
+                        <small>1 shows first in the public list. Empty = after the ordered ones, newest date first. Not shown publicly.</small>
+                      </label>
+                    </>
+                  )}
+                </fieldset>
+                {galleryProblems.length > 0 && (
+                  <div className="military-missing" role="status">
+                    <Target size={16} />
+                    <div>
+                      <b>Before saving the aircraft and gallery settings</b>
+                      <ul>
+                        {galleryProblems.map((m) => (
+                          <li key={m}>{m}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+                {galleryOn && gallery && (
+                  <div className="admin-actions editor-actions">
+                    <Button
+                      appearance="primary"
+                      disabled={busy || !galleryDirty || galleryProblems.length > 0}
+                      onClick={() => void saveGallery()}
+                    >
+                      {busy ? "Saving…" : "Save aircraft and gallery"}
+                    </Button>
+                    <Button appearance="subtle" disabled={busy || !galleryDirty} onClick={() => setGallery(galleryFormOf(open))}>
+                      Undo aircraft and gallery
+                    </Button>
                   </div>
                 )}
                 <p className="admin-demo-note">
