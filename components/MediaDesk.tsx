@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Checkbox, Input, MessageBar, MessageBarBody, Textarea } from "@fluentui/react-components";
+import { Button, Checkbox, Input, MessageBar, MessageBarBody, Radio, RadioGroup, Textarea } from "@fluentui/react-components";
 import { ArrowClockwise, ArrowLeft, Images } from "@phosphor-icons/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode, RefObject } from "react";
@@ -9,6 +9,12 @@ import { accountHeaders } from "@/lib/account";
 import { licenceNameText } from "@/lib/dev-waiver";
 import {
   DESCRIPTION_MAX,
+  RIGHTS_STATEMENT,
+  createUploadKeys,
+  precheckImage,
+  uploadNotice,
+  type PrecheckResult,
+  type RightsChoice,
   descriptionErrors,
   descriptionOf,
   licenceDiff,
@@ -91,13 +97,20 @@ type Reply = {
   body: Record<string, unknown>;
 };
 
-async function callMedia(sessionKey: string, path: string, json?: unknown, method = "GET"): Promise<Reply> {
+/** `raw` sends file bytes as they are, with its own headers (Content-Type, Idempotency-Key, ...), instead of JSON. */
+async function callMedia(
+  sessionKey: string,
+  path: string,
+  json?: unknown,
+  method = "GET",
+  raw?: { body: Blob; headers: Record<string, string> },
+): Promise<Reply> {
   try {
     const response = await fetch(sitePath(path), {
       method,
       cache: "no-store",
-      headers: { ...(json === undefined ? {} : { "Content-Type": "application/json" }), ...accountHeaders(sessionKey) },
-      body: json === undefined ? undefined : JSON.stringify(json),
+      headers: { ...(json === undefined ? {} : { "Content-Type": "application/json" }), ...raw?.headers, ...accountHeaders(sessionKey) },
+      body: raw ? raw.body : json === undefined ? undefined : JSON.stringify(json),
     });
     const parsed: unknown = await response.json().catch(() => ({}));
     const body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
@@ -1140,6 +1153,138 @@ function DeskDetail({
   );
 }
 
+// ---------------------------------------------------------------- staff upload
+
+/** Staff upload (T48a): one JPEG/PNG to `POST /api/media`, under a v1 rights statement. Licence and publishing follow in Submissions. */
+function UploadPanel({ sessionKey, onBlocked, onUploaded }: { sessionKey: string; onBlocked: (status: number) => void; onUploaded: () => void }) {
+  const uid = useId().replace(/:/g, "");
+  const [file, setFile] = useState<File | null>(null);
+  const [check, setCheck] = useState<PrecheckResult | null>(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [statement, setStatement] = useState<RightsChoice | "">("");
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+  const keys = useRef(createUploadKeys());
+  const chosen = useRef(0);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  // An answer that arrives after an account change or unmount must not block or notify the next session.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (notice) noticeRef.current?.focus();
+  }, [notice]);
+
+  async function choose(next: File | null) {
+    const mine = ++chosen.current;
+    setFile(next);
+    setCheck(null);
+    setNotice(null);
+    if (!next) return;
+    let result: Awaited<ReturnType<typeof precheckImage>>;
+    try {
+      result = await precheckImage(next);
+    } catch {
+      // The file was moved, deleted or could not be downloaded after it was picked.
+      result = { ok: false, reason: "unsupportedType", message: "This file couldn't be read. Choose it again." };
+    }
+    // A later choice replaced this file while it was being checked.
+    if (mine === chosen.current) setCheck(result);
+  }
+
+  async function send() {
+    if (busy) return;
+    const missing = !file
+      ? "Choose a JPEG or PNG photo first."
+      : !check
+        ? "The photo is still being checked. Try again in a moment."
+        : !check.ok
+          ? check.message
+          : !statement
+            ? "Say who holds the rights to this photo."
+            : !consent
+              ? "Tick the confirmation before uploading."
+              : null;
+    if (missing || !file || !check?.ok || !statement) return setNotice({ kind: "error", text: missing ?? "Choose a photo first." });
+    const key = keys.current.keyFor(file, "create", statement);
+    setBusy(true);
+    setNotice(null);
+    const reply = await callMedia(sessionKey, "/api/media", undefined, "POST", {
+      body: file,
+      headers: { "Content-Type": check.contentType, "Idempotency-Key": key, "X-Rights-Statement": statement },
+    });
+    if (!alive.current) return;
+    setBusy(false);
+    const outcome = mediaOutcome(reply.status, reply.code);
+    keys.current.settle(outcome);
+    const blocked = blockStatus(reply);
+    if (blocked !== null) return onBlocked(blocked);
+    setNotice(uploadNotice(outcome, { id: reply.body.id, serverError: failureText(reply, "") }));
+    if (outcome === "ok") {
+      chosen.current += 1;
+      setFile(null);
+      setCheck(null);
+      setStatement("");
+      setConsent(false);
+      setFileKey((n) => n + 1);
+      onUploaded();
+    }
+  }
+
+  const problem = check && !check.ok ? check.message : undefined;
+  return (
+    <section className="admin-panel media-upload" aria-labelledby={`${uid}-title`}>
+      <div className="admin-panel-header">
+        <div>
+          <h2 id={`${uid}-title`}>Upload a photo</h2>
+          <p>Add a JPEG or PNG (up to 5 MB). It then waits in Submissions for its licence and credit, and for review.</p>
+        </div>
+      </div>
+      <div className="admin-field">
+        <label htmlFor={`${uid}-file`}>
+          <span>Photo (JPEG or PNG)</span>
+        </label>
+        <input
+          key={fileKey}
+          id={`${uid}-file`}
+          type="file"
+          accept="image/jpeg,image/png"
+          disabled={busy}
+          aria-invalid={!!problem}
+          aria-describedby={problem ? `${uid}-file-error` : undefined}
+          onChange={(event) => void choose(event.currentTarget.files?.[0] ?? null)}
+        />
+        {problem && (
+          <span className="media-desk-error" id={`${uid}-file-error`}>
+            {problem}
+          </span>
+        )}
+      </div>
+      <div className="admin-field">
+        <span id={`${uid}-rights`}>{RIGHTS_STATEMENT.question}</span>
+        <RadioGroup aria-labelledby={`${uid}-rights`} value={statement} disabled={busy} onChange={(_, data) => setStatement(data.value as RightsChoice)}>
+          {RIGHTS_STATEMENT.options.map((option) => (
+            <Radio key={option.id} value={option.id} label={option.label} />
+          ))}
+        </RadioGroup>
+      </div>
+      <Checkbox checked={consent} disabled={busy} label={RIGHTS_STATEMENT.consent} onChange={(_, data) => setConsent(!!data.checked)} />
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} noticeRef={noticeRef} />
+      <div className="admin-actions">
+        <Button appearance="primary" disabledFocusable={busy} onClick={() => void send()}>
+          {busy ? "Uploading…" : "Upload photo"}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- list
 
 export function MediaDesk({
@@ -1152,6 +1297,7 @@ export function MediaDesk({
   footnote = "Publishing freezes a version's licence and credit. A photo reaches a game only once it is linked to content, which isn't done in this section.",
   review,
   onWritten,
+  staffUpload,
   children,
 }: {
   sessionKey: string;
@@ -1167,6 +1313,8 @@ export function MediaDesk({
   review?: ReviewMode;
   /** After a save, publish or withdraw succeeded. */
   onWritten?: () => void;
+  /** Shows the staff "Upload a photo" panel (the Media section only). */
+  staffUpload?: boolean;
   /** Shown between the heading and the lists (the Submissions desk's photographer panel). */
   children?: ReactNode;
 }) {
@@ -1291,6 +1439,17 @@ export function MediaDesk({
       <NoticeBar notice={notice} onClose={() => setNotice(null)} noticeRef={noticeRef} />
 
       {children}
+
+      {staffUpload && (
+        <UploadPanel
+          sessionKey={sessionKey}
+          onBlocked={onBlocked}
+          onUploaded={() => {
+            void reload();
+            onWritten?.();
+          }}
+        />
+      )}
 
       <div className="media-desk-views" role="group" aria-label="Show photos">
         {shownViews.map((v) => (

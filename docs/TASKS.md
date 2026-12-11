@@ -747,6 +747,20 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - Rank and Pass grants: not done. The only players found are guests (a Pass can't go to a guest) and the grant is
     final; waiting for the user to name a test player.
 
+- 2026-12-11: Staff photo upload (T48a, AD-POD-01; coordinator assignment 12-11). Plan `docs/POTD_UPLOAD_PLAN.md`,
+  reviewed (frontend-expert: approve with changes, all taken; access confirmed: photographer-only accounts are refused
+  at the workspace layout, the demo admin never sees Media). Built by an implementer; code review: ship after fixes,
+  three minor fixes taken (an unreadable file no longer leaves the form stuck on "still being checked"; an answer after
+  an account change or unmount is ignored; an ok answer without an id still reads as uploaded, so no duplicate).
+  - `MediaDesk` `staffUpload` panel (Media section only): file input with `precheckImage`, rights v1 radio group and
+    consent checkbox, `POST /api/media` with the sniffed type, `Idempotency-Key` (`keyFor`/`settle`) and
+    `X-Rights-Statement`, result in the notice bar with focus; success resets the form and reloads. `callMedia` takes a
+    raw body. PotD hint points to Media then Submissions. Route unchanged (it still serves photographers' versions).
+  - Checks: typecheck, `npm test` 572 pass (2 new in `tests/staff-upload.test.mjs`), build. **Not walked**: the panel
+    needs backend roles, so it renders only on `dev.admin.` after a redeploy; a phone-width check and a real upload are
+    still to do there (an upload is a write and needs the user's yes).
+  - Open for Josh: the v1 rights options speak as the uploader; confirm that wording for staff uploads.
+
 ## Next
 
 - [ ] **Firebase session cookies (user 2026-11-27, "update the admin with this too").** Plan:
@@ -937,8 +951,9 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 
 - [x] AD-POD-02 / MG-POD-11 Schedule future entries by date. Built: the PotD desk (A3.3), `status: "scheduled"` with a
       `dateKey`. Not yet walked against the real Backend's demo seed (see "Next").
-- [ ] AD-POD-01 Upload aircraft images. Partial: the Admin has the upload route (`POST /api/media` to backend media), but
-      no upload screen; photos come from photographers on the website. Backlog: decide whether staff upload in the Admin.
+- [x] AD-POD-01 Upload aircraft images. Built 2026-12-11 (T48a, `docs/POTD_UPLOAD_PLAN.md`): a staff-only "Upload a
+      photo" panel in the Media section (`MediaDesk` `staffUpload`), JPEG/PNG to `POST /api/media` with rights v1 and the
+      consent, then reviewed and published in Submissions like a photographer's photo. Not yet walked on `dev.admin.`.
 - [ ] AD-POD-03 Manage photographer details. Partial. The PotD entry holds the photographer and Instagram text that staff
       type. The photo's private submission details can only be removed by an admin (0.29.0); only the photographer can
       set them. **Ruled 12-01 (B8, OI-26):** staff edit only the entry's credit text; see the scope-final list above.

@@ -140,7 +140,7 @@ export function PotdDesk({
           <small>
             {photos.error ||
               (!photos.loading && photos.options.length === 0
-                ? "No published photos yet. Publish one in the Media desk first."
+                ? "No published photos yet. Upload one in Media and publish it in Submissions first."
                 : "The photo is fixed for the item's life. Nothing is filled in from it.")}
             {onOpenMedia && (
               <>

@@ -416,3 +416,16 @@ export function mediaOutcome(status: number, code?: string | null): MediaOutcome
   if (status === 503 || status === 504) return "retryable";
   return "error";
 }
+
+/** The notice after a staff upload answered, by `mediaOutcome`. `serverError` is the route's own message, if any. */
+export function uploadNotice(outcome: MediaOutcome, reply: { id?: unknown; serverError?: string }): { kind: "success" | "error"; text: string } {
+  if (outcome === "ok")
+    return {
+      kind: "success",
+      text: `Uploaded${typeof reply.id === "string" ? ` as photo ${reply.id}` : ""}. Add its licence and credit and publish it in Submissions; then it can be used for Plane of the Day.`,
+    };
+  if (outcome === "retryable")
+    return { kind: "error", text: "The service is busy or couldn't be reached. Check your connection and try again in a moment." };
+  if (outcome === "keyReused") return { kind: "error", text: "That upload clashed with an earlier attempt. Try again." };
+  return { kind: "error", text: reply.serverError || "The photo couldn't be uploaded." };
+}

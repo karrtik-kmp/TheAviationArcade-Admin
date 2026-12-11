@@ -1085,6 +1085,7 @@ export function AdminApp({
                       onBlocked={blockAccess}
                       only={["published", "withdrawn", "all"]}
                       onWritten={reviews.refresh}
+                      staffUpload
                       intro="Every photo the game backend holds. New photos and waiting changes are reviewed in Submissions."
                     />
                   )}

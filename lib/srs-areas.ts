@@ -70,7 +70,7 @@ export const srsAreas: SrsArea[] = [
     summary: "Schedule, describe and publish the daily aircraft photo.",
     desks: ["Plane of the Day", "Media"],
     requirements: [
-      { id: "AD-POD-01", text: "Upload aircraft images", status: "partial", note: "Upload route exists; no upload screen. Photos come from photographers on the website." },
+      { id: "AD-POD-01", text: "Upload aircraft images", status: "built", note: "Staff upload in Media (rights v1); the photo is then reviewed and published in Submissions. Not yet walked on dev." },
       { id: "AD-POD-02", text: "Schedule future entries by date", status: "built", note: "Scheduled status with a date. Not yet walked against the backend seed." },
       { id: "AD-POD-03", text: "Manage photographer details", status: "partial", note: "Staff edit only the entry's credit text (OI-26, ruled 12-01). Needs the backend fields." },
       { id: "AD-POD-04", text: "Manage photographer social media links", status: "partial", note: "Instagram only. More networks need a backend schema change." },

@@ -2444,6 +2444,14 @@
 .potd-create .admin-actions {
   margin-top: 0;
 }
+.media-upload {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+.media-upload .admin-actions {
+  margin-top: 0;
+}
 
 /* The FAQ desk (website docs/briefs/faq-cms-plan.md). */
 .faq-desk-host {
