@@ -783,6 +783,23 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - 2026-12-14: Contract re-vendored at 0.58.1 (Backend `7d6b64b`, contract fix only: `MediaEditRequest`'s anyOf lists the
     aircraft keys; an aircraft-only edit makes no photo version). The Admin never sends them; pins bumped. typecheck,
     `npm test` 576 pass, build.
+- 2026-12-14: Marketplace staff create, rename and link edit (T52; Backend T51 PLANNED contract, API 0.59.0, Backend
+  `50cccc9`; ruling M7 lifts M5 for these three). Contract vendored byte-identical; pins bumped to 0.59.0 in seven route tests.
+  - Parser: category `version`, product `linkByStaff` and the import report's `categoryNamesKept`, `categoryNameClashes`,
+    `staffOverwrites` read as optional. Strict request schemas for category create/rename and product create; the
+    product PATCH gains `affiliateUrl` (title and description still refused). `lib/marketplace-desk.ts` holds the
+    backend's `slugify` (preview only) and `existingIdFrom` (only a number after "product", else no link).
+  - Routes `POST /api/admin/marketplace/categories`, `PATCH .../categories/:id`, `POST .../products`. 404 on these is
+    `MARKETPLACE_EDIT_UNAVAILABLE` ("needs API 0.60.0"), 409 `already_exists` is `ALREADY_EXISTS` (product create also
+    returns `existingId` when the message names it), 409 version conflict, 422 keeps the backend's reasons.
+  - Desk: Categories panel (add with the permanent slug shown and a confirm step; rename per node with "the slug stays");
+    Add Bookshop product (subcategories only, starts unpublished; an existing ISBN offers "Show product N", never a
+    retry); affiliate link on the product edit with the same version fence, "Link set by staff" badge and the re-import
+    warning; dry run lists staff overwrites, kept names and name clashes. Conflict or 404 after a write reloads and
+    resends nothing. Demo admin never mounts the desk (view-only already).
+  - Checks: typecheck, `npm test` 585 pass, build. **Not walked**: the routes answer 404 until Backend 0.60.0 ships;
+    the new `marketplace-form` class has no CSS yet, so the layout is unchecked. Confirm the real 409 wording names
+    the product id once built.
 
 ## Next
 

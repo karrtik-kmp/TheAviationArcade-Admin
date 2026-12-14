@@ -32,15 +32,21 @@ export const marketplaceErrorCodes = {
   CONTENT_INVALID: "CONTENT_INVALID",
   TOO_LARGE: "TOO_LARGE",
   RATE_LIMITED: "RATE_LIMITED",
+  /** 404 on a route API 0.59.0 only plans (create or rename a category, add a product): the backend predates 0.60.0. */
+  MARKETPLACE_EDIT_UNAVAILABLE: "MARKETPLACE_EDIT_UNAVAILABLE",
+  ALREADY_EXISTS: "ALREADY_EXISTS",
 } as const;
+
+export { slugify } from "../marketplace-desk.ts";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const count = z.number().int().min(0);
 const isbn = z.string().regex(/^[0-9]{13}$/);
 const mediaId = z.string().regex(mediaIdPattern);
 
+// `version` is planned (API 0.59.0, built 0.60.0): optional, so an older dev backend still loads.
 const subcategorySchema = z
-  .object({ id: z.number().int().min(1), slug: z.string(), name: z.string(), published: count, total: count });
+  .object({ id: z.number().int().min(1), slug: z.string(), name: z.string(), published: count, total: count, version: z.number().int().min(1).optional() });
 /** openapi `MarketplaceAdminCategories`, in display order. */
 export const marketplaceCategoriesSchema = z
   .object({ categories: z.array(subcategorySchema.extend({ subcategories: z.array(subcategorySchema) })) });
@@ -67,6 +73,7 @@ export const marketplaceProductSchema = z
     imageLive: z.boolean(),
     published: z.boolean(),
     version: z.number().int().min(1),
+    linkByStaff: z.boolean().optional(),
     sourceRow: z.number().int().min(1).nullable(),
     createdAt: z.string().datetime({ offset: true }),
     updatedAt: z.string().datetime({ offset: true }),
@@ -77,12 +84,36 @@ export const marketplaceProductListSchema = z
   .object({ products: z.array(marketplaceProductSchema).max(100), page: z.number().int().min(1), pageSize: z.number().int().min(1), total: count });
 export type MarketplaceProductList = z.infer<typeof marketplaceProductListSchema>;
 
-/** The PATCH body: the version read and at least one change. */
+const trimmed = (min: number, max: number) =>
+  z.string().transform((s) => s.trim()).refine((s) => codePoints(s) >= min && codePoints(s) <= max);
+const categoryName = trimmed(1, 80);
+const positiveId = z.number().int().min(1);
+
+/** The PATCH body: the version read and at least one change. `affiliateUrl` is planned (0.59.0): the same ISBN only. */
 export const marketplaceEditSchema = z
-  .object({ version: z.number().int().min(1), published: z.boolean().optional(), featured: z.boolean().optional(), imageMediaId: mediaId.nullable().optional() })
+  .object({
+    version: z.number().int().min(1),
+    published: z.boolean().optional(),
+    featured: z.boolean().optional(),
+    imageMediaId: mediaId.nullable().optional(),
+    affiliateUrl: trimmed(1, 2048).optional(),
+  })
   .strict()
-  .refine((v) => v.published !== undefined || v.featured !== undefined || v.imageMediaId !== undefined);
+  .refine((v) => v.published !== undefined || v.featured !== undefined || v.imageMediaId !== undefined || v.affiliateUrl !== undefined);
 export type MarketplaceEdit = z.infer<typeof marketplaceEditSchema>;
+
+/** Planned (0.59.0) `POST /v1/admin/marketplace/categories`; the slug comes from the name and is permanent. */
+export const marketplaceCategoryCreateSchema = z.object({ name: categoryName, parentId: positiveId.nullable().optional() }).strict();
+/** Planned (0.59.0) `PATCH /v1/admin/marketplace/categories/{id}`. */
+export const marketplaceCategoryRenameSchema = z.object({ version: positiveId, name: categoryName }).strict();
+/** Planned (0.59.0) `POST /v1/admin/marketplace/products`: the import's limits. */
+export const marketplaceProductCreateSchema = z
+  .object({ title: trimmed(1, 300), author: trimmed(1, 300), subcategoryId: positiveId, description: trimmed(1, 10000), affiliateUrl: trimmed(1, 2048) })
+  .strict();
+
+/** What the answer of a category create or rename holds (openapi `MarketplaceCategory`). */
+export const marketplaceCategorySchema = z
+  .object({ id: positiveId, parentId: positiveId.nullable(), slug, name: z.string(), version: positiveId });
 
 const row = z.number().int().min(1);
 /** openapi `MarketplaceImportReport`. */
@@ -101,5 +132,19 @@ export const marketplaceImportReportSchema = z
           .object({ row, isbn, title: z.string(), fields: z.array(z.enum(["title", "author", "category", "affiliateUrl", "description"])) }),
       ),
     rejected: z.array(z.object({ row, message: z.string() })),
+    // Planned (0.59.0), optional until the 0.60.0 build.
+    categoryNamesKept: z.array(z.object({ category: z.string(), subcategory: z.string().nullable(), stored: z.string(), sheet: z.string() })).optional(),
+    categoryNameClashes: z.array(z.object({ category: z.string(), subcategory: z.string().nullable(), existingSlug: z.string() })).optional(),
+    staffOverwrites: z
+      .array(
+        z.object({
+          row,
+          isbn,
+          title: z.string(),
+          fields: z.array(z.enum(["title", "author", "category", "affiliateUrl", "description"])),
+          reasons: z.array(z.enum(["staff_created", "staff_link"])).min(1),
+        }),
+      )
+      .optional(),
   });
 export type MarketplaceImportReport = z.infer<typeof marketplaceImportReportSchema>;

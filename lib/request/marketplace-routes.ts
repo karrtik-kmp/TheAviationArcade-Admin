@@ -7,9 +7,14 @@
  */
 import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
+import { existingIdFrom } from "../marketplace-desk.ts";
 import {
   XLSX_MIME,
   marketplaceCategoriesSchema,
+  marketplaceCategoryCreateSchema,
+  marketplaceCategoryRenameSchema,
+  marketplaceCategorySchema,
+  marketplaceProductCreateSchema,
   marketplaceEditSchema,
   marketplaceErrorCodes as codes,
   marketplaceIdPattern,
@@ -24,7 +29,8 @@ import { allowedQuery, readXlsxUpload } from "./xlsx-upload.ts";
 import type { ZodType, ZodTypeDef } from "zod";
 
 type Ctx = RouteContext<"member">;
-type Step = "read" | "edit" | "import";
+/** `category` creates, `rename` renames a category, `create` adds a product; `edit` patches a product. */
+type Step = "read" | "edit" | "import" | "category" | "rename" | "create";
 
 const base = "/v1/admin/marketplace";
 const notConnected = () =>
@@ -58,14 +64,36 @@ export function marketplaceFailure(error: unknown, step: Step): never {
     if (status === 401) throw new HttpError(401, "Your sign-in has expired. Sign in again.", codes.SIGNED_OUT);
     if (status === 403)
       throw new HttpError(403, "The game backend refused this. It needs an active admin role and a verified email.", codes.FORBIDDEN);
+    // The three routes API 0.59.0 only plans: a 404 means the route is not built (or, for a rename, the category is gone).
+    if (status === 404 && (step === "category" || step === "rename" || step === "create"))
+      throw new HttpError(
+        404,
+        `This game backend does not offer creating or renaming categories, adding products or editing links yet. They need API 0.60.0.${step === "rename" ? " Or the category was removed: reload the list." : ""}`,
+        codes.MARKETPLACE_EDIT_UNAVAILABLE,
+      );
     if (status === 404)
       throw step === "edit" ? notFound() : new HttpError(404, "The game backend does not offer the Marketplace. It needs API 0.38.0 or later.", codes.NOT_FOUND);
-    if (status === 409 && step === "edit") throw new HttpError(409, "Someone changed this product first. The list was reloaded; decide again.", codes.VERSION_CONFLICT);
+    if (status === 409 && (step === "category" || step === "rename" || step === "create") && code === "already_exists")
+      throw new HttpError(409, detail || "That already exists. Nothing was written.", codes.ALREADY_EXISTS);
+    if (status === 409 && (step === "edit" || step === "rename"))
+      throw new HttpError(
+        409,
+        step === "rename" ? "Someone changed this category first. The list was reloaded; decide again." : "Someone changed this product first. The list was reloaded; decide again.",
+        codes.VERSION_CONFLICT,
+      );
     if (status === 409 && step === "import" && code === "plan_changed")
       throw new HttpError(409, "The products changed since this dry run. Nothing was written; run the dry run again.", codes.PLAN_CHANGED);
     if (status === 413 && step === "import") throw new HttpError(413, "The sheet is over 5 MB.", codes.TOO_LARGE);
-    if (status === 422 && step === "edit" && code === "content_invalid")
-      throw new HttpError(422, "That image is not a published photo. Publish it on the Media desk first.", codes.CONTENT_INVALID);
+    if (status === 422 && step !== "read" && step !== "import" && code === "content_invalid") {
+      // The backend's reasons (plain English for staff), else its message.
+      const reasons = error.errors.length ? error.errors : detail ? [detail] : undefined;
+      throw new HttpError(
+        422,
+        reasons || step !== "edit" ? "The game backend refused this. Nothing was written." : "That image is not a published photo. Publish it on the Media desk first.",
+        codes.CONTENT_INVALID,
+        reasons,
+      );
+    }
     if (status === 422 && step === "import" && code === "import_invalid")
       throw new HttpError(422, "Run a dry run of this sheet before applying it.", codes.CONFIRM_REQUIRED);
     if (status === 429)
@@ -126,6 +154,58 @@ async function edit(ctx: Ctx) {
   );
 }
 
+async function createCategory(ctx: Ctx) {
+  gate(ctx);
+  noQuery(ctx);
+  const parsed = marketplaceCategoryCreateSchema.safeParse(await jsonBody(ctx));
+  if (!parsed.success) throw invalid("Send a category name (1 to 80 characters) and, for a subcategory, its parent.");
+  return respond(
+    await viaBackend(marketplaceCategorySchema, "category", () => ctx.backend(ctx.principal.bearer).send("POST", `${base}/categories`, parsed.data)),
+    201,
+  );
+}
+
+async function renameCategory(ctx: Ctx) {
+  gate(ctx);
+  noQuery(ctx);
+  const { id } = ctx.params;
+  if (!marketplaceIdPattern.test(id)) throw new HttpError(404, "That category was not found.", codes.NOT_FOUND);
+  const parsed = marketplaceCategoryRenameSchema.safeParse(await jsonBody(ctx));
+  if (!parsed.success) throw invalid("Send the category's version and a name of 1 to 80 characters.");
+  return respond(
+    await viaBackend(marketplaceCategorySchema, "rename", () => ctx.backend(ctx.principal.bearer).send("PATCH", `${base}/categories/${id}`, parsed.data)),
+  );
+}
+
+async function createProduct(ctx: Ctx) {
+  gate(ctx);
+  noQuery(ctx);
+  const parsed = marketplaceProductCreateSchema.safeParse(await jsonBody(ctx));
+  if (!parsed.success) throw invalid("Send the title, author, subcategory, description and Bookshop link.");
+  const seen: { taken?: BackendError } = {};
+  try {
+    return respond(
+      await viaBackend(marketplaceProductSchema, "create", () =>
+        ctx
+          .backend(ctx.principal.bearer)
+          .send("POST", `${base}/products`, parsed.data)
+          .catch((error: unknown) => {
+            if (error instanceof BackendError && error.status === 409 && error.code === "already_exists") seen.taken = error;
+            throw error;
+          }),
+      ),
+      201,
+    );
+  } catch (error) {
+    const taken = seen.taken;
+    if (!taken) throw error;
+    // The backend's message names the stored product; pass it on and, when an id can be read from it, let the desk link to it.
+    const message = taken.detail || "That ISBN is already stored. Nothing was written.";
+    const existingId = existingIdFrom(taken.detail);
+    return respond({ error: message, code: codes.ALREADY_EXISTS, ...(existingId === null ? {} : { existingId }) }, 409);
+  }
+}
+
 /** `?dryRun=true`, or an apply with `?confirm=<planHash>`; the body is the raw sheet. The backend checks the sheet. */
 async function importSheet(ctx: Ctx) {
   gate(ctx);
@@ -151,6 +231,9 @@ async function importSheet(ctx: Ctx) {
 export const marketplaceRoutes = [
   route({ method: "GET", path: "admin/marketplace/categories", audience: "staff", run: categories }),
   route({ method: "GET", path: "admin/marketplace/products", audience: "staff", run: products }),
+  route({ method: "POST", path: "admin/marketplace/categories", audience: "staff", mutation: true, run: createCategory }),
+  route({ method: "PATCH", path: "admin/marketplace/categories/:id", audience: "staff", mutation: true, run: renameCategory }),
+  route({ method: "POST", path: "admin/marketplace/products", audience: "staff", mutation: true, run: createProduct }),
   route({ method: "PATCH", path: "admin/marketplace/products/:id", audience: "staff", mutation: true, run: edit }),
   route({ method: "POST", path: "admin/marketplace/imports", audience: "staff", mutation: true, run: importSheet }),
 ];

@@ -27,11 +27,74 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Marketplace parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.58.1\n/);
+  assert.match(yaml, /\n  version: 0.59.0\n/);
   const product = [...required(block("MarketplaceProduct")), ...required(block("MarketplaceAdminProduct"))].sort();
-  assert.deepEqual(product, keys(mkt.marketplaceProductSchema));
-  assert.deepEqual(required(block("MarketplaceImportReport")), keys(mkt.marketplaceImportReportSchema).filter((k) => k !== "dryRun" && k !== "applied"));
+  // linkByStaff and the report's three lists are planned (x-planned-properties): optional until the 0.60.0 build.
+  assert.deepEqual(product, keys(mkt.marketplaceProductSchema).filter((k) => k !== "linkByStaff"));
+  const planned = ["dryRun", "applied", "categoryNamesKept", "categoryNameClashes", "staffOverwrites"];
+  assert.deepEqual(required(block("MarketplaceImportReport")), keys(mkt.marketplaceImportReportSchema).filter((k) => !planned.includes(k)));
   assert.deepEqual(required(block("MarketplaceAdminCategories")), ["categories"]);
+});
+
+// The property names of a schema block (8-space keys under `properties:`), or of a planned-properties block.
+const props = (text, marker = "properties:") => {
+  const at = text.indexOf(`\n      ${marker}\n`);
+  assert.ok(at >= 0, marker);
+  return [...text.slice(at).matchAll(/\n {8}([A-Za-z]+):/g)].map((m) => m[1]).sort();
+};
+
+test("the planned request schemas list the contract's keys and limits", () => {
+  for (const [name, schema] of [
+    ["MarketplaceCategoryCreateRequest", mkt.marketplaceCategoryCreateSchema],
+    ["MarketplaceCategoryRenameRequest", mkt.marketplaceCategoryRenameSchema],
+    ["MarketplaceProductCreateRequest", mkt.marketplaceProductCreateSchema],
+  ]) {
+    assert.deepEqual(props(block(name)), keys(schema), name);
+    assert.ok(required(block(name)).every((k) => keys(schema).includes(k)), name);
+  }
+  assert.deepEqual(required(block("MarketplaceCategoryCreateRequest")), ["name"]);
+  assert.deepEqual(required(block("MarketplaceCategoryRenameRequest")), ["name", "version"]);
+  assert.deepEqual(required(block("MarketplaceProductCreateRequest")), ["affiliateUrl", "author", "description", "subcategoryId", "title"]);
+  // The PATCH's planned affiliateUrl is the only key beyond the built ones.
+  assert.match(yaml, /x-planned-properties:\n\s+affiliateUrl: \{ type: string, minLength: 1, maxLength: 2048/);
+  assert.deepEqual(keys(mkt.marketplaceEditSchema.innerType()), ["affiliateUrl", "featured", "imageMediaId", "published", "version"]);
+  // Planned answer keys.
+  assert.match(block("MarketplaceAdminProduct"), /linkByStaff: \{ type: boolean/);
+  assert.match(block("MarketplaceImportReport"), /categoryNamesKept:[\s\S]*categoryNameClashes:[\s\S]*staffOverwrites:/);
+  const { create } = { create: mkt.marketplaceCategoryCreateSchema };
+  assert.ok(create.safeParse({ name: "x".repeat(80) }).success && !create.safeParse({ name: "x".repeat(81) }).success);
+  assert.ok(!create.safeParse({ name: "  " }).success && !create.safeParse({ name: "A", parentId: 0 }).success);
+  assert.ok(create.safeParse({ name: "A", parentId: null }).success && !create.safeParse({ name: "A", sortOrder: 1 }).success);
+});
+
+test("answers parse with and without the planned keys", () => {
+  const node = { id: 1, slug: "books", name: "Books", published: 0, total: 0 };
+  const tree = (extra) => ({ categories: [{ ...node, ...extra, subcategories: [{ ...node, id: 2, ...extra }] }] });
+  assert.ok(mkt.marketplaceCategoriesSchema.safeParse(tree({})).success);
+  const withVersion = mkt.marketplaceCategoriesSchema.parse(tree({ version: 3 }));
+  assert.deepEqual([withVersion.categories[0].version, withVersion.categories[0].subcategories[0].version], [3, 3]);
+  assert.ok(!mkt.marketplaceCategoriesSchema.safeParse(tree({ version: 0 })).success);
+  assert.ok(mkt.marketplaceProductSchema.safeParse(product()).success);
+  assert.equal(mkt.marketplaceProductSchema.parse(product({ linkByStaff: true })).linkByStaff, true);
+  assert.ok(mkt.marketplaceImportReportSchema.safeParse(report()).success);
+  const full = report({
+    categoryNamesKept: [{ category: "Books", subcategory: null, stored: "Books", sheet: "BOOKS" }],
+    categoryNameClashes: [{ category: "Books", subcategory: "Air", existingSlug: "air" }],
+    staffOverwrites: [{ row: 2, isbn: "9780000000002", title: "A Book", fields: ["affiliateUrl"], reasons: ["staff_link"] }],
+  });
+  assert.equal(mkt.marketplaceImportReportSchema.parse(full).staffOverwrites.length, 1);
+  assert.ok(!mkt.marketplaceImportReportSchema.safeParse(report({ staffOverwrites: [{ row: 2, isbn: "9780000000002", title: "A", fields: [], reasons: [] }] })).success);
+});
+
+test("slugify is the backend's: accents, punctuation, empty, and a cut that never ends in a dash", () => {
+  assert.equal(mkt.slugify("Café Crème"), "cafe-creme");
+  assert.equal(mkt.slugify("  Hello, World! -- 2nd Ed.  "), "hello-world-2nd-ed");
+  assert.equal(mkt.slugify(""), "");
+  assert.equal(mkt.slugify("!!! ???"), "");
+  const long = `${"a".repeat(79)} b`;
+  assert.equal(mkt.slugify(long), "a".repeat(79));
+  assert.equal(mkt.slugify("abc def", 4), "abc");
+  assert.equal(mkt.slugify("a".repeat(100)).length, 80);
 });
 
 const product = (over = {}) => ({
@@ -112,11 +175,12 @@ function harness({ reply = () => ({}), status = 200, roles = { status: "ok", rol
   }
   return { call, calls };
 }
+const newProduct = { title: "A Book", author: "An Author", subcategoryId: 4, description: "Text.", affiliateUrl: "https://bookshop.org/a/123/9780000000002" };
 const xlsx = { "Content-Type": mkt.XLSX_MIME, "X-File-Name": "Bookshop é.xlsx" };
 const sheet = new Uint8Array([80, 75, 3, 4]);
 
 test("the Marketplace routes are staff routes, and every write is a mutation", () => {
-  assert.equal(marketplaceRoutes.length, 4);
+  assert.equal(marketplaceRoutes.length, 7);
   for (const r of marketplaceRoutes) {
     assert.equal(r.audience, "staff", r.path);
     assert.equal(!!r.mutation, r.method !== "GET", r.path);
@@ -130,6 +194,9 @@ test("with mock roles every Marketplace route says why and makes no backend call
     ["GET", "admin/marketplace/products"],
     ["PATCH", "admin/marketplace/products/3", { version: 2, published: true }],
     ["POST", "admin/marketplace/imports?dryRun=true", sheet, xlsx],
+    ["POST", "admin/marketplace/categories", { name: "Books" }],
+    ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
+    ["POST", "admin/marketplace/products", newProduct],
   ]) {
     const res = await mock.call(method, path, body, headers);
     assert.deepEqual([res.status, res.body.code], [404, "MARKETPLACE_UNAVAILABLE"], `${method} ${path}`);
@@ -160,7 +227,7 @@ test("an edit sends the version and the change only; text is never accepted", as
   const res = await h.call("PATCH", "admin/marketplace/products/3", { version: 2, published: true });
   assert.equal(res.status, 200);
   assert.deepEqual(h.calls[0], { method: "PATCH", path: "/v1/admin/marketplace/products/3", body: { version: 2, published: true }, contentType: undefined, options: undefined });
-  for (const body of [{ version: 2 }, { version: 2, title: "New" }, { published: true }, { version: 2, imageMediaId: "x" }]) {
+  for (const body of [{ version: 2 }, { version: 2, title: "New" }, { version: 2, description: "New" }, { published: true }, { version: 2, imageMediaId: "x" }, { version: 2, affiliateUrl: "" }]) {
     const bad = await h.call("PATCH", "admin/marketplace/products/3", body);
     assert.deepEqual([bad.status, bad.body.code], [400, "INVALID_REQUEST"], JSON.stringify(body));
   }
@@ -240,4 +307,106 @@ test("product text limits count code points, not UTF-16 units", () => {
   assert.ok(!title.safeParse(plane.repeat(301)).success);
   assert.ok(description.safeParse(plane.repeat(10000)).success);
   assert.ok(!description.safeParse(plane.repeat(10001)).success);
+});
+
+test("a product edit passes the affiliate link through, trimmed", async () => {
+  const h = harness({ reply: () => product({ linkByStaff: true, version: 3 }) });
+  const res = await h.call("PATCH", "admin/marketplace/products/3", { version: 2, affiliateUrl: " https://bookshop.org/a/9/9780000000002 " });
+  assert.deepEqual([res.status, res.body.linkByStaff], [200, true]);
+  assert.deepEqual(h.calls[0].body, { version: 2, affiliateUrl: "https://bookshop.org/a/9/9780000000002" });
+});
+
+test("a category is created, and renamed with the version read", async () => {
+  const created = harness({ reply: () => ({ id: 9, parentId: 1, slug: "cafe-creme", name: "Café Crème", version: 1 }) });
+  const res = await created.call("POST", "admin/marketplace/categories", { name: " Café Crème ", parentId: 1 });
+  assert.deepEqual([res.status, res.body.slug], [201, "cafe-creme"]);
+  assert.deepEqual(created.calls[0], { method: "POST", path: "/v1/admin/marketplace/categories", body: { name: "Café Crème", parentId: 1 }, contentType: undefined, options: undefined });
+  const renamed = harness({ reply: () => ({ id: 9, parentId: 1, slug: "cafe-creme", name: "Coffee", version: 2 }) });
+  const ren = await renamed.call("PATCH", "admin/marketplace/categories/9", { version: 1, name: "Coffee" });
+  assert.deepEqual([ren.status, ren.body.version], [200, 2]);
+  assert.deepEqual(renamed.calls[0].body, { version: 1, name: "Coffee" });
+  for (const [method, path, body] of [
+    ["POST", "admin/marketplace/categories", { name: "A", slug: "a" }],
+    ["POST", "admin/marketplace/categories", { name: "" }],
+    ["PATCH", "admin/marketplace/categories/9", { name: "Coffee" }],
+    ["PATCH", "admin/marketplace/categories/9", { version: 1, name: "C", parentId: 2 }],
+  ]) {
+    const bad = await created.call(method, path, body);
+    assert.deepEqual([bad.status, bad.body.code], [400, "INVALID_REQUEST"], `${method} ${path}`);
+  }
+  assert.equal((await created.call("PATCH", "admin/marketplace/categories/abc", { version: 1, name: "C" })).status, 404);
+  assert.equal(created.calls.length, 1);
+});
+
+test("a product is created from the five fields; a bad body is refused before the backend", async () => {
+  const h = harness({ reply: () => product({ sourceRow: null, version: 1 }) });
+  const res = await h.call("POST", "admin/marketplace/products", { ...newProduct, title: "  A Book " });
+  assert.equal(res.status, 201);
+  assert.deepEqual(h.calls[0].body, newProduct);
+  for (const body of [{ ...newProduct, extra: 1 }, { ...newProduct, subcategoryId: "4" }, { ...newProduct, title: "" }, { ...newProduct, title: "x".repeat(301) }]) {
+    const bad = await h.call("POST", "admin/marketplace/products", body);
+    assert.deepEqual([bad.status, bad.body.code], [400, "INVALID_REQUEST"]);
+  }
+  assert.equal(h.calls.length, 1);
+});
+
+test("the three planned routes answer 404 as MARKETPLACE_EDIT_UNAVAILABLE", async () => {
+  for (const [method, path, body] of [
+    ["POST", "admin/marketplace/categories", { name: "Books" }],
+    ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
+    ["POST", "admin/marketplace/products", newProduct],
+  ]) {
+    const h = harness({ reply: () => { throw new BackendError(404, "not_found"); } });
+    const res = await h.call(method, path, body);
+    assert.deepEqual([res.status, res.body.code], [404, "MARKETPLACE_EDIT_UNAVAILABLE"], path);
+    assert.match(res.body.error, /API 0\.60\.0/);
+  }
+  // The built product PATCH keeps its own 404.
+  const gone = harness({ reply: () => { throw new BackendError(404, "not_found"); } });
+  assert.equal((await gone.call("PATCH", "admin/marketplace/products/3", { version: 1, affiliateUrl: "https://bookshop.org/a/1/9780000000002" })).body.code, "NOT_FOUND");
+});
+
+test("409 already_exists and version_conflict stay apart, and a taken ISBN names its product", async () => {
+  const exists = (message) => harness({ reply: () => { throw new BackendError(409, "already_exists", undefined, [], message); } });
+  for (const [method, path, body] of [
+    ["POST", "admin/marketplace/categories", { name: "Books" }],
+    ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
+  ]) {
+    const res = await exists("A category with that name exists.").call(method, path, body);
+    assert.deepEqual([res.status, res.body.code, res.body.error], [409, "ALREADY_EXISTS", "A category with that name exists."]);
+  }
+  const named = await exists("ISBN 9780000000002 is already stored as product 41.").call("POST", "admin/marketplace/products", newProduct);
+  assert.deepEqual([named.status, named.body.code, named.body.existingId], [409, "ALREADY_EXISTS", 41]);
+  assert.match(named.body.error, /already stored/);
+  const unnamed = await exists("That ISBN is already stored.").call("POST", "admin/marketplace/products", newProduct);
+  assert.deepEqual([unnamed.status, unnamed.body.code, "existingId" in unnamed.body], [409, "ALREADY_EXISTS", false]);
+  const isbnOnly = await exists("ISBN 9780000000002 is already stored.").call("POST", "admin/marketplace/products", newProduct);
+  assert.equal("existingId" in isbnOnly.body, false);
+  const stray = await exists("Row 12 duplicates an ISBN that is already stored.").call("POST", "admin/marketplace/products", newProduct);
+  assert.equal("existingId" in stray.body, false);
+  const conflict = harness({ reply: () => { throw new BackendError(409, "version_conflict"); } });
+  for (const [method, path, body] of [
+    ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
+    ["PATCH", "admin/marketplace/products/3", { version: 1, affiliateUrl: "https://bookshop.org/a/1/9780000000002" }],
+  ]) {
+    const res = await conflict.call(method, path, body);
+    assert.deepEqual([res.status, res.body.code], [409, "VERSION_CONFLICT"], path);
+  }
+  // A create has no version: a conflict there is off the contract.
+  assert.equal((await conflict.call("POST", "admin/marketplace/categories", { name: "Books" })).status, 502);
+});
+
+test("422 content_invalid passes the backend's reasons on, for every write", async () => {
+  for (const [method, path, body] of [
+    ["POST", "admin/marketplace/categories", { name: "Books" }],
+    ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
+    ["POST", "admin/marketplace/products", newProduct],
+    ["PATCH", "admin/marketplace/products/3", { version: 1, affiliateUrl: "https://bookshop.org/a/1/9780000000002" }],
+  ]) {
+    const h = harness({ reply: () => { throw new BackendError(422, "content_invalid", undefined, ["The link is for another book."], "msg"); } });
+    const res = await h.call(method, path, body);
+    assert.deepEqual([res.status, res.body.code, res.body.errors], [422, "CONTENT_INVALID", ["The link is for another book."]], path);
+  }
+  const msg = harness({ reply: () => { throw new BackendError(422, "content_invalid", undefined, [], "Only the message."); } });
+  assert.deepEqual((await msg.call("POST", "admin/marketplace/categories", { name: "Books" })).body.errors, ["Only the message."]);
 });

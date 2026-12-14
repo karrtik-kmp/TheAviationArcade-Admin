@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, MessageBar, MessageBarBody } from "@fluentui/react-components";
+import { Badge, Button, Field, Input, MessageBar, MessageBarBody, Select, Textarea } from "@fluentui/react-components";
 import { ArrowClockwise, ShoppingBag } from "@phosphor-icons/react";
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePublishedPhotos } from "@/components/PhotoLink";
 import { accountHeaders } from "@/lib/account";
+import { slugify } from "@/lib/marketplace-desk";
 import { sitePath } from "@/lib/paths";
 import type { MarketplaceCategories, MarketplaceImportReport, MarketplaceProduct } from "@/lib/request/marketplace";
 import { blockStatusOf, waitText } from "@/lib/store-form";
@@ -18,7 +19,10 @@ import { whenLabel as when, type Reply } from "@/lib/store-view";
  */
 
 type Notice = { kind: "error" | "success"; text: string } | null;
-type Edit = { published?: boolean; featured?: boolean; imageMediaId?: string | null };
+type Edit = { published?: boolean; featured?: boolean; imageMediaId?: string | null; affiliateUrl?: string };
+type Category = MarketplaceCategories["categories"][number];
+type Send = (path: string, method: "POST" | "PATCH", body: object, done: string) => Promise<Reply | null>;
+const ok = (reply: Reply | null) => reply !== null && (reply.status === 200 || reply.status === 201);
 const api = "/api/admin/marketplace";
 const pageSize = 50;
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -66,6 +70,9 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
   const [openId, setOpenId] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [report, setReport] = useState<MarketplaceImportReport | null>(null);
+  // A product the create form found already stored: its id, to open in the list once it is loaded.
+  const [taken, setTaken] = useState<{ id: number; text: string } | null>(null);
+  const [focusId, setFocusId] = useState<number | null>(null);
   const generation = useRef(0);
   const writeGeneration = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -128,6 +135,29 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
     if (mine !== writeGeneration.current || blocked(reply)) return null;
     return reply;
   }
+
+  useEffect(() => {
+    if (focusId === null || load !== "ready") return;
+    if (rows.some((row) => row.id === focusId)) setOpenId(focusId);
+    else setNotice({ kind: "error", text: `Product ${focusId} is not on this page of the list. Look for it by its title.` });
+    setFocusId(null);
+  }, [focusId, load, rows]);
+
+  /** A create or rename: one request, never resent. A conflict reloads the desk so staff decide again. */
+  const send: Send = async (path, method, body, done) => {
+    setTaken(null);
+    const reply = await write(path, { method, type: "application/json", body: JSON.stringify(body) });
+    if (!reply) return null;
+    if (ok(reply)) {
+      refresh();
+      setNotice({ kind: "success", text: done });
+      return reply;
+    }
+    if (reply.code === "ALREADY_EXISTS" && typeof reply.body.existingId === "number") setTaken({ id: reply.body.existingId, text: reply.error });
+    if (reply.code === "VERSION_CONFLICT" || reply.code === "NOT_FOUND") refresh(true);
+    setNotice({ kind: "error", text: failureText(reply, "That was not saved.") });
+    return reply;
+  };
 
   async function edit(product: MarketplaceProduct, change: Edit, done: string) {
     const reply = await write(`${api}/products/${product.id}`, {
@@ -252,6 +282,43 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
             {report.categoriesAdded.length > 0 && (
               <p>New categories: {report.categoriesAdded.map((c) => `${c.category} › ${c.subcategory}`).join("; ")}</p>
             )}
+            {report.staffOverwrites && report.staffOverwrites.length > 0 && (
+              <details open>
+                <summary>Staff changes this import would overwrite</summary>
+                <ul>
+                  {report.staffOverwrites.map((r) => (
+                    <li key={r.isbn}>
+                      Row {r.row}, ISBN {r.isbn}: {r.title} ({r.fields.join(", ") || "no sheet field changes"};{" "}
+                      {r.reasons.map((reason) => (reason === "staff_created" ? "added by staff, no sheet row" : "link set by staff")).join(", ")})
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {report.categoryNamesKept && report.categoryNamesKept.length > 0 && (
+              <details>
+                <summary>Names kept from staff renames</summary>
+                <ul>
+                  {report.categoryNamesKept.map((c) => (
+                    <li key={`${c.category}:${c.subcategory}:${c.sheet}`}>
+                      {c.subcategory === null ? c.category : `${c.category} › ${c.subcategory}`}: keeps &quot;{c.stored}&quot; (the sheet says &quot;{c.sheet}&quot;)
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {report.categoryNameClashes && report.categoryNameClashes.length > 0 && (
+              <details>
+                <summary>New categories named like an existing one</summary>
+                <ul>
+                  {report.categoryNameClashes.map((c) => (
+                    <li key={`${c.category}:${c.subcategory}:${c.existingSlug}`}>
+                      {c.subcategory === null ? c.category : `${c.category} › ${c.subcategory}`} has the same name as the existing {c.existingSlug}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {report.rejected.length > 0 && (
               <details open>
                 <summary>Rejected rows (not imported)</summary>
@@ -296,6 +363,58 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
                 Cancel
               </Button>
             </div>
+          </div>
+        )}
+      </section>
+
+      <section className="admin-panel" aria-labelledby={`${uid}-categories`}>
+        <div className="admin-panel-header">
+          <div>
+            <h2 id={`${uid}-categories`}>Categories</h2>
+            <p>Add a category or subcategory, or rename one. A slug never changes and a category can&apos;t be deleted.</p>
+          </div>
+        </div>
+        <AddCategory categories={categories} busy={busy} send={send} />
+        <ul className="marketplace-categories">
+          {categories.map((category) => (
+            <li key={category.id}>
+              <CategoryRename key={`${category.id}:${category.version}:${category.name}`} node={category} busy={busy} send={send} />
+              <ul>
+                {category.subcategories.map((sub) => (
+                  <li key={sub.id}>
+                    <CategoryRename key={`${sub.id}:${sub.version}:${sub.name}`} node={sub} busy={busy} send={send} />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="admin-panel" aria-labelledby={`${uid}-add`}>
+        <div className="admin-panel-header">
+          <div>
+            <h2 id={`${uid}-add`}>Add a Bookshop product</h2>
+            <p>One book by hand, checked like a sheet row. Starts unpublished. Publish it from the list.</p>
+          </div>
+        </div>
+        <AddProduct categories={categories} busy={busy} send={send} />
+        {taken && (
+          <div className="marketplace-warning" role="alert">
+            <p>{taken.text}</p>
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setLoad("loading");
+                setCategoryId("");
+                setPage(1);
+                setOpenId(null);
+                setFocusId(taken.id);
+                setTick((n) => n + 1);
+              }}
+            >
+              Show product {taken.id}
+            </Button>
           </div>
         )}
       </section>
@@ -388,7 +507,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
                     {openId === row.id && (
                       <tr className="store-form-row">
                         <td colSpan={5}>
-                          <ProductDetails product={row} busy={busy} sessionKey={sessionKey} onBlocked={onBlocked} onImage={(id, done) => void edit(row, { imageMediaId: id }, done)} />
+                          <ProductDetails key={row.version} product={row}busy={busy} sessionKey={sessionKey} onBlocked={onBlocked} onImage={(id, done) => void edit(row, { imageMediaId: id }, done)} onLink={(url) => void edit(row, { affiliateUrl: url }, `${row.title} has a new affiliate link.`)} />
                         </td>
                       </tr>
                     )}
@@ -434,18 +553,42 @@ function ProductDetails({
   sessionKey,
   onBlocked,
   onImage,
+  onLink,
 }: {
   product: MarketplaceProduct;
   busy: boolean;
   sessionKey: string;
   onBlocked: (status: number) => void;
   onImage: (id: string | null, done: string) => void;
+  onLink: (url: string) => void;
 }) {
   const photos = usePublishedPhotos(sessionKey, onBlocked);
   const [choice, setChoice] = useState(product.imageMediaId ?? "");
+  const [link, setLink] = useState(product.affiliateUrl);
   const id = useId();
+  const url = link.trim();
   return (
     <div className="marketplace-details">
+      <Field
+        label="Affiliate link"
+        hint={product.isbn ? `Same book only: the link must carry ISBN ${product.isbn}.` : "This product has no ISBN, so its link cannot be edited here."}
+        validationMessage={url.length > 2048 ? "The link is over 2048 characters." : undefined}
+      >
+        <Input value={link} disabled={busy || !product.isbn} onChange={(_, data) => setLink(data.value)} />
+      </Field>
+      {product.linkByStaff && (
+        <p>
+          <Badge appearance="tint" color="informative">
+            Link set by staff
+          </Badge>{" "}
+          A sheet re-import overwrites it; the import&apos;s dry run lists it first.
+        </p>
+      )}
+      <div className="admin-heading-actions">
+        <Button disabled={busy || !product.isbn || !url || url.length > 2048 || url === product.affiliateUrl} onClick={() => onLink(url)}>
+          Save link
+        </Button>
+      </div>
       <p className="marketplace-description">{product.description}</p>
       <p>
         ISBN {product.isbn ?? "none"} · sheet row {product.sourceRow ?? "unknown"} · version {product.version} ·{" "}
@@ -477,6 +620,140 @@ function ProductDetails({
           Use the Bookshop cover
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** A new category or subcategory. The slug is permanent, so the admin sees it and confirms before anything is sent. */
+function AddCategory({ categories, busy, send }: { categories: Category[]; busy: boolean; send: Send }) {
+  const [name, setName] = useState("");
+  const [parent, setParent] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const text = name.trim();
+  const slug = slugify(text);
+  const error = !text ? undefined : [...text].length > 80 ? "The name is over 80 characters." : !slug ? "This name has no letters or digits, so it has no slug." : undefined;
+  const valid = !!text && !error;
+  async function create() {
+    const reply = await send("/api/admin/marketplace/categories", "POST", { name: text, ...(parent ? { parentId: Number(parent) } : {}) }, `Category ${text} added. It stays hidden until it holds a published product.`);
+    setConfirming(false);
+    if (ok(reply)) {
+      setName("");
+      setParent("");
+    }
+  }
+  return (
+    <div className="marketplace-form">
+      <Field label="Category name" validationMessage={error} validationState={error ? "error" : "none"} hint={valid ? `Slug: ${slug}. The slug is permanent and categories can't be deleted.` : undefined}>
+        <Input value={name} disabled={busy} onChange={(_, data) => { setName(data.value); setConfirming(false); }} />
+      </Field>
+      <Field label="Parent category">
+        <Select value={parent} disabled={busy} onChange={(_, data) => { setParent(data.value); setConfirming(false); }}>
+          <option value="">None — top-level category</option>
+          {categories.map((c) => (
+            <option key={c.id} value={String(c.id)}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {confirming ? (
+        <div className="admin-heading-actions" role="group" aria-label="Confirm the new category">
+          <span>
+            Create {parent ? "a subcategory" : "a category"} with the permanent slug <b>{slug}</b>?
+          </span>
+          <Button appearance="primary" disabled={busy || !valid} onClick={() => void create()}>
+            {busy ? "Creating…" : `Create ${slug}`}
+          </Button>
+          <Button disabled={busy} onClick={() => setConfirming(false)}>
+            Back
+          </Button>
+        </div>
+      ) : (
+        <Button disabled={busy || !valid} onClick={() => setConfirming(true)}>
+          Add category
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Rename one node. Only when the backend sent its `version` (an older backend has no rename). */
+function CategoryRename({ node, busy, send }: { node: Category | Category["subcategories"][number]; busy: boolean; send: Send }) {
+  const [name, setName] = useState(node.name);
+  const text = name.trim();
+  const error = !text ? "A name is needed." : [...text].length > 80 ? "The name is over 80 characters." : !slugify(text) ? "This name has no letters or digits." : undefined;
+  const { version } = node;
+  return (
+    <div className="marketplace-form">
+      <b>{node.name}</b> <small>({node.published} of {node.total} published)</small>
+      {version === undefined ? (
+        <p>This game backend cannot rename categories yet (it needs API 0.60.0).</p>
+      ) : (
+        <>
+          <Field label={`Rename ${node.name}`} validationMessage={error} validationState={error ? "error" : "none"} hint={`The slug ${node.slug} stays.`}>
+            <Input value={name} disabled={busy} onChange={(_, data) => setName(data.value)} />
+          </Field>
+          <Button
+            disabled={busy || !!error || text === node.name}
+            onClick={() => void send(`/api/admin/marketplace/categories/${node.id}`, "PATCH", { version, name: text }, `Renamed to ${text}.`)}
+          >
+            Rename
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One Bookshop product by hand. The backend applies the import's checks and says what is wrong. */
+function AddProduct({ categories, busy, send }: { categories: Category[]; busy: boolean; send: Send }) {
+  const empty = { title: "", author: "", subcategoryId: "", description: "", affiliateUrl: "" };
+  const [form, setForm] = useState(empty);
+  const set = (key: keyof typeof empty) => (_: unknown, data: { value: string }) => setForm({ ...form, [key]: data.value });
+  const trimmed = { title: form.title.trim(), author: form.author.trim(), description: form.description.trim(), affiliateUrl: form.affiliateUrl.trim() };
+  const tooLong = [...trimmed.title].length > 300 || [...trimmed.author].length > 300 || [...trimmed.description].length > 10000 || trimmed.affiliateUrl.length > 2048;
+  const valid = !!(trimmed.title && trimmed.author && trimmed.description && trimmed.affiliateUrl && form.subcategoryId) && !tooLong;
+  async function create() {
+    const reply = await send(
+      "/api/admin/marketplace/products",
+      "POST",
+      { ...trimmed, subcategoryId: Number(form.subcategoryId) },
+      `${trimmed.title} added. It starts unpublished: publish it from the list.`,
+    );
+    if (ok(reply)) setForm(empty);
+  }
+  return (
+    <div className="marketplace-form">
+      <Field label="Title" validationMessage={[...trimmed.title].length > 300 ? "At most 300 characters." : undefined}>
+        <Input value={form.title} disabled={busy} onChange={set("title")} />
+      </Field>
+      <Field label="Author" validationMessage={[...trimmed.author].length > 300 ? "At most 300 characters." : undefined}>
+        <Input value={form.author} disabled={busy} onChange={set("author")} />
+      </Field>
+      <Field label="Subcategory">
+        <Select value={form.subcategoryId} disabled={busy} onChange={(_, data) => setForm({ ...form, subcategoryId: data.value })}>
+          <option value="">Choose a subcategory</option>
+          {categories.map((c) => (
+            <optgroup key={c.id} label={c.name}>
+              {c.subcategories.map((s) => (
+                <option key={s.id} value={String(s.id)}>
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Description" validationMessage={[...trimmed.description].length > 10000 ? "At most 10000 characters." : undefined}>
+        <Textarea value={form.description} resize="vertical" disabled={busy} onChange={set("description")} />
+      </Field>
+      <Field label="Affiliate link" hint="https://bookshop.org/a/<affiliate id>/<ISBN-13>" validationMessage={trimmed.affiliateUrl.length > 2048 ? "At most 2048 characters." : undefined}>
+        <Input value={form.affiliateUrl} disabled={busy} onChange={set("affiliateUrl")} />
+      </Field>
+      <p>Starts unpublished. Publish it from the list.</p>
+      <Button appearance="primary" disabled={busy || !valid} onClick={() => void create()}>
+        {busy ? "Adding…" : "Add product"}
+      </Button>
     </div>
   );
 }
