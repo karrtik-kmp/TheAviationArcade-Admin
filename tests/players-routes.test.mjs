@@ -24,7 +24,7 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the player parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.58.0\n/);
+  assert.match(yaml, /\n  version: 0.58.1\n/);
   assert.deepEqual(required(block("AdminPlayerRow")), keys(players.adminPlayerRowSchema));
   assert.deepEqual(required(block("AdminPlayerPage")), keys(players.adminPlayerPageSchema));
   assert.deepEqual(required(block("AdminPlayerAwards")), keys(players.adminPlayerAwardsSchema));

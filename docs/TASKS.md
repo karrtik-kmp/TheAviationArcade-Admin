@@ -780,6 +780,9 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     0.58.0; the PATCH's 404 still reads "not offered yet"). `MediaItem.submission` reads the three aircraft keys,
     null when an older backend omits them (the Media desk does not show or edit them). Checks: typecheck,
     `npm test` 576 pass, build. Walk waits for the user to deploy the backend and dev.admin.
+  - 2026-12-14: Contract re-vendored at 0.58.1 (Backend `7d6b64b`, contract fix only: `MediaEditRequest`'s anyOf lists the
+    aircraft keys; an aircraft-only edit makes no photo version). The Admin never sends them; pins bumped. typecheck,
+    `npm test` 576 pass, build.
 
 ## Next
 
