@@ -82,7 +82,7 @@ export function marketplaceFailure(error: unknown, step: Step): never {
         codes.VERSION_CONFLICT,
       );
     if (status === 409 && step === "import" && code === "plan_changed")
-      throw new HttpError(409, "The products changed since this dry run. Nothing was written; run the dry run again.", codes.PLAN_CHANGED);
+      throw new HttpError(409, "The products, or the game backend, changed since this dry run. Nothing was written; run the dry run again.", codes.PLAN_CHANGED);
     if (status === 413 && step === "import") throw new HttpError(413, "The sheet is over 5 MB.", codes.TOO_LARGE);
     if (status === 422 && step !== "read" && step !== "import" && code === "content_invalid") {
       // The backend's reasons (plain English for staff), else its message.
@@ -199,9 +199,10 @@ async function createProduct(ctx: Ctx) {
   } catch (error) {
     const taken = seen.taken;
     if (!taken) throw error;
-    // The backend's message names the stored product; pass it on and, when an id can be read from it, let the desk link to it.
+    // API 0.60.0 sends `existingId` next to `error` (MarketplaceProductConflict); a 0.59.0 backend only names it in the message.
     const message = taken.detail || "That ISBN is already stored. Nothing was written.";
-    const existingId = existingIdFrom(taken.detail);
+    const sent = (taken.body as { existingId?: unknown } | null)?.existingId;
+    const existingId = typeof sent === "number" && Number.isSafeInteger(sent) && sent >= 1 ? sent : existingIdFrom(taken.detail);
     return respond({ error: message, code: codes.ALREADY_EXISTS, ...(existingId === null ? {} : { existingId }) }, 409);
   }
 }

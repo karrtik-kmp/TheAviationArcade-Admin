@@ -805,6 +805,12 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     under 640px. The Create button now reads "Create" (the slug is in the sentence above it). Focus rings are Fluent's
     own. Checked with sample markup on the local sign-in page at 1024px and 375px (no sideways scroll); the real desk
     still needs the dev walk. typecheck, `npm test` 585 pass, build.
+  - 2026-12-14: Backend built T51 (`2124259`, API 0.60.0, migration 0050; not on hosted dev yet). Contract re-vendored
+    byte-identical; pins bumped to 0.60.0. The product-create 409 now reads the top-level `existingId`
+    (`MarketplaceProductConflict`); the "product <id>" message parse stays only for a 0.59.0 backend. The new answer
+    keys stay optional in the parser for an older dev backend. `plan_changed` now says "The products, or the game
+    backend, changed since this dry run … run the dry run again" (a dry run taken before the deploy hits it).
+    typecheck, `npm test` 585 pass, build. Walk waits for the user to deploy the backend and dev.admin.
 
 ## Next
 

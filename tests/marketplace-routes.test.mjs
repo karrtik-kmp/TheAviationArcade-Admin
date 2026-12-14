@@ -27,12 +27,14 @@ const required = (text) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Marketplace parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.59.0\n/);
+  assert.match(yaml, /\n  version: 0.60.0\n/);
   const product = [...required(block("MarketplaceProduct")), ...required(block("MarketplaceAdminProduct"))].sort();
-  // linkByStaff and the report's three lists are planned (x-planned-properties): optional until the 0.60.0 build.
-  assert.deepEqual(product, keys(mkt.marketplaceProductSchema).filter((k) => k !== "linkByStaff"));
-  const planned = ["dryRun", "applied", "categoryNamesKept", "categoryNameClashes", "staffOverwrites"];
-  assert.deepEqual(required(block("MarketplaceImportReport")), keys(mkt.marketplaceImportReportSchema).filter((k) => !planned.includes(k)));
+  // 0.60.0 requires linkByStaff and the report's three lists; the parser keeps them optional for an older dev backend.
+  assert.deepEqual(product, keys(mkt.marketplaceProductSchema));
+  assert.ok(mkt.marketplaceProductSchema.shape.linkByStaff.isOptional());
+  const local = ["dryRun", "applied"];
+  assert.deepEqual(required(block("MarketplaceImportReport")), keys(mkt.marketplaceImportReportSchema).filter((k) => !local.includes(k)));
+  for (const k of ["categoryNamesKept", "categoryNameClashes", "staffOverwrites"]) assert.ok(mkt.marketplaceImportReportSchema.shape[k].isOptional(), k);
   assert.deepEqual(required(block("MarketplaceAdminCategories")), ["categories"]);
 });
 
@@ -43,7 +45,7 @@ const props = (text, marker = "properties:") => {
   return [...text.slice(at).matchAll(/\n {8}([A-Za-z]+):/g)].map((m) => m[1]).sort();
 };
 
-test("the planned request schemas list the contract's keys and limits", () => {
+test("the T51 request schemas list the contract's keys and limits", () => {
   for (const [name, schema] of [
     ["MarketplaceCategoryCreateRequest", mkt.marketplaceCategoryCreateSchema],
     ["MarketplaceCategoryRenameRequest", mkt.marketplaceCategoryRenameSchema],
@@ -55,10 +57,10 @@ test("the planned request schemas list the contract's keys and limits", () => {
   assert.deepEqual(required(block("MarketplaceCategoryCreateRequest")), ["name"]);
   assert.deepEqual(required(block("MarketplaceCategoryRenameRequest")), ["name", "version"]);
   assert.deepEqual(required(block("MarketplaceProductCreateRequest")), ["affiliateUrl", "author", "description", "subcategoryId", "title"]);
-  // The PATCH's planned affiliateUrl is the only key beyond the built ones.
-  assert.match(yaml, /x-planned-properties:\n\s+affiliateUrl: \{ type: string, minLength: 1, maxLength: 2048/);
+  // The product PATCH body lists affiliateUrl next to the other edit keys (built in 0.60.0).
+  assert.match(yaml, /imageMediaId: \{ oneOf:[^\n]*\n\s+affiliateUrl: \{ type: string, minLength: 1, maxLength: 2048/);
   assert.deepEqual(keys(mkt.marketplaceEditSchema.innerType()), ["affiliateUrl", "featured", "imageMediaId", "published", "version"]);
-  // Planned answer keys.
+  // The T51 answer keys.
   assert.match(block("MarketplaceAdminProduct"), /linkByStaff: \{ type: boolean/);
   assert.match(block("MarketplaceImportReport"), /categoryNamesKept:[\s\S]*categoryNameClashes:[\s\S]*staffOverwrites:/);
   const { create } = { create: mkt.marketplaceCategoryCreateSchema };
@@ -287,6 +289,8 @@ test("import refusals keep the sheet's reason and say what to do", async () => {
     const res = await h.call("POST", `admin/marketplace/imports?confirm=${"b".repeat(64)}`, sheet, xlsx);
     assert.deepEqual([res.status, res.body.code], expected, error.code);
     if (errors) assert.deepEqual(res.body.errors, errors);
+    // A dry run taken before a backend deploy is plan_changed after it: staff are told to run it again.
+    if (error.code === "plan_changed") assert.match(res.body.error, /run the dry run again/);
   }
   // A dry run answered as an apply is off the contract.
   const odd = harness({ reply: () => ({ applied: false, ...report() }) });
@@ -384,6 +388,12 @@ test("409 already_exists and version_conflict stay apart, and a taken ISBN names
   assert.equal("existingId" in isbnOnly.body, false);
   const stray = await exists("Row 12 duplicates an ISBN that is already stored.").call("POST", "admin/marketplace/products", newProduct);
   assert.equal("existingId" in stray.body, false);
+  // API 0.60.0: the structured sibling wins over the message; a bad value falls back to the message.
+  const structured = (body, message) => harness({ reply: () => { throw new BackendError(409, "already_exists", undefined, [], message, body); } });
+  const sent = await structured({ error: { code: "already_exists", message: "x" }, existingId: 7 }, "Already stored as product 41.").call("POST", "admin/marketplace/products", newProduct);
+  assert.equal(sent.body.existingId, 7);
+  const bad = await structured({ error: { code: "already_exists" }, existingId: "7" }, "Already stored as product 41.").call("POST", "admin/marketplace/products", newProduct);
+  assert.equal(bad.body.existingId, 41);
   const conflict = harness({ reply: () => { throw new BackendError(409, "version_conflict"); } });
   for (const [method, path, body] of [
     ["PATCH", "admin/marketplace/categories/3", { version: 1, name: "Books" }],
