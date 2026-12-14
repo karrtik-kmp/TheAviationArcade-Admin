@@ -49,8 +49,8 @@ const textFields: { key: TextKey; label: string; long?: boolean; hint?: string }
 /**
  * Plane of the Day on the game backend (editorial kind `plane-of-the-day`): drafts made from published photos, their
  * text, and scheduling (`scheduled` with a date). Nothing is prefilled: staff type only what the client supplied. Every
- * save is checked and versioned by the backend. The "Aircraft and gallery" panel covers the fields openapi 0.56.0 PLANS
- * (T47); it has its own save (PATCH) and shows only a note while the backend does not send them.
+ * save is checked and versioned by the backend. The "Aircraft and gallery" panel covers the T47 fields (openapi
+ * 0.58.0); it has its own save (PATCH) and shows only a note on an older backend that does not send them.
  */
 export function PotdDesk({
   items: unsorted,
@@ -390,7 +390,7 @@ export function PotdDesk({
                   <h3 className="military-legend full">Aircraft and gallery</h3>
                   {!galleryOn || !gallery ? (
                     <p className="field-hint full">
-                      Aircraft overrides, featured and gallery order arrive with a later game backend update.
+                      This game backend does not offer aircraft overrides, featured or gallery order yet. They need API 0.58.0.
                     </p>
                   ) : (
                     <>

@@ -43,14 +43,11 @@ const keys = (schema) => Object.keys(schema.shape).sort();
 const properties = (text) => [...text.matchAll(/\n {8}([A-Za-z]+):/g)].map((m) => m[1]).sort();
 
 test("the Plane of the Day parsers list the contract's keys and values", () => {
-  // The T47 keys are PLANNED (0.56.0): optional in the parser, listed under x-planned-properties, not under required.
-  const planned = properties(block("EditorialItem").split("x-planned-properties:")[1]);
-  assert.deepEqual(planned, ["featured", "galleryOrder", "manufacturer", "model", "submissionAircraft", "variant"]);
-  assert.deepEqual(
-    keys(potd.potdItemSchema).filter((key) => !planned.includes(key)),
-    list(block("EditorialItem"), "required"),
-  );
-  for (const key of planned) assert.ok(potd.potdItemSchema.shape[key].isOptional(), `${key} is optional`);
+  // The T47 keys (built in 0.58.0) are required by the contract, but stay optional in the parser so a dev backend still
+  // older than 0.58.0 keeps the desk working (its panel then says the settings are not offered yet).
+  const t47 = ["featured", "galleryOrder", "manufacturer", "model", "submissionAircraft", "variant"];
+  assert.deepEqual(keys(potd.potdItemSchema), list(block("EditorialItem"), "required"));
+  for (const key of t47) assert.ok(potd.potdItemSchema.shape[key].isOptional(), `${key} is optional`);
   assert.deepEqual(properties(block("EditorialPatchRequest")), keys(potd.potdPatchRequestSchema._def.schema));
   assert.deepEqual(list(block("EditorialData"), "required"), keys(potd.potdDataSchema));
   assert.deepEqual(list(block("EditorialItemList"), "required"), keys(potd.potdItemListSchema));

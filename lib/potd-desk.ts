@@ -2,7 +2,7 @@
  * The Plane of the Day desk's browser rules (A3.3): the backend's editorial items of kind `plane-of-the-day`. The
  * pre-checks mirror the save route's rules (openapi `saveEditorialItem`) in plain words; the backend checks again and is
  * the authority, including the photo rule (published, not demo-owned, with a licence credit). No zod. The aircraft,
- * featured and gallery-order helpers cover the fields openapi 0.56.0 PLANS (T47); they stay off until the backend sends them.
+ * featured and gallery-order helpers cover the T47 fields (openapi 0.58.0); they stay off on an older backend that omits them.
  */
 import { ranks } from "./catalog.ts";
 import type { PotdData, PotdItem, PotdStatus } from "./request/potd.ts";
@@ -94,7 +94,7 @@ export const aircraftKeys = ["manufacturer", "model", "variant"] as const;
 export type AircraftKey = (typeof aircraftKeys)[number];
 export const galleryOrderMax = 10000;
 
-/** What the editor holds for the planned fields (openapi 0.56.0, T47): "follow" sends null, "override" sends the text. */
+/** What the editor holds for the T47 fields (openapi 0.58.0): "follow" sends null, "override" sends the text. */
 export type GalleryForm = {
   manufacturer: { mode: "follow" | "override"; text: string };
   model: { mode: "follow" | "override"; text: string };
@@ -103,7 +103,7 @@ export type GalleryForm = {
   galleryOrder: string;
 };
 
-/** True only when the backend sent all six planned keys; until it is built none is present. */
+/** True only when the backend sent all six T47 keys (0.58.0 always does; an older backend sends none). */
 export function hasGallery(item: PotdItem): boolean {
   return (
     item.manufacturer !== undefined &&

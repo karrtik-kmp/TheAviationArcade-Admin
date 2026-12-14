@@ -592,7 +592,7 @@ export function AdminApp({
     }
   }
 
-  /** Saves the planned aircraft/gallery fields (API 0.56.0, T47). Same draft key as the save, so the base version advances. */
+  /** Saves the aircraft/gallery fields (API 0.58.0, T47). Same draft key as the save, so the base version advances. */
   async function patchPotd(item: PotdItem, patch: Record<string, unknown>): Promise<PotdItem | null> {
     setBusy(true);
     setNotice(null);

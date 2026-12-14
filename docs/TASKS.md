@@ -774,6 +774,12 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - Not built: aircraft fields on the Media desk (owner-only PATCH; staff never edit others' photos there).
   - Checks: typecheck, `npm test` 576 pass, build. **Not walked**: the backend answers the PATCH 404 and sends none of
     the fields until T47 is built (migration 0049), so the panel shows only its note on dev today.
+  - 2026-12-14: Backend built T47 (`fb6fb4d`, API 0.58.0, migration 0049; not on hosted dev yet). Contract re-vendored
+    byte-identical; pins bumped to 0.58.0. The contract now requires the six item keys, but the parser keeps them
+    optional so the desk still works against a dev backend older than 0.58.0 (the panel then says they need API
+    0.58.0; the PATCH's 404 still reads "not offered yet"). `MediaItem.submission` reads the three aircraft keys,
+    null when an older backend omits them (the Media desk does not show or edit them). Checks: typecheck,
+    `npm test` 576 pass, build. Walk waits for the user to deploy the backend and dev.admin.
 
 ## Next
 

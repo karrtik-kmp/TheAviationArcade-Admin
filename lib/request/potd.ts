@@ -4,7 +4,7 @@
  * create) and holds only what staff typed; scheduling is `status: "scheduled"` with a `dateKey`. The Admin's kind is
  * `potd`; it becomes the backend's `plane-of-the-day` here, at the edge, and nowhere else. Server side only: the browser
  * imports types from here, never these schemas. Backend answers drop unknown keys (a new backend field must not lock staff out); browser requests are strict. Relative imports only.
- * openapi 0.56.0 PLANS (T47) aircraft overrides, `featured`, `galleryOrder` and `submissionAircraft` on the item, and a PATCH for them: read as optional here.
+ * openapi 0.58.0 (T47) adds aircraft overrides, `featured`, `galleryOrder` and `submissionAircraft` to the item, and a PATCH for them. The contract requires them; they are read as optional so a backend older than 0.58.0 still works.
  */
 import { z } from "zod";
 import { mediaIdPattern } from "./media.ts";
@@ -32,7 +32,7 @@ export const potdErrorCodes = {
   CONTENT_INVALID: "CONTENT_INVALID",
   TOO_LARGE: "TOO_LARGE",
   RATE_LIMITED: "RATE_LIMITED",
-  /** The aircraft/gallery PATCH answers 404 until the backend builds it (0.56.0 plans it). */
+  /** The aircraft/gallery PATCH answers 404 on a backend older than 0.58.0. */
   GALLERY_UNAVAILABLE: "GALLERY_UNAVAILABLE",
 } as const;
 
@@ -98,7 +98,7 @@ export const potdItemSchema = z
     data: potdDataSchema,
     createdAt: isoDate,
     updatedAt: isoDate,
-    // Planned in 0.56.0 (T47): absent on a backend that has not built them, all present once it has.
+    // T47 (0.58.0): always present from 0.58.0, absent on an older backend.
     manufacturer: aircraftText.optional(),
     model: aircraftText.optional(),
     variant: aircraftText.optional(),
@@ -126,7 +126,7 @@ export const potdSaveRequestSchema = z
   .strict();
 
 /**
- * openapi `EditorialPatchRequest` (planned, 0.56.0): version plus at least one of the five fields. Absent keeps, null
+ * openapi `EditorialPatchRequest` (0.58.0): version plus at least one of the five fields. Absent keeps, null
  * clears (not `featured`). Lengths and the range are the backend's 422, so plain strings and any integer pass here.
  */
 export const potdPatchRequestSchema = z

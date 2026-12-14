@@ -4,8 +4,8 @@
  * with a `dateKey`), through the game backend with their own Firebase ID token. A save is optimistic on the item
  * version; a conflict is never retried or resent with another version. The backend's reasons (`errors[]`) are passed on
  * as given. Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404 POTD_UNAVAILABLE and no backend
- * call is made. openapi 0.56.0 plans (T47) a PATCH for aircraft overrides, featured and gallery order: it is 404 on the
- * backend until built, which says so (GALLERY_UNAVAILABLE). Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
+ * call is made. openapi 0.58.0 (T47) adds a PATCH for aircraft overrides, featured and gallery order: an older backend answers
+ * 404, which says so (GALLERY_UNAVAILABLE). Zod issues, inputs and URLs are never logged or echoed. Relative imports only.
  */
 import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";

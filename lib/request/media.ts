@@ -136,6 +136,7 @@ export type MediaVersion = z.infer<typeof mediaVersionSchema>;
  * openapi `MediaItem.submission` (0.29.0): the photographer's private data, one record per item (not per version), for
  * the owner and admins only. Fields become null once erased. A non-owner admin may only remove them.
  */
+const aircraftText = z.string().refine((text) => codePoints(text) >= 1 && codePoints(text) <= 100);
 export const mediaSubmissionSchema = z
   .object({
     fullName: z
@@ -152,6 +153,10 @@ export const mediaSubmissionSchema = z
       .nullable()
       .default(null),
     publicLink: httpUrl.nullable().default(null),
+    // 0.58.0 (T47): the photographer's aircraft text. A backend older than 0.58.0 omits them, so a missing key reads as null.
+    manufacturer: aircraftText.nullable().default(null),
+    model: aircraftText.nullable().default(null),
+    variant: aircraftText.nullable().default(null),
   });
 export type MediaSubmission = z.infer<typeof mediaSubmissionSchema>;
 

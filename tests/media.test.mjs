@@ -70,7 +70,7 @@ const noCdn = { ...refBase, url: null, expiresAt: null, reason: "cdn_not_configu
 /** The keys of `MediaItem.submission`'s object branch in the contract. */
 function itemSubmissionKeys() {
   const itemBlock = block("MediaItem");
-  const found = itemBlock.match(/required: \[(fullName, instagramHandle, instagramDisplayConsent, airport, publicName, publicLink)\]/);
+  const found = itemBlock.match(/required: \[(fullName, instagramHandle, instagramDisplayConsent, airport, publicName, publicLink, manufacturer, model, variant)\]/);
   assert.ok(found, "MediaItem.submission lists its required keys");
   return found[1].split(",").map((each) => each.trim()).sort();
 }
@@ -90,8 +90,10 @@ test("media schemas list the contract's required keys", () => {
   assert.ok(editBlock.includes("- required: [licence]") && editBlock.includes("- required: [description]"));
   const editKeys = ["airport", "description", "fullName", "instagram", "licence", "note", "publicLink", "revision", "title"];
   assert.deepEqual(Object.keys(media.mediaEditRequestObject.shape).sort(), editKeys);
-  // 0.56.0 plans manufacturer/model/variant here under x-planned-properties (owner only; not built in the Admin).
-  assert.deepEqual(propertyNames(editBlock.split("x-planned-properties:")[0]).sort(), editKeys);
+  // 0.58.0 adds manufacturer/model/variant here: owner only (a non-owner admin gets 403), so the Admin never sends them.
+  const ownerOnly = ["manufacturer", "model", "variant"];
+  assert.deepEqual(propertyNames(editBlock).filter((key) => !ownerOnly.includes(key)).sort(), editKeys);
+  for (const key of ownerOnly) assert.ok(propertyNames(editBlock).includes(key), `${key} is in MediaEditRequest`);
   // 0.29.0: MediaRightsRequest is a union by statement. The Admin sends only the v1 branch (v2 moves are the
   // photographer's own, from the website), so its schema is that branch exactly.
   const rightsBlock = block("MediaRightsRequest");
