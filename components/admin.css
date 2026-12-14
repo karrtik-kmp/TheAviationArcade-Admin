@@ -3172,9 +3172,67 @@
 .admin-app .status-badge + .status-badge {
   margin-left: 6px;
 }
+/* T52 staff forms: one column of fields, buttons at their own width, confirm row left-aligned. */
+.marketplace-form {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+  padding: 14px;
+  text-align: left;
+}
+.marketplace-form > .fui-Button,
+div.marketplace-warning .fui-Button {
+  justify-self: start;
+}
+.marketplace-form p {
+  margin: 0;
+}
+.marketplace-form .admin-heading-actions {
+  justify-content: flex-start;
+  align-items: center;
+}
+.marketplace-form .admin-heading-actions > span {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.marketplace-form :is(input, select, textarea) {
+  min-width: 0;
+}
+.marketplace-categories,
+.marketplace-categories ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.marketplace-categories > li {
+  border-top: 1px solid var(--line);
+}
+.marketplace-categories ul {
+  padding-left: 24px;
+}
+.marketplace-categories .marketplace-form {
+  padding-block: 10px;
+}
+div.marketplace-warning {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+div.marketplace-warning p {
+  margin: 0;
+}
 @media (max-width: 640px) {
   .marketplace-import {
     grid-template-columns: 1fr;
+  }
+  .marketplace-form {
+    padding: 12px;
+  }
+  .marketplace-categories ul {
+    padding-left: 12px;
+  }
+  .marketplace-form .fui-Button {
+    min-height: 44px;
   }
 }
 

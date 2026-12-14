@@ -662,7 +662,7 @@ function AddCategory({ categories, busy, send }: { categories: Category[]; busy:
             Create {parent ? "a subcategory" : "a category"} with the permanent slug <b>{slug}</b>?
           </span>
           <Button appearance="primary" disabled={busy || !valid} onClick={() => void create()}>
-            {busy ? "Creating…" : `Create ${slug}`}
+            {busy ? "Creating…" : "Create"}
           </Button>
           <Button disabled={busy} onClick={() => setConfirming(false)}>
             Back

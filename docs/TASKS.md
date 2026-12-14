@@ -800,6 +800,11 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - Checks: typecheck, `npm test` 585 pass, build. **Not walked**: the routes answer 404 until Backend 0.60.0 ships;
     the new `marketplace-form` class has no CSS yet, so the layout is unchecked. Confirm the real 409 wording names
     the product id once built.
+  - 2026-12-14: Form CSS in `components/admin.css`: one column up to 640px, buttons at their own width, the confirm
+    sentence on its own line (long slugs wrap), category tree without bullets and indented subcategories, 44px buttons
+    under 640px. The Create button now reads "Create" (the slug is in the sentence above it). Focus rings are Fluent's
+    own. Checked with sample markup on the local sign-in page at 1024px and 375px (no sideways scroll); the real desk
+    still needs the dev walk. typecheck, `npm test` 585 pass, build.
 
 ## Next
 
