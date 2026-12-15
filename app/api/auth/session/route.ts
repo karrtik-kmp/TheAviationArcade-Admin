@@ -1,7 +1,7 @@
 import { firebaseSettings } from "@/lib/firebase-config";
 import { verifyFirebaseToken } from "@/lib/firebase-verifier";
 import { productCookieName, localAuthHost } from "@/lib/product-auth";
-import { Bearer, isStaffIdentity } from "@/lib/request/principal";
+import { Bearer } from "@/lib/request/principal";
 import { rolesOf } from "@/lib/request/worker";
 import { isDemoPrincipal } from "@/lib/demo-server";
 import { afterSignIn, audiences, type Audience } from "@/lib/account";
@@ -119,8 +119,6 @@ export async function POST(request: Request) {
             signedIn: true,
             displayName: productUser.displayName,
             emailVerified: user.emailVerified,
-            // Staff comes from the account's backend roles, read with its own token.
-            staff: !demo && isStaffIdentity(user, demo, await rolesOf(new Bearer(body.idToken), user)),
             demo,
           },
         })
@@ -182,7 +180,6 @@ async function signInWithSessionCookie(
         signedIn: true,
         displayName: productUser.displayName,
         emailVerified: user.emailVerified,
-        staff: !demo && !!roles && isStaffIdentity(user, demo, roles),
         demo,
       },
     });

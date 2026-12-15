@@ -182,7 +182,7 @@ export function afterSignIn({
 }: {
   audience: Audience;
   returnTo?: string | null;
-  principal: Extract<Principal, { signedIn: true }>;
+  principal: Omit<Extract<Principal, { signedIn: true }>, "staff">;
   signup?: boolean;
 }): string {
   if (principal.demo) return audiences.admin.home;
