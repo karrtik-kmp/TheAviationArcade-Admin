@@ -711,6 +711,9 @@
     section margins deleted.
   - The "Checking account…" card on reload is the sign-in gate (server HTML cannot know the Firebase user). Under
     `npm run dev` it stays ~5–12 s because Vite compiles ~200 modules on request; production ships 23 prebuilt chunks.
+  - `9731b7f`, `46cad72`, `39a6c5f`: Progression rebuilt as aligned label/value rows in a two-column grid; one page
+    header on Content sheets, Game documents and Marketplace; Store and Forum sub-views on the page grid (0px gaps
+    fixed); Fluent MessageBars wrap (the busy banner overflowed at 768). Checked on all 21 desks at 375/768/1280.
   - Left: off-grid
     margins inside components (147 margin declarations, mostly typography) untouched; `.review-panel`'s
     `calc(100dvh - 120px)` cap kept on purpose (it scrolls beside the queue); editors opened only for Store's
