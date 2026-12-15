@@ -155,7 +155,7 @@ function CoverageBar({ area }: { area: SrsArea }) {
   );
 }
 
-function RequirementList({ area }: { area: SrsArea }) {
+export function RequirementList({ area }: { area: SrsArea }) {
   return (
     <ul className="srs-requirements">
       {area.requirements.map((requirement) => (

@@ -22,6 +22,7 @@ import { grantRoutes } from "./grants-routes.ts";
 import { playerRoutes } from "./players-routes.ts";
 import { contentSheetRoutes } from "./content-sheet-routes.ts";
 import { documentRoutes } from "./documents-routes.ts";
+import { airportRoutes } from "./airports-routes.ts";
 
 /** Literal paths come before parameter paths that could match them. */
 export const routes: Route[] = [
@@ -42,4 +43,5 @@ export const routes: Route[] = [
   ...playerRoutes,
   ...contentSheetRoutes,
   ...documentRoutes,
+  ...airportRoutes,
 ];

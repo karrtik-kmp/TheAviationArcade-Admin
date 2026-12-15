@@ -32,6 +32,7 @@ export type DeskSection =
   | "Forum"
   | "Marketplace"
   | "Content sheets"
+  | "Content databases"
   | "Game documents"
   | "Progression"
   | "Activity";
@@ -39,7 +40,6 @@ export type DeskSection =
 /** A section with no desk yet: its page lists the area's requirements and what blocks each. */
 export type PlannedSection =
   | "Gallery"
-  | "Content databases"
   | "First Class Pass"
   | "Player tools"
   | "Website content";
@@ -112,17 +112,16 @@ export const srsAreas: SrsArea[] = [
     ref: "§4.4",
     title: "Game content",
     summary: "Questions and reference data for the eight game modules.",
-    desks: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents"],
-    planned: "Content databases",
+    desks: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents", "Content databases"],
     requirements: [
       { id: "AD-CNT-01", text: "Manage questions", status: "built", note: "Answers come only from client sheets (OI-10, ruled 12-01); the desks check photos, rights and rank." },
-      { id: "AD-CNT-02", text: "Airport database", status: "backlog", note: "Assigned 12-15 (Backend T56, then Admin T57): a staff airport list; OurAirports names allowed for airport names only." },
+      { id: "AD-CNT-02", text: "Airport database", status: "built", note: "Read-only list of airport codes in use with OurAirports names (ruling 12-15, names only). Needs API 0.62.0; not walked on dev." },
       { id: "AD-CNT-03", text: "Aircraft database", status: "partial", note: "Aircraft tags and Clipper Card names are reviewed and published in Game documents. The attribute grid waits on Josh." },
       { id: "AD-CNT-04", text: "Call sign database", status: "built", note: "The client's Call Sign Match master, imported and exported in Content sheets (ATC Match the same). Answers stay the client's (OI-10)." },
       { id: "AD-CNT-05", text: "Tail identifier database", status: "backlog", note: "Waits on Josh's Tail content (Q7)." },
-      { id: "AD-CNT-06", text: "Runway layouts", status: "backlog", note: "Assigned 12-15 (Backend T56, then Admin T57). Rows without a photo are skipped (ruling), so about 22 import until Josh sends the images." },
+      { id: "AD-CNT-06", text: "Runway layouts", status: "built", note: "Runway sheet import/export in Content sheets and a read-only list; about 22 rows import until Josh sends the photos (photo-less rows skipped, ruling). Not dealt yet (no deal policy). Needs API 0.62.0; not walked on dev." },
       { id: "AD-CNT-07", text: "Code Search data", status: "built", note: "Built (by ruling): import and export in Content sheets. No per-board editing, because answers are client content (OI-10)." },
-      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for six modules (Military dry run only on dev.admin.); Field Awards in Game documents." },
+      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for seven modules (Military dry run only on dev.admin.); Field Awards in Game documents." },
     ],
   },
   {

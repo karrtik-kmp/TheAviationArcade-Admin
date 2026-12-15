@@ -46,6 +46,7 @@ import { StoreDesk } from "@/components/StoreDesk";
 import { UsersDesk } from "@/components/UsersDesk";
 import { ActivityDesk } from "@/components/ActivityDesk";
 import { PotdDesk } from "@/components/PotdDesk";
+import { ContentDatabasesDesk } from "@/components/ContentDatabasesDesk";
 import { MarketplaceDesk } from "@/components/MarketplaceDesk";
 import { EconomyDesk } from "@/components/EconomyDesk";
 import { ContentSheetsDesk } from "@/components/ContentSheetsDesk";
@@ -110,8 +111,8 @@ function urlWith(search: string) {
 
 function deskVisible(section: DeskSection, readOnly: boolean, manageRoles: boolean) {
   if (readOnly)
-    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
-  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
+    return !(["Submissions", "Military readiness", "Media", "Store", "Users", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Content databases", "Game documents", "Progression", "Activity"] as DeskSection[]).includes(section);
+  return manageRoles || !(["Users", "Media", "Store", "Marketplace", "Aviation Community", "Forum", "Content sheets", "Content databases", "Game documents", "Progression", "Submissions"] as DeskSection[]).includes(section);
 }
 const ranks = rankNames;
 
@@ -1142,6 +1143,9 @@ export function AdminApp({
                   )}
                   {section === "Content sheets" && !readOnly && manageRoles && (
                     <ContentSheetsDesk key={user.sessionKey} sessionKey={user.sessionKey} onBlocked={blockAccess} />
+                  )}
+                  {section === "Content databases" && !readOnly && manageRoles && (
+                    <ContentDatabasesDesk key={user.sessionKey} sessionKey={user.sessionKey} onBlocked={blockAccess} />
                   )}
                   {section === "Game documents" && !readOnly && manageRoles && (
                     <DocumentsDesk key={user.sessionKey} sessionKey={user.sessionKey} onBlocked={blockAccess} />

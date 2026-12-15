@@ -3390,3 +3390,31 @@ div.marketplace-warning p {
 .forum-topic-body {
   margin: 8px 0;
 }
+
+/* Content databases desk (AD-CNT-02, AD-CNT-06): stacked read-only panels; the filter row wraps on a phone. */
+.databases-stack {
+  display: grid;
+  gap: 24px;
+}
+.databases-note {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.databases-muted {
+  color: var(--muted);
+}
+.databases-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px 12px;
+}
+.databases-filters input,
+.databases-filters select {
+  min-width: 0;
+  max-width: 100%;
+}

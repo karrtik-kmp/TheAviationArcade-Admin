@@ -94,7 +94,7 @@ test("with mock roles every route says why and makes no backend call", async () 
 
 test("an unknown module is 404 and no backend call is made", async () => {
   const h = harness();
-  const a = await h.call("POST", `${imports("runway-identifier")}?dryRun=true`, sheet, xlsx);
+  const a = await h.call("POST", `${imports("tail-identifier")}?dryRun=true`, sheet, xlsx);
   const b = await h.call("GET", "admin/content-sheets/tail-identifier/export");
   assert.deepEqual([a.status, a.body.code, b.status, b.body.code], [404, "NOT_FOUND", 404, "NOT_FOUND"]);
   assert.equal(h.calls.length, 0);
@@ -104,10 +104,12 @@ test("the desk's modules are exactly the contract's importable ones, matching in
   const { readFileSync } = await import("node:fs");
   const { contentSheetModules } = await import("../lib/content-sheet-desk.ts");
   const yaml = readFileSync(new URL("../contracts/openapi.yaml", import.meta.url), "utf8");
-  const served = /Only modules with an import mapping are served \(today ([^)]*)\)/.exec(yaml);
+  const served = /Only modules with an import mapping are served \(today ([^;)]*)(?:; planned, T56: also ([^;)]*?)(?:, see[^)]*)?)?\)/.exec(yaml);
   assert.ok(served, "module list in the contract");
-  assert.deepEqual([...served[1].matchAll(/`([a-z-]+)`/g)].map((m) => m[1]).sort(), [...contentSheetModules].sort());
-  for (const id of ["atc-match", "call-sign-match"]) {
+  const ids = (text) => [...(text ?? "").matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
+  assert.deepEqual(ids(served[2]), ["runway-identifier"], "the planned addition");
+  assert.deepEqual([...ids(served[1]), ...ids(served[2])].sort(), [...contentSheetModules].sort());
+  for (const id of ["atc-match", "call-sign-match", "runway-identifier"]) {
     const h = harness({ reply: () => plan() });
     const res = await h.call("POST", `${imports(id)}?dryRun=true`, sheet, xlsx);
     assert.equal(res.status, 200, id);

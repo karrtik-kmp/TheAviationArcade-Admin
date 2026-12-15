@@ -53,7 +53,7 @@ function moduleOf(ctx: Ctx) {
 }
 
 /** Maps a backend failure to what the desk says; only an import passes the backend's own reason on (a sheet problem). */
-export function contentSheetFailure(error: unknown, step: Step): never {
+export function contentSheetFailure(error: unknown, step: Step, module?: string): never {
   if (error instanceof BackendNotConnected) throw notConnected();
   if (error instanceof BackendError) {
     const { status, code, detail } = error;
@@ -63,6 +63,9 @@ export function contentSheetFailure(error: unknown, step: Step): never {
     if (status === 401) throw new HttpError(401, "Your sign-in has expired. Sign in again.", codes.SIGNED_OUT);
     if (status === 403)
       throw new HttpError(403, "The game backend refused this. It needs an active admin role and a verified email.", codes.FORBIDDEN);
+    // API 0.61.0 only plans the Runway importer (built at 0.62.0): a 404 there means the backend predates it.
+    if (status === 404 && module === "runway-identifier")
+      throw new HttpError(404, "This game backend does not offer the Runway Identifier sheet yet. It needs API 0.62.0.", codes.RUNWAY_NOT_BUILT);
     if (status === 404)
       throw new HttpError(404, "The game backend has no content sheet for this module. It needs API 0.40.0 or later.", codes.NOT_FOUND);
     if (status === 409 && step === "import" && code === "plan_changed")
@@ -114,7 +117,7 @@ async function importSheet(ctx: Ctx) {
         return respond({ error: "The sheet has problems. Nothing was written.", code: codes.IMPORT_INVALID, report: parsed.data }, 422);
       }
     }
-    contentSheetFailure(error, "import");
+    contentSheetFailure(error, "import", id);
   }
   const { status, body } = answer;
   if (status === 200 && dryRun) {
@@ -151,7 +154,7 @@ async function exportSheet(ctx: Ctx) {
   try {
     file = await ctx.backend(ctx.principal.bearer).getFile(`/v1/admin/content/${id}/export`, XLSX_MIME, { timeoutMs: 30000 });
   } catch (error) {
-    contentSheetFailure(error, "export");
+    contentSheetFailure(error, "export", id);
   }
   if (!file.contentType.toLowerCase().startsWith(XLSX_MIME) || !file.body.byteLength) throw backendContract();
   return new Response(file.body, {

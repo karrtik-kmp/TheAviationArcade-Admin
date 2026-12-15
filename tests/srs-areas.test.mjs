@@ -17,6 +17,7 @@ const desks = [
   "Forum",
   "Marketplace",
   "Content sheets",
+  "Content databases",
   "Game documents",
   "Progression",
   "Activity",
@@ -52,4 +53,13 @@ test("an area's desks are real desks", () => {
 test("a planned page reads nothing, so it never waits on or fails with a backend source", () => {
   const failing = allSources({ state: "error", error: "down" });
   for (const section of plannedSections) assert.deepEqual(sectionView(section, failing), { view: "ready", unavailable: [] });
+});
+
+test("Content databases is a desk, not a planned page, and what still waits is the client's", () => {
+  assert.ok(!isPlanned("Content databases"));
+  const area = srsAreas.find((a) => a.id === "content");
+  assert.ok(area.desks.includes("Content databases"));
+  assert.ok(!area.planned);
+  assert.deepEqual(area.requirements.filter((r) => r.status !== "built").map((r) => r.id), ["AD-CNT-03", "AD-CNT-05"]);
+  for (const id of ["AD-CNT-02", "AD-CNT-06"]) assert.equal(area.requirements.find((r) => r.id === id).status, "built");
 });

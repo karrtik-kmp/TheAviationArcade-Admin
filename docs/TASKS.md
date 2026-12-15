@@ -811,6 +811,13 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     keys stay optional in the parser for an older dev backend. `plan_changed` now says "The products, or the game
     backend, changed since this dry run … run the dry run again" (a dry run taken before the deploy hits it).
     typecheck, `npm test` 585 pass, build. Walk waits for the user to deploy the backend and dev.admin.
+- 2026-12-15: Content databases desk (T57; Backend T56 PLANNED contract, API 0.61.0, Backend `a074866`). Contract vendored
+  byte-identical; pins bumped to 0.61.0. "Content databases" is now a desk (admins, not the demo): Airport database
+  (`GET /api/admin/airports` → `/v1/admin/airports`; OurAirports source and licence links, https only; a null name reads
+  "No name in OurAirports"; code search and module filter), Runway layouts (`GET /api/admin/runway/items`, read only, no
+  rank/retire/restore yet) and the requirements still waiting (Tail: Josh Q7; aircraft grid: Josh). `runway-identifier`
+  joins Content sheets; a backend 404 on any of these reads "needs API 0.62.0". Checks: typecheck, `npm test` 597 pass,
+  build. **Not walked**: the backend serves none of it until 0.62.0 is on dev.
 
 ## Next
 
@@ -1050,15 +1057,17 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     (brief `../docs/briefs/client-answers-2026-11-25.md` §2.1 finding 1). The Backend session has been asked to hide
     it until a real B-1B photo arrives; the C-17 row is re-pointed only after Josh confirms. The Admin follows the
     Backend; no local fix.
-- [ ] AD-CNT-02 Airport database. Backlog; assigned 12-15 (Backend T56, then Admin T57): a staff airport list, with
-      OurAirports names allowed for airport names only (user ruling 12-15).
+- [x] AD-CNT-02 Airport database. Built 2026-12-15 (T57, against the PLANNED 0.61.0 contract; needs API 0.62.0): the
+      Content databases desk lists the airport codes in use with OurAirports names (user ruling 12-15, names only), its
+      source and licence, search by code and filter by module. Not walked on dev.
 - [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
       waits on Josh.
 - [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets
       desk, import and export of the client's masters (API 0.54.0). Answers stay the client's (OI-10). Not walked on dev.
 - [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
-- [ ] AD-CNT-06 Runway layouts. Backlog; assigned 12-15 (Backend T56 importer, then Admin T57). Rows without a photo
-      are skipped (ruling), so about 22 rows import until Josh sends the images.
+- [x] AD-CNT-06 Runway layouts. Built 2026-12-15 (T57; needs API 0.62.0): `runway-identifier` import and export in
+      Content sheets, and a read-only Runway list in Content databases. Rows without a photo are skipped (ruling), so
+      about 22 rows import until Josh sends the images. Not dealt to players yet (no deal policy). Not walked on dev.
 - [x] AD-CNT-07 Code Search data. Built (by ruling): import and export in Content sheets; no per-board editing, because
       answers are client content (OI-10).
 - [x] AD-CNT-08 Import and export client sheets. Built: the Content sheets desk (12-08) imports (dry run, confirm, apply)
