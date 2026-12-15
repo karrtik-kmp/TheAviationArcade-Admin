@@ -693,7 +693,7 @@
   - Checks: typecheck clean; `npm test` 481 pass; build completes; eslint clean on the changed files.
   - **Not walked in a browser**: needs Backend 0.47.0 on `dev.api.`.
 - 2026-12-15: Layout system: page layout on Tailwind recipes (user-approved plan, approach (a)). Commits
-  `484a3a8`, `8870ec7`, `d63852d`, `4f1e79d`, `ef7a6a3`, `555f693`, `0262e82`.
+  `484a3a8`, `8870ec7`, `d63852d`, `4f1e79d`, `ef7a6a3`, `555f693`, `0262e82`, `98e8e3a`.
   - `components/layout.ts` holds class-string recipes that keep the old semantic class first: `pageContainer`,
     `pageHeader`, `headerActions`, `toolbar`, `actions`, `formGrid`, `formField`, `panelHeader`. Scale: page inset
     16/32px, section gap 24/32px, cluster gap 8px, form gap 16px, field gap 8px. The layout properties those recipes
@@ -705,6 +705,12 @@
     emulator at 375/768/1280: only the planned spacing changes, no horizontal scroll (the Marketplace 768px scroll
     while the "backend busy" banner shows is pre-existing). Light and dark share the layout (theme rules are colors only).
   - `0262e82`: the `actions` recipe has no margin; gap parents space it, block parents say `mt-4` at the call site.
+  - `98e8e3a`: nine desks wrapped their page in a plain `<div>`, so their sections relied on sibling margins and on
+    Content sheets, Game documents, Content databases, Progression and Marketplace touched edge to edge (pre-existing).
+    `deskStack` (`display: contents`) puts those sections on the page grid (24/32px like every other desk); dead
+    section margins deleted.
+  - The "Checking account…" card on reload is the sign-in gate (server HTML cannot know the Firebase user). Under
+    `npm run dev` it stays ~5–12 s because Vite compiles ~200 modules on request; production ships 23 prebuilt chunks.
   - Left: off-grid
     margins inside components (147 margin declarations, mostly typography) untouched; `.review-panel`'s
     `calc(100dvh - 120px)` cap kept on purpose (it scrolls beside the queue); editors opened only for Store's
