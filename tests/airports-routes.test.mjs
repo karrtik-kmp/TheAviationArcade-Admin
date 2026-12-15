@@ -134,12 +134,15 @@ test("the gate: mock roles are 404 AIRPORTS_UNAVAILABLE with no call, a photogra
   const photographer = harness(airportRoutes, { roles: { status: "ok", roles: [row("photographer")] } });
   assert.equal((await get(photographer, "admin/airports")).status, 403);
   assert.equal(photographer.calls.length, 0);
-  assert.equal((await get(harness(airportRoutes), "admin/airports?x=1")).status, 400);
+  // The backend answers any query on /v1/admin/airports with 400 (API 0.63.0): a query never reaches it.
+  const queried = harness(airportRoutes);
+  assert.equal((await get(queried, "admin/airports?x=1")).status, 400);
+  assert.equal(queried.calls.length, 0);
 });
 
-test("a backend 404 is a note: Runway needs API 0.62.0, airport names promise no version; other refusals map as usual", async () => {
+test("a backend 404 is a note: Runway needs API 0.62.0, airport names 0.63.0; other refusals map as usual", async () => {
   for (const [path, text] of [
-    ["admin/airports", "Airport names aren't available on this game backend yet."],
+    ["admin/airports", "Airport names aren't available on this game backend yet. They need API 0.63.0."],
     ["admin/runway/items", "This game backend does not offer the Runway Identifier content yet. It needs API 0.62.0."],
   ]) {
     const h = harness(airportRoutes, { reply: () => { throw new BackendError(404, "not_found"); } });

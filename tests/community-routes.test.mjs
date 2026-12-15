@@ -31,7 +31,7 @@ const required = (name) => {
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Aviation Community parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.62.0\n/);
+  assert.match(yaml, /\n  version: 0.63.0\n/);
   assert.deepEqual(required("AviationCommunityDocument"), keys(community.communityDocumentSchema));
   assert.deepEqual(required("AviationCommunityEntry"), keys(community.communityEntrySchema));
   assert.deepEqual(required("AviationCommunityLink"), keys(community.communityLinkSchema));

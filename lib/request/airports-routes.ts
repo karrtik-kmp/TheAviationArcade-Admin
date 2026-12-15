@@ -1,6 +1,6 @@
 /**
- * The Content databases desk's two reads on the game backend (AD-CNT-02, AD-CNT-06): the Runway items (built in API 0.62.0) and
- * the airport list (still PLANNED in 0.62.0: it waits on the OurAirports download, so no version number can promise it):
+ * The Content databases desk's two reads on the game backend (AD-CNT-02, AD-CNT-06): the Runway items (API 0.62.0) and the
+ * airport list (API 0.63.0; any query parameter is 400 there, so the desk filters on the client and no query is ever sent):
  * `GET /v1/admin/airports` and the Runway Identifier items. Read only, admins only. A 404 from the backend means it does not
  * serve them yet (AIRPORTS_NOT_BUILT). Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404
  * AIRPORTS_UNAVAILABLE and no backend call is made. Relative imports only.
@@ -74,7 +74,7 @@ export const airportRoutes = [
     method: "GET",
     path: "admin/airports",
     audience: "staff",
-    run: (ctx) => read(ctx, airportListSchema, "/v1/admin/airports", "Airport names aren't available on this game backend yet."),
+    run: (ctx) => read(ctx, airportListSchema, "/v1/admin/airports", "Airport names aren't available on this game backend yet. They need API 0.63.0."),
   }),
   route({
     method: "GET",

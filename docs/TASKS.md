@@ -823,6 +823,9 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     OurAirports download), so its 404 now reads "Airport names aren't available on this game backend yet." with no
     version promise; the Runway reads keep "needs API 0.62.0". AD-CNT-02 back to partial (page built, backend read
     waiting); AD-CNT-06 built against 0.62.0. typecheck, `npm test` 597 pass, build.
+  - 2026-12-15: Backend built the airport list (`14bdcb8`, API 0.63.0, no migration, not deployed; any query is 400).
+    Contract re-vendored byte-identical; pins bumped to 0.63.0. The Admin never sends a query (the route refuses one, a
+    test checks no backend call is made). The airport 404 now reads "… They need API 0.63.0." AD-CNT-02 built.
 
 ## Next
 
@@ -1062,9 +1065,9 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     (brief `../docs/briefs/client-answers-2026-11-25.md` §2.1 finding 1). The Backend session has been asked to hide
     it until a real B-1B photo arrives; the C-17 row is re-pointed only after Josh confirms. The Admin follows the
     Backend; no local fix.
-- [ ] AD-CNT-02 Airport database. Partial: the Admin page is built (T57: the airport codes in use with OurAirports
-      names, user ruling 12-15, names only; source and licence; search by code and filter by module). The backend's
-      `GET /v1/admin/airports` is still planned in API 0.62.0: it waits on approval of the OurAirports download.
+- [x] AD-CNT-02 Airport database. Built (T57; Backend `14bdcb8`, API 0.63.0, not on dev yet): the airport codes in use
+      with OurAirports names (user ruling 12-15, names only); source and licence; search by code and filter by module,
+      both on the client (the backend refuses any query). Not walked on dev.
 - [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
       waits on Josh.
 - [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets

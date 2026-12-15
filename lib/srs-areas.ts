@@ -115,7 +115,7 @@ export const srsAreas: SrsArea[] = [
     desks: ["Aircraft Identifier", "Military readiness", "Content sheets", "Game documents", "Content databases"],
     requirements: [
       { id: "AD-CNT-01", text: "Manage questions", status: "built", note: "Answers come only from client sheets (OI-10, ruled 12-01); the desks check photos, rights and rank." },
-      { id: "AD-CNT-02", text: "Airport database", status: "partial", note: "The Admin page is built (codes in use with OurAirports names, ruling 12-15, names only). It waits on the backend's airport read, which waits on approval of the OurAirports download." },
+      { id: "AD-CNT-02", text: "Airport database", status: "built", note: "Read-only list of the airport codes in use with OurAirports names (ruling 12-15, names only). Built against API 0.63.0 (Backend 14bdcb8); not on dev yet, not walked." },
       { id: "AD-CNT-03", text: "Aircraft database", status: "partial", note: "Aircraft tags and Clipper Card names are reviewed and published in Game documents. The attribute grid waits on Josh." },
       { id: "AD-CNT-04", text: "Call sign database", status: "built", note: "The client's Call Sign Match master, imported and exported in Content sheets (ATC Match the same). Answers stay the client's (OI-10)." },
       { id: "AD-CNT-05", text: "Tail identifier database", status: "backlog", note: "Waits on Josh's Tail content (Q7)." },

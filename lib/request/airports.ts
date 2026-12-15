@@ -13,7 +13,7 @@ export const runwayModule = "runway-identifier";
 
 export const airportErrorCodes = {
   AIRPORTS_UNAVAILABLE: "AIRPORTS_UNAVAILABLE",
-  /** 404 from the backend: the Runway module needs API 0.62.0; the airport list is not served by any version yet. */
+  /** 404 from the backend: the Runway module needs API 0.62.0, the airport list 0.63.0. */
   AIRPORTS_NOT_BUILT: "AIRPORTS_NOT_BUILT",
   BACKEND_NOT_CONNECTED: "BACKEND_NOT_CONNECTED",
   ROLES_UNAVAILABLE: "ROLES_UNAVAILABLE",
