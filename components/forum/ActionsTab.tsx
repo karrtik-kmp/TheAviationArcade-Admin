@@ -6,6 +6,7 @@ import { ListFooter, Plain, stamp, usePaged, type ForumCtx } from "@/components/
 import { forumActionKinds, forumActionText, forumQuery } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumAction } from "@/lib/request/forum";
+import { panelHeader } from "@/components/layout";
 
 /** The member-facing action log, newest first. Ids and counts only: the backend never puts comment text in it. */
 export function ActionsTab({ ctx }: { ctx: ForumCtx }) {
@@ -18,7 +19,7 @@ export function ActionsTab({ ctx }: { ctx: ForumCtx }) {
       .join(" · ");
   return (
     <section className="admin-panel" aria-labelledby="forum-actions">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-actions">Action log</h2>
           <p>Every moderation action, newest first.</p>

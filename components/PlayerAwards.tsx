@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { AdminPlayerAwards } from "@/lib/request/players";
 import { blockStatusOf } from "@/lib/store-form";
 import { readFailureText, whenLabel, type Reply } from "@/lib/store-view";
+import { panelHeader } from "@/components/layout";
 
 /** One player's Clipper Cards and Field Awards (Backend API 0.47.0): read only. Only the newest read writes. */
 
@@ -51,7 +52,7 @@ export function PlayerAwards({
 
   return (
     <section className="admin-panel" aria-label="Awards" aria-busy={state.kind === "loading"}>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <h2>Awards</h2>
       </div>
       {state.kind === "loading" && <p className="store-view-intro">Loading awards…</p>}

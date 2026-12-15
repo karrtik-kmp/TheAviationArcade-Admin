@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import type { AdminPlayerPage, AdminPlayerRow } from "@/lib/request/players";
 import { blockStatusOf } from "@/lib/store-form";
 import { readFailureText, whenLabel, type Reply } from "@/lib/store-view";
-import { actions } from "@/components/layout";
+import { actions, formField } from "@/components/layout";
 
 /**
  * Find a player by Callsign prefix or player id (Backend API 0.47.0). Searches as you type after a pause, only from 3
@@ -89,7 +89,7 @@ export function PlayerSearch({
   return (
     <section className="admin-panel store-create" aria-label="Find a player">
       <form className="store-form" noValidate onSubmit={submit}>
-        <div className="admin-field">
+        <div className={formField}>
           <label htmlFor={inputId}>
             <span>Find a player</span>
           </label>

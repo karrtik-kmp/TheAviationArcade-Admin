@@ -16,7 +16,7 @@ import {
 } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumCategory, ForumComment, ForumTopic } from "@/lib/request/forum";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 /**
  * Topics: the categories (create, rename, reorder by position), the topics (create, edit, lock, hide) and, for one topic, its
@@ -194,7 +194,7 @@ function Thread({ ctx, topic, onClose }: { ctx: ForumCtx; topic: ForumTopic; onC
   useEffect(() => headingRef.current?.focus(), [topic.id]);
   return (
     <section className="admin-panel" aria-labelledby="forum-thread">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-thread" tabIndex={-1} ref={headingRef}>
             Comments on “{topic.title}”
@@ -269,7 +269,7 @@ export function TopicsTab({ ctx }: { ctx: ForumCtx }) {
     <div>
       {notice.node}
       <section className="admin-panel admin-table-wrap" aria-labelledby="forum-categories">
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id="forum-categories">Categories</h2>
             <p>Ordered by position. The slug is fixed once created.</p>
@@ -324,7 +324,7 @@ export function TopicsTab({ ctx }: { ctx: ForumCtx }) {
       </section>
 
       <section className="admin-panel" aria-labelledby="forum-topics">
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id="forum-topics">Topics</h2>
             <p>Hidden topics are included. Newest activity first.</p>

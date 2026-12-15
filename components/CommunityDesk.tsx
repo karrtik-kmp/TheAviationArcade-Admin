@@ -34,7 +34,7 @@ import {
   type CommunityState,
 } from "@/lib/community-desk";
 import { faqHostKind, movedText, normaliseFaqText, type FaqHost, type FaqResult } from "@/lib/faq-desk";
-import { pageHeader, headerActions, actions } from "@/components/layout";
+import { actions, formField, headerActions, pageHeader } from "@/components/layout";
 
 /**
  * The Aviation Community desk: staff keep the website's directory of partner sites as a draft of entries, one operation
@@ -339,7 +339,7 @@ export function CommunityDesk({
     return (
       <section className="admin-panel faq-desk-category" aria-label={form.id ? "Edit the entry" : "New entry"}>
         <div className="faq-desk-editor" role="group" aria-label={form.id ? "Edit the entry" : "New entry"}>
-          <div className="admin-field full">
+          <div className={`${formField} full`}>
             <label htmlFor={`${uid}-category`}>
               <span>Category</span>
             </label>
@@ -351,7 +351,7 @@ export function CommunityDesk({
               ))}
             </select>
           </div>
-          <div className="admin-field full">
+          <div className={`${formField} full`}>
             <label htmlFor={`${uid}-name`}>
               <span>Name</span>
             </label>
@@ -368,7 +368,7 @@ export function CommunityDesk({
             </small>
             {err("name", errors.name)}
           </div>
-          <div className="admin-field full">
+          <div className={`${formField} full`}>
             <label htmlFor={`${uid}-description`}>
               <span>Description</span>
             </label>
@@ -385,7 +385,7 @@ export function CommunityDesk({
             </small>
             {err("description", errors.description)}
           </div>
-          <fieldset className="admin-field full">
+          <fieldset className={`${formField} full`}>
             <legend>Links (up to {communityLimits.links}, https only)</legend>
             {form.links.map((link, n) => (
               <div key={n} className={actions} role="group" aria-label={`Link ${n + 1}`}>

@@ -47,7 +47,7 @@ import {
 } from "@/lib/media-form";
 import { sitePath } from "@/lib/paths";
 import type { MediaDetail, MediaItem, MediaLicence, MediaList, MediaVersion } from "@/lib/request/media";
-import { pageHeader, headerActions, actions } from "@/components/layout";
+import { actions, formField, formGrid, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * The admin Media section (MEDIA_PLAN.md, M3): every photo the backend holds, with its licence,
@@ -561,7 +561,7 @@ function DeskDetail({
   }
 
   const heading = (
-    <div className="admin-panel-header media-desk-head">
+    <div className={`${panelHeader} media-desk-head`}>
       <Button icon={<ArrowLeft size={16} />} onClick={onBack}>
         Back to the list
       </Button>
@@ -676,9 +676,9 @@ function DeskDetail({
       <form className="media-desk-licence" onSubmit={(event) => void save(event)} noValidate>
         <h3>Draft licence (version {item.draftVersion})</h3>
         <fieldset className="admin-fieldset" disabled={busy || confirm !== null}>
-          <div className="form-grid">
+          <div className={formGrid}>
             {licenceFields.map((field) => (
-              <div className={`admin-field ${field === "attributionText" ? "full" : ""}`} key={field}>
+              <div className={`${formField} ${field === "attributionText" ? "full" : ""}`} key={field}>
                 <label htmlFor={`${uid}-${field}`}>
                   <span>
                     {fieldLabels[field]}
@@ -703,7 +703,7 @@ function DeskDetail({
                 )}
               </div>
             ))}
-            <div className="admin-field full">
+            <div className={`${formField} full`}>
               <label htmlFor={`${uid}-description`}>
                 <span>Description</span>
               </label>
@@ -724,7 +724,7 @@ function DeskDetail({
                 </span>
               )}
             </div>
-            <div className="admin-field full">
+            <div className={`${formField} full`}>
               <Checkbox
                 checked={!!values.creditRequired}
                 disabled={agreementLicence}
@@ -736,7 +736,7 @@ function DeskDetail({
                 onChange={(_, data) => setValues((old) => ({ ...old, creditRequired: !!data.checked }))}
               />
             </div>
-            <div className="admin-field full">
+            <div className={`${formField} full`}>
               <label htmlFor={`${uid}-note`}>
                 <span>
                   Note <small>Optional, kept in the audit record</small>
@@ -824,7 +824,7 @@ function DeskDetail({
                   : "A change they make clears the request and brings it back to review."}
             </p>
             {reviewAsk.decision !== null && (
-              <div className="admin-field full">
+              <div className={`${formField} full`}>
                 <label htmlFor={`${uid}-reason`}>
                   <span>Reason for the photographer</span>
                 </label>
@@ -1241,13 +1241,13 @@ function UploadPanel({ sessionKey, onBlocked, onUploaded }: { sessionKey: string
   const problem = check && !check.ok ? check.message : undefined;
   return (
     <section className="admin-panel media-upload" aria-labelledby={`${uid}-title`}>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id={`${uid}-title`}>Upload a photo</h2>
           <p>Add a JPEG or PNG (up to 5 MB). It then waits in Submissions for its licence and credit, and for review.</p>
         </div>
       </div>
-      <div className="admin-field">
+      <div className={formField}>
         <label htmlFor={`${uid}-file`}>
           <span>Photo (JPEG or PNG)</span>
         </label>
@@ -1267,7 +1267,7 @@ function UploadPanel({ sessionKey, onBlocked, onUploaded }: { sessionKey: string
           </span>
         )}
       </div>
-      <div className="admin-field">
+      <div className={formField}>
         <span id={`${uid}-rights`}>{RIGHTS_STATEMENT.question}</span>
         <RadioGroup aria-labelledby={`${uid}-rights`} value={statement} disabled={busy} onChange={(_, data) => setStatement(data.value as RightsChoice)}>
           {RIGHTS_STATEMENT.options.map((option) => (
@@ -1468,7 +1468,7 @@ export function MediaDesk({
       </div>
 
       <section className="admin-panel admin-table-wrap" aria-labelledby="media-desk-title" aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id="media-desk-title" ref={headingRef} tabIndex={-1}>
               {current.label}

@@ -8,7 +8,7 @@ import { ranks } from "@/lib/catalog";
 import { sitePath } from "@/lib/paths";
 import type { EconomySettings } from "@/lib/request/economy";
 import { blockStatusOf, waitText } from "@/lib/store-form";
-import { pageHeader, headerActions } from "@/components/layout";
+import { headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Economy desk (AD-PRG-01…05, AD-FCP-05, openapi 0.42.0), staff only and read only (OI-09): the numbers come from the game
@@ -138,7 +138,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
       {load === "ready" && settings && s && (
         <>
           <section className="admin-panel" aria-labelledby={`${uid}-scoring`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-scoring`}>Scoring</h2>
             </div>
             <Facts
@@ -157,7 +157,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel" aria-labelledby={`${uid}-order`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-order`}>Order for one Round</h2>
             </div>
             <ol>
@@ -176,7 +176,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-ranks`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-ranks`}>Ranks</h2>
             </div>
             <div className="admin-table-scroll">
@@ -201,7 +201,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel" aria-labelledby={`${uid}-hints`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-hints`}>Hints</h2>
             </div>
             <Facts
@@ -215,7 +215,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel" aria-labelledby={`${uid}-trips`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-trips`}>Trips</h2>
             </div>
             <Facts
@@ -230,7 +230,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel" aria-labelledby={`${uid}-ads`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-ads`}>Rewarded videos</h2>
             </div>
             <Facts
@@ -247,7 +247,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
           </section>
 
           <section className="admin-panel" aria-labelledby={`${uid}-dealing`}>
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <h2 id={`${uid}-dealing`}>Dealing</h2>
             </div>
             <Facts

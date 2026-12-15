@@ -19,7 +19,7 @@ import { ranks } from "@/lib/catalog";
 import { grantFailureText, grantReasonMax, passEndsAt, reasonLength, reasonProblem } from "@/lib/player-grants";
 import { blockStatusOf } from "@/lib/store-form";
 import { whenLabel, type Reply } from "@/lib/store-view";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 /**
  * Staff grants for one looked-up player (Backend API 0.43.0): a rank (credits Status Points) or a First Class
@@ -195,7 +195,7 @@ export function PlayerGrants({
 
   return (
     <section className="admin-panel store-create" aria-labelledby={`${uid}-title`}>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id={`${uid}-title`}>Grant to this player</h2>
           <p>

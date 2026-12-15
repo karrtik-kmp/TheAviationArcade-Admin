@@ -9,7 +9,7 @@ import { ActionDialog, Badge, Plain, perform, stamp, useNotice, type ForumCtx } 
 import { forumApi } from "@/lib/forum-source";
 import { passEndsAt } from "@/lib/player-grants";
 import type { ForumMember, ForumSanction } from "@/lib/request/forum";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 type Ask = { kind: "suspend" } | { kind: "ban" } | { kind: "lift"; sanction: ForumSanction } | null;
 
@@ -86,7 +86,7 @@ function Member({ ctx, principal }: { ctx: ForumCtx; principal: string }) {
 
   return (
     <div>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 tabIndex={-1} ref={headingRef}>
             {member.callsign ?? "No Callsign"}
@@ -192,7 +192,7 @@ export function MembersTab({ ctx }: { ctx: ForumCtx }) {
   const [principal, setPrincipal] = useState<string | null>(null);
   return (
     <section className="admin-panel" aria-labelledby="forum-members">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-members">Members</h2>
           <p>Find a member by Callsign or player id, then read their forum record and sanction them.</p>

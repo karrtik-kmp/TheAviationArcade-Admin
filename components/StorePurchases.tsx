@@ -21,7 +21,7 @@ import {
   type PurchaseFilters,
   type Reply,
 } from "@/lib/store-view";
-import { actions } from "@/components/layout";
+import { actions, formField, formGrid, panelHeader } from "@/components/layout";
 
 /**
  * Store purchases (openapi 0.21.0): the purchase records the game backend holds, newest first. Read only,
@@ -158,7 +158,7 @@ export function StorePurchases({
   const busy = load === "loading" || load === "more";
   const set = (change: Partial<PurchaseFilters>) => setForm((old) => ({ ...old, ...change }));
   const textField = (key: "player" | "productId" | "transactionRef" | "orderId", label: string, hint: string) => (
-    <div className="admin-field">
+    <div className={formField}>
       <label htmlFor={`${uid}-${key}`}>
         <span>{label}</span>
       </label>
@@ -209,7 +209,7 @@ export function StorePurchases({
       <section className="admin-panel store-create">
         <form className="store-form" noValidate aria-label="Find purchases" onSubmit={search}>
           <fieldset className="admin-fieldset" disabled={load === "loading"}>
-            <div className="form-grid">
+            <div className={formGrid}>
               {textField("player", "Player", "A Firebase UID, or the full id (firebase:project:uid). Email addresses are not searched.")}
               {textField("productId", "Product id", "Exact store product id.")}
               {textField("transactionRef", "Transaction reference", "Apple transaction id, or a Google purchase token.")}
@@ -240,7 +240,7 @@ export function StorePurchases({
       </section>
 
       <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-heading`} ref={headingRef} tabIndex={-1}>
               Purchases

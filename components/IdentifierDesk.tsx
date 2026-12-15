@@ -11,7 +11,7 @@ import {
   photoPartners,
   type IdentifierItem,
 } from "@/lib/identifier-desk";
-import { pageHeader, toolbar, actions } from "@/components/layout";
+import { actions, formField, formGrid, pageHeader, toolbar } from "@/components/layout";
 
 export type IdentifierChange =
   | { kind: "edit"; rank: RankId }
@@ -201,9 +201,9 @@ export function IdentifierDesk({
                   </MessageBar>
                 )}
 
-                <fieldset className="form-grid admin-fieldset" disabled={busy}>
+                <fieldset className={`${formGrid} admin-fieldset`} disabled={busy}>
                   <h3 className="military-legend full">Question</h3>
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Rank</span>
                     <select value={form.rank} onChange={(event) => setForm({ ...form, rank: event.target.value as RankId })}>
                       {ranks.map(({ id, name }) => (
@@ -213,11 +213,11 @@ export function IdentifierDesk({
                       ))}
                     </select>
                   </label>
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Client photo file</span>
                     <Input value={open.data.sourceFile || "Not supplied"} readOnly />
                   </label>
-                  <div className="admin-field full">
+                  <div className={`${formField} full`}>
                     <span>From the client&apos;s sheet</span>
                     <dl className="military-client">
                       <dt>Answer</dt>
@@ -242,8 +242,8 @@ export function IdentifierDesk({
                 </div>
 
                 <h3 className="military-legend">Photo</h3>
-                <div className="form-grid">
-                  <label className="admin-field full">
+                <div className={formGrid}>
+                  <label className={`${formField} full`}>
                     <span>Linked photo</span>
                     <select value={photo ?? ""} disabled={busy} onChange={(event) => setPhoto(event.target.value || null)}>
                       <option value="">No photo linked</option>

@@ -39,7 +39,7 @@ import {
   type PrepStage,
 } from "@/lib/military-prep";
 import { LinkedPhoto, usePublishedPhotos } from "@/components/PhotoLink";
-import { pageHeader, toolbar, actions } from "@/components/layout";
+import { actions, formField, formGrid, pageHeader, panelHeader, toolbar } from "@/components/layout";
 
 const badge: Record<PrepStage, string> = {
   missing_photo: "",
@@ -167,7 +167,7 @@ export function MilitaryWorkspace({
       ) : (
         <>
           <section className="admin-panel military-report">
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <div>
                 <h2>Rank coverage</h2>
                 <p>
@@ -311,14 +311,14 @@ export function MilitaryWorkspace({
                   )
                 )}
 
-                <fieldset className="form-grid admin-fieldset" disabled={locked || busy}>
+                <fieldset className={`${formGrid} admin-fieldset`} disabled={locked || busy}>
                   <h3 className="military-legend full">Photograph and rights</h3>
                   <p className="field-hint full">
                     {open.data.sourceFile
                       ? `Client photo: ${open.data.sourceFile}${open.data.photographer ? ` · ${open.data.photographer}` : " · no photographer named"}. Upload and publish it in the Media desk, then link it here.`
                       : "The client has not supplied this photograph yet."}
                   </p>
-                  <label className="admin-field full">
+                  <label className={`${formField} full`}>
                     <span>Linked photo</span>
                     <select value={mediaId ?? ""} onChange={(event) => setMediaId(event.target.value || null)}>
                       <option value="">No photo linked</option>
@@ -344,7 +344,7 @@ export function MilitaryWorkspace({
                     </small>
                   </label>
                   {mediaId && <LinkedPhoto mediaId={mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="release" />}
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Photograph source</span>
                     <select
                       value={draft.photoSource}
@@ -361,7 +361,7 @@ export function MilitaryWorkspace({
                     <span />
                   )}
                   <Field label="Attribution" value={draft.attribution} onChange={(v) => set("attribution", v)} />
-                  <label className="admin-field full">
+                  <label className={`${formField} full`}>
                     <span>Permission or license terms</span>
                     <Textarea rows={2} maxLength={2400} value={draft.permission} onChange={(_, item) => set("permission", item.value)} />
                   </label>
@@ -374,7 +374,7 @@ export function MilitaryWorkspace({
                     max={600}
                     full
                   />
-                  <div className="admin-field full">
+                  <div className={`${formField} full`}>
                     <span>From the client&apos;s sheet</span>
                     <dl className="military-client">
                       <dt>Answer</dt>
@@ -396,7 +396,7 @@ export function MilitaryWorkspace({
                       />
                     ))}
                   </div>
-                  <label className="admin-field full">
+                  <label className={`${formField} full`}>
                     <span>Editorial notes</span>
                     <Textarea rows={2} maxLength={2400} value={draft.notes} onChange={(_, item) => set("notes", item.value)} />
                   </label>
@@ -520,7 +520,7 @@ function ReleasePanel({
 
   return (
     <section className="admin-panel military-release" aria-labelledby="military-release-title">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="military-release-title">Releases</h2>
           <p>
@@ -543,7 +543,7 @@ function ReleasePanel({
         </p>
       )}
 
-      <label className="admin-field military-release-scope">
+      <label className={`${formField} military-release-scope`}>
         <span>Questions in the release</span>
         <select
           value={scope}
@@ -683,7 +683,7 @@ function Field({
   max?: number;
 }) {
   return (
-    <label className={`admin-field ${full ? "full" : ""}`}>
+    <label className={`${formField} ${full ? "full" : ""}`}>
       <span>{label}</span>
       <Input value={value} maxLength={max} onChange={(_, data) => onChange(data.value)} />
     </label>

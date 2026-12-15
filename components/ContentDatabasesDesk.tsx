@@ -10,7 +10,7 @@ import type { AirportList, RunwayItemList } from "@/lib/request/airports";
 import { srsAreas } from "@/lib/srs-areas";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Content databases desk (AD-CNT-02, AD-CNT-06; openapi 0.61.0 planned, API 0.62.0), staff only and read only. The airport
@@ -113,7 +113,7 @@ function AirportPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked
   const source = load.state === "ready" ? load.data.source : null;
   return (
     <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load.state === "loading"}>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id={`${uid}-heading`}>Airport database</h2>
           <p>The airport codes the games use, with names from OurAirports (public domain). These are reference names, not client content.</p>
@@ -179,7 +179,7 @@ function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked:
   const items = load.state === "ready" ? load.data.items : [];
   return (
     <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load.state === "loading"}>
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id={`${uid}-heading`}>Runway layouts</h2>
           <p>Import and export the client&apos;s Runway sheet in Content sheets. Not dealt to players yet (no deal policy).</p>
@@ -245,7 +245,7 @@ export function ContentDatabasesDesk({ sessionKey, onBlocked }: { sessionKey: st
         <RunwayPanel sessionKey={sessionKey} onBlocked={onBlocked} />
         {waiting && (
           <section className="admin-panel">
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <div>
                 <h2>Still waiting</h2>
                 <p>Parts of this area that wait on the client.</p>

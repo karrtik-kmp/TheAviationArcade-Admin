@@ -37,7 +37,7 @@ import {
   type FaqState,
 } from "@/lib/faq-desk";
 import { canStartFromManual, convertFlightManual, type ManualPlan } from "@/lib/faq-manual";
-import { pageHeader, headerActions, actions } from "@/components/layout";
+import { actions, formField, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * The FAQ desk (website docs/briefs/faq-cms-plan.md, "Admin"): staff edit a draft of categories and questions, one
@@ -627,7 +627,7 @@ export function FaqDesk({
           const editingThis = view === "draft" && editing?.kind === "category" && editing.id === category.id;
           return (
             <section key={category.id} className="admin-panel faq-desk-category" aria-labelledby={`${uid}-cat-${category.id}`}>
-              <div className="admin-panel-header">
+              <div className={panelHeader}>
                 <h2 id={`${uid}-cat-${category.id}`}>{category.title}</h2>
                 {view === "draft" && !editingThis && (
                   <div className={actions}>
@@ -704,7 +704,7 @@ export function FaqDesk({
     if (editing?.kind !== "category") return null;
     return (
       <div className="faq-desk-editor" role="group" aria-label={editing.id ? "Rename the category" : "New category"}>
-        <div className="admin-field full">
+        <div className={`${formField} full`}>
           <label htmlFor={`${uid}-title`}>
             <span>Category title</span>
           </label>
@@ -764,7 +764,7 @@ export function FaqDesk({
     if (editing?.kind !== "entry") return null;
     return (
       <div className="faq-desk-editor" role="group" aria-label={editing.id ? "Edit the question" : "New question"}>
-        <div className="admin-field full">
+        <div className={`${formField} full`}>
           <label htmlFor={`${uid}-question`}>
             <span>Question</span>
           </label>
@@ -783,7 +783,7 @@ export function FaqDesk({
             </span>
           )}
         </div>
-        <div className="admin-field full">
+        <div className={`${formField} full`}>
           <label htmlFor={`${uid}-answer`}>
             <span>Answer</span>
           </label>
@@ -929,7 +929,7 @@ export function FaqDesk({
 
       {manualReport && !readOnly && source && state && (
         <section className="admin-panel faq-desk-category" aria-labelledby={`${uid}-manual`}>
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <h2 id={`${uid}-manual`}>Flight Manual: what was loaded</h2>
             <div className={actions}>
               <Button

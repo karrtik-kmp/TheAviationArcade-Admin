@@ -89,7 +89,7 @@ import {
   type SourceStates,
   type WorkspaceSource,
 } from "@/lib/workspace-load";
-import { pageContainer, pageHeader, headerActions, toolbar } from "@/components/layout";
+import { formField, formGrid, headerActions, pageContainer, pageHeader, panelHeader, toolbar } from "@/components/layout";
 
 const readSidebarCollapsed = () => localStorage.getItem("admin-sidebar") === "collapsed";
 function subscribeSidebar(onChange: () => void) {
@@ -931,9 +931,8 @@ export function AdminApp({
             />
             <div className="admin-side-bottom">
               <ShieldCheck size={17} />
-              <span>
+              <span className="grid">
                 {readOnly ? "Sample drafts" : "Private editorial tools"}
-                <br />
                 <small>
                   {readOnly
                     ? "Viewing only; nothing can be changed"
@@ -1267,7 +1266,7 @@ function Overview({
       <div className="admin-split">
         {reviews && (
           <section className="admin-panel">
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <div>
                 <h2>Photos to review</h2>
                 <p>The newest photos waiting for a first review</p>
@@ -1303,7 +1302,7 @@ function Overview({
           </section>
         )}
         <section className="admin-panel overview-shortcuts">
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <div>
               <h2>Editorial desks</h2>
               <p>{readOnly ? "View the sample content for each desk" : "Continue preparing approved material"}</p>
@@ -1471,7 +1470,7 @@ function ContentWorkspace({
       ) : (
         <div className="admin-split content-split">
           <section className="admin-panel admin-record-list">
-            <div className="admin-panel-header">
+            <div className={panelHeader}>
               <div>
                 <h2>Content records</h2>
                 <p>
@@ -1543,7 +1542,7 @@ function ContentWorkspace({
                   {selected.sourceId ? "APPROVED SOURCE" : "SAMPLE"}
                 </span>
               </div>
-              <fieldset className="form-grid admin-fieldset" disabled>
+              <fieldset className={`${formGrid} admin-fieldset`} disabled>
                 <TextField
                   label="Editorial title"
                   value={data.title}
@@ -1573,9 +1572,9 @@ function ContentWorkspace({
                 {kind === "potd" &&
                   selected &&
                   factualSourceText({ status: selected.status, factualSource: selected.data.factualSource }) ===
-                    WAIVED_SOURCE_TEXT && <p className="admin-field full">{WAIVED_SOURCE_TEXT}</p>}
+                    WAIVED_SOURCE_TEXT && <p className={`${formField} full`}>{WAIVED_SOURCE_TEXT}</p>}
                 {kind === "potd" ? (
-                  <label className="admin-field full">
+                  <label className={`${formField} full`}>
                     <span>Photo context</span>
                     <Textarea
                       rows={4}
@@ -1593,13 +1592,13 @@ function ContentWorkspace({
                       onChange={(value) => setField("correctAnswer", value)}
                       full
                     />
-                    <div className="admin-field full">
+                    <div className={`${formField} full`}>
                       <span>Answer options</span>
                       <p className="field-hint">
                         Preview shows choices without identifying the correct
                         answer.
                       </p>
-                      <div className="form-grid answer-grid">
+                      <div className={`${formGrid} answer-grid`}>
                         {data.distractors.map((option, index) => (
                           <TextField
                             key={index}
@@ -1614,7 +1613,7 @@ function ContentWorkspace({
                         ))}
                       </div>
                     </div>
-                    <label className="admin-field">
+                    <label className={formField}>
                       <span>Minimum rank</span>
                       <select
                         value={data.difficulty}
@@ -1644,7 +1643,7 @@ function ContentWorkspace({
                   </>
                 )}
                 {kind === "potd" && (
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>
                       Feature date <small>Visitor local calendar date</small>
                     </span>
@@ -1696,7 +1695,7 @@ function TextField({
   full?: boolean;
 }) {
   return (
-    <label className={`admin-field ${full ? "full" : ""}`}>
+    <label className={`${formField} ${full ? "full" : ""}`}>
       <span>{label}</span>
       <Input
         value={value}

@@ -44,7 +44,7 @@ import {
   type Section,
   type SrsArea,
 } from "@/lib/srs-areas";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, panelHeader } from "@/components/layout";
 
 export const sectionIcons: Record<Section, Icon> = {
   Overview: SquaresFour,
@@ -213,7 +213,7 @@ export function PlannedArea({
       )}
       <div className="srs-page">
         <section className="admin-panel">
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <div>
               <h2>{area.title} requirements</h2>
               <p>Statuses from this repo&apos;s record of the SRS, checked against the code.</p>
@@ -222,7 +222,7 @@ export function PlannedArea({
           <RequirementList area={area} />
         </section>
         <section className="admin-panel srs-today">
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <div>
               <h2>Working today</h2>
               <p>{desks.length ? "The desks that already cover part of this area" : "No desk covers this area yet"}</p>
@@ -263,7 +263,7 @@ export function CoveragePanel({
   const all = coverage(srsAreas.flatMap((area) => area.requirements));
   return (
     <section className="admin-panel srs-coverage" aria-labelledby="srs-coverage-title">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="srs-coverage-title">Admin scope</h2>
           <p>

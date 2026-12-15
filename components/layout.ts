@@ -20,3 +20,9 @@ export const toolbar = "admin-toolbar flex min-w-0 flex-wrap items-center gap-2 
     shortcut: mt-4 still separates the row from the fields above; drop it once each parent spaces its
     children with gap (some parents zero it in admin.css already). */
 export const actions = "admin-actions mt-4 flex flex-wrap items-stretch gap-2 md:items-center";
+/** Two-column form below md collapses to one; a `.full` child spans both (admin.css). */
+export const formGrid = "form-grid grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2";
+/** One form row: label text, control, hint/error, 8px apart. */
+export const formField = "admin-field grid min-w-0 gap-2";
+/** Panel title row; per-desk padding/gap overrides in admin.css still win (unlayered). */
+export const panelHeader = "admin-panel-header flex items-center justify-between gap-4 p-5";

@@ -6,7 +6,7 @@ import { ActionDialog, Badge, ListFooter, Plain, perform, stamp, useNotice, useP
 import { forumAppealStatuses, forumQuery } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumAppeal } from "@/lib/request/forum";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 /** What an appeal is about: the sanction, or the removed comment with the reason the member was given. */
 export function AppealTarget({ appeal }: { appeal: ForumAppeal }) {
@@ -57,7 +57,7 @@ export function AppealsTab({ ctx }: { ctx: ForumCtx }) {
 
   return (
     <section className="admin-panel" aria-labelledby="forum-appeals">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-appeals">Appeals</h2>
           <p>A member may appeal a sanction or a removed comment once. Accepting lifts the sanction or restores the comment; a rejection is final.</p>

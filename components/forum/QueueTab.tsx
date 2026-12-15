@@ -6,7 +6,7 @@ import { ActionDialog, ListFooter, Plain, perform, stamp, useNotice, usePaged, w
 import { forumQuery } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumQueueRow } from "@/lib/request/forum";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 /** Members' first comments, oldest first. Approve publishes; Reject removes with a reason the member reads. */
 export function QueueTab({ ctx }: { ctx: ForumCtx }) {
@@ -37,7 +37,7 @@ export function QueueTab({ ctx }: { ctx: ForumCtx }) {
 
   return (
     <section className="admin-panel" aria-labelledby="forum-queue">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-queue">Approval queue</h2>
           <p>A member&apos;s first comment waits here until an admin approves it. Oldest first.</p>

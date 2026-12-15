@@ -27,7 +27,7 @@ import {
   type PotdItem,
   type PotdStatus,
 } from "@/lib/potd-desk";
-import { pageHeader, toolbar, actions } from "@/components/layout";
+import { actions, formField, formGrid, pageHeader, toolbar } from "@/components/layout";
 
 const statuses = Object.keys(potdStatusLabel) as PotdStatus[];
 const statusClass: Record<PotdStatus, string> = {
@@ -150,8 +150,8 @@ export function PotdDesk({
   const creator = (
     <section className="admin-panel potd-create">
       <h2>New draft from a published photo</h2>
-      <div className="form-grid">
-        <label className="admin-field full">
+      <div className={formGrid}>
+        <label className={`${formField} full`}>
           <span>Published photo</span>
           <select value={newPhoto} disabled={busy || photos.loading} onChange={(event) => setNewPhoto(event.target.value)}>
             <option value="">{photos.loading ? "Loading the published photos…" : "Choose a photo"}</option>
@@ -279,9 +279,9 @@ export function PotdDesk({
 
                 <LinkedPhoto mediaId={open.mediaId} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" />
 
-                <fieldset className="form-grid admin-fieldset" disabled={busy}>
+                <fieldset className={`${formGrid} admin-fieldset`} disabled={busy}>
                   <h3 className="military-legend full">Schedule</h3>
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Status</span>
                     <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as PotdStatus })}>
                       {statuses.map((status) => (
@@ -291,14 +291,14 @@ export function PotdDesk({
                       ))}
                     </select>
                   </label>
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Date</span>
                     <Input type="date" value={form.dateKey} onChange={(_, data) => setForm({ ...form, dateKey: data.value })} />
                   </label>
 
                   <h3 className="military-legend full">Feature</h3>
                   {textFields.map(({ key, label, long, hint }) => (
-                    <label className={`admin-field ${long || key === "factualSource" ? "full" : ""}`} key={key}>
+                    <label className={`${formField} ${long || key === "factualSource" ? "full" : ""}`} key={key}>
                       <span>{label}</span>
                       {long ? (
                         <Textarea value={form.data[key]} resize="vertical" onChange={(_, data) => setData({ [key]: data.value })} />
@@ -313,7 +313,7 @@ export function PotdDesk({
                     form. Staff can clear the name and link in the Media desk.
                   </p>
                   {form.data.distractors.map((value, i) => (
-                    <label className="admin-field" key={`distractor-${i}`}>
+                    <label className={formField} key={`distractor-${i}`}>
                       <span>Distractor {i + 1}</span>
                       <Input
                         value={value}
@@ -323,7 +323,7 @@ export function PotdDesk({
                       />
                     </label>
                   ))}
-                  <label className="admin-field">
+                  <label className={formField}>
                     <span>Difficulty</span>
                     <select value={form.data.difficulty} onChange={(event) => setData({ difficulty: event.target.value })}>
                       <option value="">None</option>
@@ -387,7 +387,7 @@ export function PotdDesk({
                     )}
                   </div>
                 )}
-                <fieldset className="form-grid admin-fieldset" disabled={busy}>
+                <fieldset className={`${formGrid} admin-fieldset`} disabled={busy}>
                   <h3 className="military-legend full">Aircraft and gallery</h3>
                   {!galleryOn || !gallery ? (
                     <p className="field-hint full">
@@ -397,7 +397,7 @@ export function PotdDesk({
                     <>
                       <p className="field-hint full">The public sees staff text when set, otherwise the photographer&apos;s.</p>
                       {aircraftKeys.map((key) => (
-                        <div className="admin-field full" key={key}>
+                        <div className={`${formField} full`} key={key}>
                           <Field label={aircraftNames[key]}>
                             <RadioGroup
                               value={gallery[key].mode}
@@ -416,7 +416,7 @@ export function PotdDesk({
                           )}
                         </div>
                       ))}
-                      <div className="admin-field full">
+                      <div className={`${formField} full`}>
                         <Checkbox
                           label="Featured"
                           checked={gallery.featured}
@@ -424,7 +424,7 @@ export function PotdDesk({
                         />
                         <small>A label on the website. Several items may be featured; it does not change the order.</small>
                       </div>
-                      <label className="admin-field">
+                      <label className={formField}>
                         <span>Gallery order</span>
                         <Input
                           type="number"

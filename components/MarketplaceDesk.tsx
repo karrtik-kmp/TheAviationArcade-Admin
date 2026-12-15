@@ -10,7 +10,7 @@ import { sitePath } from "@/lib/paths";
 import type { MarketplaceCategories, MarketplaceImportReport, MarketplaceProduct } from "@/lib/request/marketplace";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import { whenLabel as when, type Reply } from "@/lib/store-view";
-import { pageHeader, headerActions } from "@/components/layout";
+import { headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Marketplace desk (AD-MKT, openapi 0.38.0), staff only. Products come from the client's Bookshop sheet: a dry run shows
@@ -245,7 +245,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
       )}
 
       <section className="admin-panel" aria-labelledby={`${uid}-import`}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-import`}>Import the Bookshop sheet</h2>
             <p>Check the sheet first. Nothing is written until you apply the check you reviewed.</p>
@@ -369,7 +369,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
       </section>
 
       <section className="admin-panel" aria-labelledby={`${uid}-categories`}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-categories`}>Categories</h2>
             <p>Add a category or subcategory, or rename one. A slug never changes and a category can&apos;t be deleted.</p>
@@ -393,7 +393,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
       </section>
 
       <section className="admin-panel" aria-labelledby={`${uid}-add`}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-add`}>Add a Bookshop product</h2>
             <p>One book by hand, checked like a sheet row. Starts unpublished. Publish it from the list.</p>
@@ -421,7 +421,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
       </section>
 
       <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-heading`}>Products</h2>
             <p>

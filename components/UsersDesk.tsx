@@ -6,7 +6,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { accountHeaders } from "@/lib/account";
 import { sitePath } from "@/lib/paths";
 import type { AdminRoleRow, RoleAction, RoleState } from "@/lib/request/roles";
-import { pageHeader, headerActions } from "@/components/layout";
+import { headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Users and roles, as the game backend records them (openapi 0.15.0; 0.32.0: a verified account turns photo
@@ -327,7 +327,7 @@ export function UsersDesk({
         aria-labelledby="users-view-title"
         aria-busy={load === "loading"}
       >
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id="users-view-title" ref={headingRef} tabIndex={-1}>
               {view.label}

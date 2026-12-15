@@ -2,7 +2,7 @@
 
 import { ClockCounterClockwise } from "@phosphor-icons/react";
 import { actionText, actorKind, eventWaivers, type AuditEvent } from "@/lib/audit-desk";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, panelHeader } from "@/components/layout";
 
 const actorLabel = {
   account: "Account",
@@ -35,7 +35,7 @@ export function ActivityDesk({ events }: { events: AuditEvent[] }) {
         <span className="admin-total">Latest {events.length}</span>
       </div>
       <section className="admin-panel">
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2>Recent events</h2>
             <p>Most recent first · the newest 50 events, no older pages</p>

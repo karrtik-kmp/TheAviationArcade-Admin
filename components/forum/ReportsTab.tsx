@@ -6,7 +6,7 @@ import { ActionDialog, Badge, ListFooter, Plain, perform, stamp, useNotice, useP
 import { forumQuery, forumReportStatuses, reportReasonText } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumReport, ForumReportGroup } from "@/lib/request/forum";
-import { actions } from "@/components/layout";
+import { actions, panelHeader } from "@/components/layout";
 
 /** One row per reported comment. Dismiss the reports, or remove the comment; each takes a reason. */
 function Reports({ ctx, commentId }: { ctx: ForumCtx; commentId: number }) {
@@ -59,7 +59,7 @@ export function ReportsTab({ ctx }: { ctx: ForumCtx }) {
 
   return (
     <section className="admin-panel" aria-labelledby="forum-reports">
-      <div className="admin-panel-header">
+      <div className={panelHeader}>
         <div>
           <h2 id="forum-reports">Reports</h2>
           <p>One row per reported comment, with the reasons members gave. Report reasons are provisional wording until Josh confirms them.</p>

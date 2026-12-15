@@ -16,7 +16,7 @@ import {
   whenLabel,
   type Reply,
 } from "@/lib/store-view";
-import { actions } from "@/components/layout";
+import { actions, formField, panelHeader } from "@/components/layout";
 
 /**
  * One player's First Class Pass and store subscriptions (openapi 0.21.0): read only, staff only. A
@@ -175,7 +175,7 @@ export function StorePlayer({
 
       <section className="admin-panel store-create">
         <form className="store-form" noValidate aria-label="Look up a player" onSubmit={submit}>
-          <div className="admin-field">
+          <div className={formField}>
             <label htmlFor={inputId}>
               <span>Player</span>
             </label>
@@ -211,7 +211,7 @@ export function StorePlayer({
       </section>
 
       <section className="admin-panel store-player-result" aria-labelledby={`${uid}-heading`} aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-heading`} ref={headingRef} tabIndex={-1}>
               Player pass

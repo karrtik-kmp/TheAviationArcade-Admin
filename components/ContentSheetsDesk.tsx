@@ -10,7 +10,7 @@ import { contentSheetModules, type ContentSheetModule } from "@/lib/content-shee
 import type { ImportDryRun, ImportDryRunReplay, ImportIssue } from "@/lib/request/content-sheet";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
-import { pageHeader, headerActions } from "@/components/layout";
+import { headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Content sheets desk (AD-CNT-08, AD-CNT-07, openapi 0.40.0), staff only. The client's content spreadsheet for one module is
@@ -276,7 +276,7 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
       </p>
 
       <section className="admin-panel" aria-labelledby={`${uid}-import`}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-import`}>Import or export a content sheet</h2>
             <p>Pick the game, then choose its sheet (.xlsx, at most 5 MB).</p>
@@ -323,7 +323,7 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
         </div>
 
         {result && (
-          <div className="marketplace-report" style={{ overflowWrap: "anywhere" }}>
+          <div className="marketplace-report wrap-anywhere">
             <h3 ref={headingRef} tabIndex={-1}>
               {result.kind === "invalid" ? "The sheet has problems" : result.kind === "replay" ? "Already imported" : "Check result"} for {moduleName(result.module)}
             </h3>

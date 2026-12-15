@@ -117,12 +117,7 @@
   background: var(--panel);
 }
 .admin-panel-header {
-  padding: 20px;
   border-bottom: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
 }
 .admin-table {
   width: 100%;
@@ -934,9 +929,6 @@
   font-weight: 600;
 }
 .admin-field {
-  display: grid;
-  min-width: 0;
-  gap: 7px;
   color: var(--ink, #14242c);
   font-size: 13px;
   font-weight: 600;
@@ -1108,12 +1100,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-}
-.admin-app .form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  min-width: 0;
 }
 .admin-app .form-grid > .full {
   grid-column: 1 / -1;
@@ -1447,15 +1433,6 @@
   }
   .content-editor {
     padding: 16px;
-  }
-  .admin-app .form-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .admin-app .form-grid > .full {
-    grid-column: auto;
-  }
-  .admin-app .answer-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
   .admin-actions .fui-Button {
     flex: 1 1 140px;
@@ -2191,9 +2168,6 @@
 .store-form h3 {
   margin: 0;
 }
-.store-form .form-grid .full {
-  grid-column: 1 / -1;
-}
 .store-fieldset {
   min-width: 0;
   margin: 0;
@@ -2289,9 +2263,6 @@
   }
   .store-actions {
     text-align: left;
-  }
-  .store-form .form-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
   .store-create {
     margin-left: 12px;

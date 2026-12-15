@@ -36,7 +36,7 @@ import {
 import { whenLabel as when, type Reply } from "@/lib/store-view";
 import { StorePlayer } from "@/components/StorePlayer";
 import { StorePurchases } from "@/components/StorePurchases";
-import { pageHeader, headerActions, actions } from "@/components/layout";
+import { actions, formField, formGrid, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Store desk (openapi 0.22.0), staff only, three views. Products: the catalog the game app can offer,
@@ -390,7 +390,7 @@ function ProductsView({
           </div>
         )}
         <fieldset className="admin-fieldset" disabled={busy}>
-          <div className="form-grid">
+          <div className={formGrid}>
             {editing ? (
               <dl className="store-facts full">
                 <div>
@@ -412,7 +412,7 @@ function ProductsView({
               </dl>
             ) : (
               <>
-                <div className="admin-field">
+                <div className={formField}>
                   <label htmlFor={`${uid}-productId`}>
                     <span>Product id</span>
                   </label>
@@ -445,7 +445,7 @@ function ProductsView({
                 </fieldset>
               </>
             )}
-            <div className="admin-field">
+            <div className={formField}>
               <label htmlFor={`${uid}-title`}>
                 <span>Staff label</span>
               </label>
@@ -462,7 +462,7 @@ function ProductsView({
               {fieldError("title")}
             </div>
             {kind === "hint_pack" ? (
-              <div className="admin-field">
+              <div className={formField}>
                 <label htmlFor={`${uid}-hints`}>
                   <span>Hints in the pack</span>
                 </label>
@@ -480,7 +480,7 @@ function ProductsView({
                 {fieldError("hints")}
               </div>
             ) : kind === "miles_pack" ? (
-              <div className="admin-field">
+              <div className={formField}>
                 <label htmlFor={`${uid}-miles`}>
                   <span>Miles in the pack</span>
                 </label>
@@ -569,7 +569,7 @@ function ProductsView({
       {panel?.type === "create" && <section className="admin-panel store-create">{form(undefined)}</section>}
 
       <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-heading`} ref={headingRef} tabIndex={-1}>
               Products

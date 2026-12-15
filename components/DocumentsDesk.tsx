@@ -24,7 +24,7 @@ import {
 } from "@/lib/request/documents";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
-import { pageHeader, headerActions } from "@/components/layout";
+import { headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Game documents desk (openapi 0.40.0), staff only: the drafts of Field Awards, Clipper Cards and Aircraft Tags. Staff read the
@@ -290,7 +290,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
       )}
 
       <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-docs`} aria-busy={load === "loading"}>
-        <div className="admin-panel-header">
+        <div className={panelHeader}>
           <div>
             <h2 id={`${uid}-docs`}>Documents</h2>
             <p>Published version, draft revision and pending changes</p>
@@ -354,7 +354,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
 
       {openName && current && (
         <section className="admin-panel" aria-labelledby={`${uid}-open`}>
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <div>
               <h2 id={`${uid}-open`}>{titles[openName]}: pending changes</h2>
               <p>{detail ? (lines.length ? `${detail.changeCount} ${detail.changeCount === 1 ? "change" : "changes"} since the published version.` : "Nothing is pending.") : "Loading the draft…"}</p>
@@ -389,7 +389,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
 
       {openName === "field-awards" && (
         <section className="admin-panel" aria-labelledby={`${uid}-import`}>
-          <div className="admin-panel-header">
+          <div className={panelHeader}>
             <div>
               <h2 id={`${uid}-import`}>Import the Field Awards sheet</h2>
               <p>Check the sheet first. The result goes into the draft; nothing is published until you publish.</p>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { accountHeaders } from "@/lib/account";
 import { sitePath } from "@/lib/paths";
 import type { MediaItem } from "@/lib/request/media";
+import { formField } from "@/components/layout";
 
 /**
  * Linking a content question to a backend photo (the Military and Aircraft Identifier desks): the published photos to
@@ -180,7 +181,7 @@ export function LinkedPhoto({
   }, [mediaId, sessionKey, onBlocked, use, subject]);
   const current = preview?.id === mediaId ? preview : null;
   return (
-    <div className="admin-field full military-photo">
+    <div className={`${formField} full military-photo`}>
       <span>Photo {mediaId}</span>
       {current?.warning && <small className="error">{current.warning}</small>}
       {!current ? (
