@@ -46,7 +46,7 @@ function validateIdentity(
   claims: JWTPayload,
   projectId: string,
   issuer: string,
-  /** How far in the future `iat` may be: 0 for an ID token, the clock skew for a session cookie. */
+  /** Seconds `iat` and `auth_time` may be ahead of this server's clock (60 s for both token kinds). */
   issuedAtSkew = 0,
 ): FirebaseTokenIdentity {
   const now = Math.floor(Date.now() / 1000);
@@ -76,7 +76,7 @@ function validateIdentity(
     issuedAt > now + issuedAtSkew ||
     typeof authTime !== "number" ||
     !Number.isFinite(authTime) ||
-    authTime > now ||
+    authTime > now + issuedAtSkew ||
     typeof provider !== "string" ||
     !AUTH_POLICY.providers.includes(provider)
   ) {
@@ -134,7 +134,7 @@ async function verifyIssued(
       issuer: kind.issuer,
       audience: options.projectId,
       requiredClaims: ["sub", "iat", "exp", "auth_time"],
-      clockTolerance: 0,
+      clockTolerance: 5,
     }));
   }
   const identity = validateIdentity(claims, options.projectId, kind.issuer, kind.issuedAtSkew);
@@ -162,7 +162,7 @@ export async function verifyFirebaseToken(
     {
       issuer: `https://securetoken.google.com/${options.projectId}`,
       remoteKeys: remoteFirebaseKeys,
-      issuedAtSkew: 0,
+      issuedAtSkew: AUTH_POLICY.clockSkewSeconds,
     },
     optionalKeyResolverForTests,
   );

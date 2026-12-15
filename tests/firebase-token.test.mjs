@@ -98,18 +98,27 @@ test("rejects expired, future-issued, and future-authenticated tokens", async ()
   );
   await assert.rejects(
     verifyFirebaseToken(
-      await sign({}, { issuedAt: now + 60 }),
+      await sign({}, { issuedAt: now + 120 }),
       { projectId, emulator: false },
       resolver,
     ),
   );
   await assert.rejects(
     verifyFirebaseToken(
-      await sign({}, { authTime: now + 60 }),
+      await sign({}, { authTime: now + 120 }),
       { projectId, emulator: false },
       resolver,
     ),
   );
+});
+
+test("tolerates 30 s of clock drift but not 120 s", async () => {
+  const identity = await verifyFirebaseToken(
+    await sign({}, { issuedAt: now + 30, authTime: now + 30 }),
+    { projectId, emulator: false },
+    resolver,
+  );
+  assert.equal(identity.authTime, now + 30);
 });
 
 test("rejects malformed subjects and email addresses", async () => {
