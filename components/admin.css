@@ -2310,9 +2310,6 @@
 }
 
 /* Store desk: shell, Purchases and Player pass views (backend 0.21.0) */
-.store-view-heading {
-  margin-bottom: 8px;
-}
 .store-view-heading > p,
 .store-view-intro {
   margin: 0 0 12px;

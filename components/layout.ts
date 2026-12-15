@@ -8,7 +8,7 @@ export const pageContainer =
   "admin-content mx-auto grid w-full max-w-360 grid-cols-1 gap-6 p-4 pb-10 md:gap-8 md:p-8 md:pb-14";
 
 /** Page title block and its actions: stacked on phones, one row from 768px. */
-export const pageHeader = "admin-heading flex flex-col gap-4 *:min-w-0 md:flex-row md:items-end md:justify-between md:gap-6";
+export const pageHeader = "admin-heading flex flex-col gap-4 [&>div:first-child]:min-w-0 md:flex-row md:items-end md:justify-between md:gap-6";
 
 /** A cluster of buttons: wraps, left-aligned on phones, right-aligned from 768px. */
 export const headerActions = "admin-heading-actions flex flex-wrap gap-2 md:justify-end";
