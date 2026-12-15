@@ -118,11 +118,11 @@ export const srsAreas: SrsArea[] = [
       { id: "AD-CNT-01", text: "Manage questions", status: "built", note: "Answers come only from client sheets (OI-10, ruled 12-01); the desks check photos, rights and rank." },
       { id: "AD-CNT-02", text: "Airport database", status: "backlog", note: "Waits on a user ruling on the Runway importer (asked 12-15)." },
       { id: "AD-CNT-03", text: "Aircraft database", status: "partial", note: "Aircraft tags and Clipper Card names are reviewed and published in Game documents. The attribute grid waits on Josh." },
-      { id: "AD-CNT-04", text: "Call sign database", status: "backlog", note: "Waits for client data." },
+      { id: "AD-CNT-04", text: "Call sign database", status: "built", note: "The client's Call Sign Match master, imported and exported in Content sheets (ATC Match the same). Answers stay the client's (OI-10)." },
       { id: "AD-CNT-05", text: "Tail identifier database", status: "backlog", note: "Waits on Josh's Tail content (Q7)." },
       { id: "AD-CNT-06", text: "Runway layouts", status: "backlog", note: "Waits on a user ruling on the Runway importer (asked 12-15)." },
       { id: "AD-CNT-07", text: "Code Search data", status: "built", note: "Built (by ruling): import and export in Content sheets. No per-board editing, because answers are client content (OI-10)." },
-      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for the four importable modules; Field Awards in Game documents." },
+      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for six modules (Military dry run only on dev.admin.); Field Awards in Game documents." },
     ],
   },
   {

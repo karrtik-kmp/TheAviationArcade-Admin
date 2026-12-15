@@ -1,6 +1,6 @@
 /**
  * Content sheets contract (openapi 0.40.0, `POST /v1/admin/content/{module}/imports` and `GET .../export`): the staff import
- * and export of the client's content spreadsheets for the four importable modules. The request is a raw `.xlsx` with an
+ * and export of the client's content spreadsheets for the importable modules (`contentSheetModules`). The request is a raw `.xlsx` with an
  * allow-listed query, so nothing is parsed here on the way in. Backend answers drop unknown keys (a new backend field must
  * not lock staff out). Sheet text (ids, answers, messages) is the client's: render it as plain text. Relative imports only.
  */

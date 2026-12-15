@@ -33,6 +33,8 @@ const fallbackNames: Record<ContentSheetModule, string> = {
   "aircraft-identifier-military": "Military Aircraft Identifier",
   "airport-spotter": "Airport Spotter",
   "code-search": "Code Search",
+  "atc-match": "ATC Match",
+  "call-sign-match": "Call Sign Match",
 };
 const moduleName = (id: ContentSheetModule) => games.find((g) => g.backendId === id)?.name ?? fallbackNames[id];
 

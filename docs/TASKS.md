@@ -1053,13 +1053,15 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [ ] AD-CNT-02 Airport database. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
 - [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
       waits on Josh.
-- [ ] AD-CNT-04 Call sign database. Backlog; no client data.
+- [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets
+      desk, import and export of the client's masters (API 0.54.0). Answers stay the client's (OI-10). Not walked on dev.
 - [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
 - [ ] AD-CNT-06 Runway layouts. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
 - [x] AD-CNT-07 Code Search data. Built (by ruling): import and export in Content sheets; no per-board editing, because
       answers are client content (OI-10).
 - [x] AD-CNT-08 Import and export client sheets. Built: the Content sheets desk (12-08) imports (dry run, confirm, apply)
-      and exports the importable modules; Military is dry-run only on `dev.admin.` (ruling 12-02).
+      and exports the six importable modules (ATC Match and Call Sign Match added by T55); Military is dry-run only on
+      `dev.admin.` (ruling 12-02).
 
 ### §4.5 Progression (AD-PRG): read-only at launch (B3, OI-09 ruled 12-01)
 

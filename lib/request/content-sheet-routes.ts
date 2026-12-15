@@ -44,7 +44,7 @@ function gate(ctx: Ctx) {
   if (!ctx.principal.staff) throw new HttpError(403, "This is available to admins only.", codes.FORBIDDEN);
 }
 
-/** The module in the path, only one of the four with an import mapping. */
+/** The module in the path, only one with an import mapping (`contentSheetModules`). */
 function moduleOf(ctx: Ctx) {
   const id = ctx.params.module;
   if (!(contentSheetModules as readonly string[]).includes(id))
