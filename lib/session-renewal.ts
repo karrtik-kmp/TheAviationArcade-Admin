@@ -31,6 +31,7 @@ import {
   type RefreshKeys,
   type SessionMeta,
 } from "./refresh-crypto.ts";
+import { authServiceDown } from "./request/firebase-token-verifier.ts";
 import { AuthUnavailable, sessionToken } from "./request/principal.ts";
 import { clearLines, cookieLine, withCookie, type CookieEnv } from "./session-cookies.ts";
 
@@ -42,7 +43,7 @@ export type RenewalDeps = {
   internal: InternalClient;
   secureToken: SecureTokenConfig;
   fetch: Fetch;
-  /** Claim rules on a securetoken ID token. Throws; `TypeError` or `ERR_JWKS_TIMEOUT` means "could not check". */
+  /** Claim rules on a securetoken ID token. Throws; authServiceDown(error) means "could not check". */
   verifyIdToken(token: string): Promise<FirebaseTokenIdentity>;
   /** The session-cookie verifier of the request path: null for invalid, throws AuthUnavailable. */
   verifySession(token: string): Promise<FirebaseTokenIdentity | null>;
@@ -61,9 +62,6 @@ export const RETRY_AFTER_SECONDS = 10;
 /** The subject of a verified identity (its `userId` is `firebase:<project>:<sub>`). */
 export const subjectOf = (identity: { userId: string }) => identity.userId.split(":").slice(2).join(":");
 
-const isUnavailable = (error: unknown) =>
-  error instanceof TypeError ||
-  (!!error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === "ERR_JWKS_TIMEOUT");
 
 /** Why a securetoken ID token or account record ends the session; null when it is fine. */
 export async function accountProblem(
@@ -201,7 +199,7 @@ async function renew(deps: RenewalDeps, oldToken: string, metaCookie: string | n
       try {
         identity = await deps.verifyIdToken(answer.idToken);
       } catch (error) {
-        if (isUnavailable(error)) throw new Outage("jwks");
+        if (authServiceDown(error)) throw new Outage("jwks");
         return ended("invalid_id_token", false);
       }
       if (subjectOf(identity) !== uid) return ended("uid_mismatch", false);

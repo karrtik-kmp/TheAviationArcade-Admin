@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generateKeyPair, SignJWT } from "jose";
+import { errors, generateKeyPair, SignJWT } from "jose";
 import { verifyFirebaseToken } from "../lib/firebase-verifier.ts";
+import { authServiceDown } from "../lib/request/firebase-token-verifier.ts";
 
 const projectId = "airplane-games-test";
 const issuer = `https://securetoken.google.com/${projectId}`;
@@ -171,4 +172,15 @@ test("rejects unsigned emulator tokens unless the development build and emulator
   await assert.rejects(
     verifyFirebaseToken(unsigned, { projectId, emulator: false }),
   );
+});
+
+test("a failed key-set fetch is an outage; a bad token is not", () => {
+  assert.equal(authServiceDown(new TypeError("fetch failed")), true);
+  assert.equal(authServiceDown(new errors.JWKSTimeout()), true);
+  // jose throws a plain JOSEError for a 429/5xx or unparseable key-set answer.
+  assert.equal(authServiceDown(new errors.JOSEError("Expected 200 OK from the JSON Web Key Set HTTP response")), true);
+  assert.equal(authServiceDown(new errors.JWTExpired("expired", {})), false);
+  assert.equal(authServiceDown(new errors.JWSSignatureVerificationFailed()), false);
+  assert.equal(authServiceDown(new errors.JWKSNoMatchingKey()), false);
+  assert.equal(authServiceDown(new Error("Invalid Firebase ID token.")), false);
 });

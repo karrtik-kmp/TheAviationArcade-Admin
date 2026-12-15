@@ -6,6 +6,7 @@ import { rolesOf } from "@/lib/request/worker";
 import { isDemoPrincipal } from "@/lib/demo-server";
 import { afterSignIn, audiences, type Audience } from "@/lib/account";
 import { decodeJwt, decodeProtectedHeader } from "jose";
+import { authServiceDown } from "@/lib/request/firebase-token-verifier";
 import { authSessionKind } from "@/lib/auth-policy";
 import { setting } from "@/lib/settings";
 import { clearLines } from "@/lib/session-cookies";
@@ -137,12 +138,7 @@ export async function POST(request: Request) {
       ),
     );
   } catch (error) {
-    const unavailable =
-      error instanceof TypeError ||
-      (error &&
-        typeof error === "object" &&
-        "code" in error &&
-        error.code === "ERR_JWKS_TIMEOUT");
+    const unavailable = authServiceDown(error);
     return reply(
       {
         error: unavailable
