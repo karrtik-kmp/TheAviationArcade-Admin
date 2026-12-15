@@ -932,7 +932,8 @@
   font-size: 13px;
   font-weight: 600;
 }
-.admin-field > span {
+/* Label text spans; Fluent's Checkbox root is a span too and keeps its own inline layout. */
+.admin-field > span:not(.fui-Checkbox) {
   display: grid;
   gap: 4px;
 }
@@ -1532,10 +1533,12 @@
 .military-table td {
   font-variant-numeric: tabular-nums;
 }
-.admin-record-list.military-roster .admin-record {
+/* A row without a thumbnail (Plane of the Day, Aircraft Identifier, Military): text and badge only, so the
+   text doesn't land in the 54px image column. */
+.admin-record-list .admin-record:not(:has(> img)) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.military-roster .admin-record > span:first-child {
+.admin-record-list .admin-record:not(:has(> img)) > span:first-child {
   display: grid;
   min-width: 0;
   gap: 4px;
@@ -1906,12 +1909,15 @@
 .media-desk-detail h2:focus {
   outline: none;
 }
+/* The review panel: its parts (preview, licence form, review, versions, publishing) are spaced by the gap. */
 .media-desk-detail {
-  padding-bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-bottom: 20px;
 }
 .media-desk-detail > *:not(.admin-panel-header) {
-  margin-left: 18px;
-  margin-right: 18px;
+  margin: 0 20px;
 }
 .media-desk-head {
   display: grid;
@@ -1922,7 +1928,7 @@
   overflow-wrap: anywhere;
 }
 .media-desk-detail h3 {
-  margin: 22px 0 10px;
+  margin: 0 0 10px;
   font-size: 18px;
 }
 .media-desk-badge {
@@ -1993,9 +1999,6 @@
   min-height: 44px;
   align-items: center;
 }
-.media-desk-submission {
-  margin: 0 0 20px;
-}
 .media-desk-submission h3 {
   margin: 0 0 4px;
 }
@@ -2039,7 +2042,8 @@
 }
 .admin-table.media-desk-table td,
 .admin-table.media-desk-vtable td {
-  overflow-wrap: anywhere;
+  /* break-word, not anywhere: anywhere lets the table size a column to one letter ("Publishe/d"). */
+  overflow-wrap: break-word;
 }
 .admin-table.media-desk-vtable td small {
   display: block;
@@ -2060,8 +2064,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .media-desk-detail > *:not(.admin-panel-header) {
-    margin-left: 12px;
-    margin-right: 12px;
+    margin: 0 16px;
   }
   .admin-table.media-desk-table,
   .admin-table.media-desk-vtable {
@@ -2356,6 +2359,10 @@
   display: grid;
   gap: 16px;
   padding: 20px;
+}
+/* The header spans the panel edge to edge, as on every other panel; the body keeps the 20px padding. */
+.media-upload > .admin-panel-header {
+  margin: -20px -20px 0;
 }
 
 /* The FAQ desk (website docs/briefs/faq-cms-plan.md). */
