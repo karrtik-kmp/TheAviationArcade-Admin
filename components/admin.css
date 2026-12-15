@@ -955,6 +955,18 @@
   position: relative;
   margin: 0 0 18px;
 }
+/* Fluent's single-line MessageBar never wraps, so a long message pushed the page sideways on narrow screens;
+   leave room for the dismiss button. */
+.admin-message .fui-MessageBar {
+  white-space: normal;
+}
+.admin-message:has(.admin-message-close) .fui-MessageBar {
+  padding-right: 32px;
+}
+/* A message directly in a panel lines up with the panel header's 20px inset. */
+.admin-panel > .admin-message {
+  margin: 0 20px 20px;
+}
 .admin-message-close {
   position: absolute;
   top: 7px;

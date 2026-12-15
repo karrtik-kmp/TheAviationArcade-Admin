@@ -16,7 +16,7 @@ import {
 } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumCategory, ForumComment, ForumTopic } from "@/lib/request/forum";
-import { actions, panelHeader } from "@/components/layout";
+import { actions, deskStack, panelHeader } from "@/components/layout";
 
 /**
  * Topics: the categories (create, rename, reorder by position), the topics (create, edit, lock, hide) and, for one topic, its
@@ -266,7 +266,7 @@ export function TopicsTab({ ctx }: { ctx: ForumCtx }) {
   };
 
   return (
-    <div>
+    <div className={deskStack}>
       {notice.node}
       <section className="admin-panel admin-table-wrap" aria-labelledby="forum-categories">
         <div className={panelHeader}>

@@ -16,7 +16,7 @@ import {
   whenLabel,
   type Reply,
 } from "@/lib/store-view";
-import { actions, formField, panelHeader } from "@/components/layout";
+import { actions, deskStack, formField, panelHeader } from "@/components/layout";
 
 /**
  * One player's First Class Pass and store subscriptions (openapi 0.21.0): read only, staff only. A
@@ -141,7 +141,7 @@ export function StorePlayer({
 
   const inputId = `${uid}-player`;
   return (
-    <div>
+    <div className={deskStack}>
       <p className="store-view-intro">
         One player&apos;s First Class Pass and store subscriptions, as the game backend records them. Staff only;
         the records can&apos;t be edited here. Staff can grant a rank or a Pass below the result.

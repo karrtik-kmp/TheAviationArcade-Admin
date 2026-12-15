@@ -21,7 +21,7 @@ import {
   type PurchaseFilters,
   type Reply,
 } from "@/lib/store-view";
-import { actions, formField, formGrid, panelHeader } from "@/components/layout";
+import { actions, deskStack, formField, formGrid, panelHeader } from "@/components/layout";
 
 /**
  * Store purchases (openapi 0.21.0): the purchase records the game backend holds, newest first. Read only,
@@ -177,7 +177,7 @@ export function StorePurchases({
   );
 
   return (
-    <div>
+    <div className={deskStack}>
       <p className="store-view-intro">
         Purchase records from the game backend, newest first. Staff only; nothing here can be changed. A Sandbox
         badge marks a store test purchase: it still granted its contents to the player. Unbadged rows are real

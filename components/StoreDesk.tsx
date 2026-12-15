@@ -533,7 +533,7 @@ function ProductsView({
   const editing = panel?.type === "edit" ? rowOf(panel.id) : undefined;
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={deskStack}>
       <div className={`${pageHeader} store-view-heading`}>
         <p>
           Products the game app can offer, as the game backend records them. Prices are set in App Store Connect and
@@ -773,17 +773,17 @@ function StoreShell({
         ))}
       </div>
       {opened.includes("products") && (
-        <div hidden={view !== "products"}>
+        <div className={deskStack} hidden={view !== "products"}>
           <ProductsView key={sessionKey} sessionKey={sessionKey} onBlocked={onBlocked} />
         </div>
       )}
       {opened.includes("purchases") && (
-        <div hidden={view !== "purchases"}>
+        <div className={deskStack} hidden={view !== "purchases"}>
           <StorePurchases key={sessionKey} call={call} onBlocked={onBlocked} onViewPass={viewPass} />
         </div>
       )}
       {opened.includes("player") && (
-        <div hidden={view !== "player"}>
+        <div className={deskStack} hidden={view !== "player"}>
           <StorePlayer key={sessionKey} call={call} onBlocked={onBlocked} request={passRequest} />
         </div>
       )}
