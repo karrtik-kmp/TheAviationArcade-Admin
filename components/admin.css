@@ -246,13 +246,6 @@
   color: var(--muted);
   margin-bottom: 20px;
 }
-.admin-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
 .admin-loading {
   padding: 24px;
   display: grid;
@@ -714,9 +707,8 @@
   margin: 16px 0 0;
   line-height: 1.7;
 }
-.admin-toolbar {
-  min-width: 0;
-}
+/* .admin-toolbar and .admin-actions get their layout from components/layout.ts; the rules
+   below only size the controls inside them. */
 .admin-toolbar > .fui-Input {
   flex: 1 1 260px;
   min-width: 180px;
@@ -964,13 +956,6 @@
 .admin-field .fui-Textarea {
   width: 100%;
   max-width: 100%;
-}
-.admin-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 14px;
 }
 .review-actions {
   justify-content: flex-end;
@@ -1442,9 +1427,6 @@
   .admin-metadata {
     gap: 10px;
   }
-  .admin-toolbar {
-    gap: 8px;
-  }
   .admin-toolbar > .fui-Input {
     flex-basis: 100%;
   }
@@ -1474,9 +1456,6 @@
   }
   .admin-app .answer-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .admin-actions {
-    align-items: stretch;
   }
   .admin-actions .fui-Button {
     flex: 1 1 140px;

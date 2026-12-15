@@ -12,3 +12,11 @@ export const pageHeader = "admin-heading flex flex-col gap-4 *:min-w-0 md:flex-r
 
 /** A cluster of buttons: wraps, left-aligned on phones, right-aligned from 768px. */
 export const headerActions = "admin-heading-actions flex flex-wrap gap-2 md:justify-end";
+
+/** A row of filters and controls above a list: wraps, 8px gap on phones, 12px from 768px. */
+export const toolbar = "admin-toolbar flex min-w-0 flex-wrap items-center gap-2 md:gap-3";
+
+/** The buttons that close a form or card. Buttons stretch to equal height on phones.
+    shortcut: mt-4 still separates the row from the fields above; drop it once each parent spaces its
+    children with gap (some parents zero it in admin.css already). */
+export const actions = "admin-actions mt-4 flex flex-wrap items-stretch gap-2 md:items-center";

@@ -16,6 +16,7 @@ import {
 } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumCategory, ForumComment, ForumTopic } from "@/lib/request/forum";
+import { actions } from "@/components/layout";
 
 /**
  * Topics: the categories (create, rename, reorder by position), the topics (create, edit, lock, hide) and, for one topic, its
@@ -368,7 +369,7 @@ export function TopicsTab({ ctx }: { ctx: ForumCtx }) {
               <p className="forum-meta">
                 {topic.commentCount} visible comments · last activity {stamp(topic.lastActivityAt)}
               </p>
-              <div className="admin-actions">
+              <div className={actions}>
                 <Button onClick={() => setOpen(topic)}>Comments</Button>
                 <Button onClick={() => setDialog({ kind: "topic", topic })}>Edit</Button>
                 <Button onClick={() => setDialog({ kind: "state", verb: topic.locked ? "unlock" : "lock", topic })}>

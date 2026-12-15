@@ -27,7 +27,7 @@ import {
   type PotdItem,
   type PotdStatus,
 } from "@/lib/potd-desk";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, toolbar, actions } from "@/components/layout";
 
 const statuses = Object.keys(potdStatusLabel) as PotdStatus[];
 const statusClass: Record<PotdStatus, string> = {
@@ -179,7 +179,7 @@ export function PotdDesk({
         </label>
         {newPhoto && <LinkedPhoto mediaId={newPhoto} sessionKey={sessionKey} onBlocked={onBlocked} use="players" subject="feature" />}
       </div>
-      <div className="admin-actions editor-actions">
+      <div className={`${actions} editor-actions`}>
         <Button appearance="primary" disabled={busy || !newPhoto} onClick={() => void create()}>
           {busy ? "Creating…" : "Create draft"}
         </Button>
@@ -214,7 +214,7 @@ export function PotdDesk({
         </>
       ) : (
         <>
-          <div className="admin-toolbar content-toolbar">
+          <div className={`${toolbar} content-toolbar`}>
             <select aria-label="Filter items" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
               <option value="current">All but archived</option>
               <option value="archive">Archive (past dates)</option>
@@ -352,7 +352,7 @@ export function PotdDesk({
                 {devDemoWaiver && (form.status === "scheduled" || form.status === "published") && !form.data.factualSource.trim() && (
                   <p className="field-hint">Dev demo: this item may go live without a factual source. It will read &quot;No source (dev demo)&quot;.</p>
                 )}
-                <div className="admin-actions editor-actions">
+                <div className={`${actions} editor-actions`}>
                   <Button appearance="secondary" aria-pressed={preview} onClick={() => setPreview(!preview)}>
                     {preview ? "Hide preview" : "Preview"}
                   </Button>
@@ -452,7 +452,7 @@ export function PotdDesk({
                   </div>
                 )}
                 {galleryOn && gallery && (
-                  <div className="admin-actions editor-actions">
+                  <div className={`${actions} editor-actions`}>
                     <Button
                       appearance="primary"
                       disabled={busy || !galleryDirty || galleryProblems.length > 0}

@@ -37,7 +37,7 @@ import {
   type FaqState,
 } from "@/lib/faq-desk";
 import { canStartFromManual, convertFlightManual, type ManualPlan } from "@/lib/faq-manual";
-import { pageHeader, headerActions } from "@/components/layout";
+import { pageHeader, headerActions, actions } from "@/components/layout";
 
 /**
  * The FAQ desk (website docs/briefs/faq-cms-plan.md, "Admin"): staff edit a draft of categories and questions, one
@@ -573,7 +573,7 @@ export function FaqDesk({
     );
   else if (!state)
     body = (
-      <div className="admin-actions">
+      <div className={actions}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -630,7 +630,7 @@ export function FaqDesk({
               <div className="admin-panel-header">
                 <h2 id={`${uid}-cat-${category.id}`}>{category.title}</h2>
                 {view === "draft" && !editingThis && (
-                  <div className="admin-actions">
+                  <div className={actions}>
                     <Button size="small" data-focus={`cat:${category.id}:edit`} disabled={locked} onClick={() => setEditing({ kind: "category", id: category.id, title: category.title, seen: category.title })} aria-label={`Rename the category ${category.title}`}>
                       Rename
                     </Button>
@@ -658,7 +658,7 @@ export function FaqDesk({
                             <AnswerPreview text={entry.answer} />
                           </div>
                           {view === "draft" && (
-                            <div className="admin-actions">
+                            <div className={actions}>
                               <Button size="small" data-focus={`entry:${entry.id}:edit`} disabled={locked} onClick={() => setEditing({ kind: "entry", categoryId: category.id, id: entry.id, question: entry.question, answer: entry.answer, seen: { question: entry.question, answer: entry.answer } })} aria-label={`Edit: ${entry.question}`}>
                                 Edit
                               </Button>
@@ -691,7 +691,7 @@ export function FaqDesk({
           (editing?.kind === "category" && editing.id === null ? (
             <section className="admin-panel faq-desk-category">{renderCategoryEditor()}</section>
           ) : (
-            <div className="admin-actions">
+            <div className={actions}>
               <Button data-focus="add-category" disabled={locked || !canAddCategory(state.draft)} onClick={() => setEditing({ kind: "category", id: null, title: "", seen: null })}>
                 Add a category
               </Button>
@@ -724,7 +724,7 @@ export function FaqDesk({
           )}
         </div>
         {renderTheirs()}
-        <div className="admin-actions">
+        <div className={actions}>
           <Button appearance="primary" disabled={busy} onClick={() => void saveEditing(editing.theirs !== undefined)}>
             {busy ? "Saving…" : editing.theirs !== undefined ? "Replace with mine" : "Save to the draft"}
           </Button>
@@ -809,7 +809,7 @@ export function FaqDesk({
           <AnswerPreview text={editing.answer} />
         </div>
         {renderTheirs()}
-        <div className="admin-actions">
+        <div className={actions}>
           <Button appearance="primary" disabled={busy} onClick={() => void saveEditing(editing.theirs !== undefined)}>
             {busy ? "Saving…" : editing.theirs !== undefined ? "Replace with mine" : "Save to the draft"}
           </Button>
@@ -878,7 +878,7 @@ export function FaqDesk({
       </div>
 
       {!readOnly && source && state && (
-        <div className="admin-actions faq-desk-toolbar">
+        <div className={`${actions} faq-desk-toolbar`}>
           <Button appearance="primary" data-focus="publish" disabled={locked || changes.length === 0 || entryCount(state.draft) === 0} onClick={() => setAsk({ kind: "publish", changes, opener: "publish" })}>
             Publish
           </Button>
@@ -931,7 +931,7 @@ export function FaqDesk({
         <section className="admin-panel faq-desk-category" aria-labelledby={`${uid}-manual`}>
           <div className="admin-panel-header">
             <h2 id={`${uid}-manual`}>Flight Manual: what was loaded</h2>
-            <div className="admin-actions">
+            <div className={actions}>
               <Button
                 size="small"
                 onClick={() => {

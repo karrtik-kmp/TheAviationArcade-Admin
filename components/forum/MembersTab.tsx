@@ -9,6 +9,7 @@ import { ActionDialog, Badge, Plain, perform, stamp, useNotice, type ForumCtx } 
 import { forumApi } from "@/lib/forum-source";
 import { passEndsAt } from "@/lib/player-grants";
 import type { ForumMember, ForumSanction } from "@/lib/request/forum";
+import { actions } from "@/components/layout";
 
 type Ask = { kind: "suspend" } | { kind: "ban" } | { kind: "lift"; sanction: ForumSanction } | null;
 
@@ -76,7 +77,7 @@ function Member({ ctx, principal }: { ctx: ForumCtx; principal: string }) {
         </p>
       )}
       {s.status === "active" && (
-        <div className="admin-actions">
+        <div className={actions}>
           <Button onClick={() => setAsk({ kind: "lift", sanction: s })}>Lift this {s.kind}</Button>
         </div>
       )}
@@ -102,7 +103,7 @@ function Member({ ctx, principal }: { ctx: ForumCtx; principal: string }) {
           <dd>{member.standing.status}</dd>
         </div>
       </dl>
-      <div className="admin-actions">
+      <div className={actions}>
         <Button appearance="primary" disabled={member.standing.status !== "ok"} onClick={() => setAsk({ kind: "suspend" })}>
           Suspend
         </Button>

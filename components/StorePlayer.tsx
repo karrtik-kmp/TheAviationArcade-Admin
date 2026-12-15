@@ -16,6 +16,7 @@ import {
   whenLabel,
   type Reply,
 } from "@/lib/store-view";
+import { actions } from "@/components/layout";
 
 /**
  * One player's First Class Pass and store subscriptions (openapi 0.21.0): read only, staff only. A
@@ -201,7 +202,7 @@ export function StorePlayer({
               </span>
             )}
           </div>
-          <div className="admin-actions">
+          <div className={actions}>
             <Button type="submit" appearance="primary" disabled={load === "loading" || grantBusy}>
               {load === "loading" ? "Looking up…" : "Look up"}
             </Button>

@@ -89,7 +89,7 @@ import {
   type SourceStates,
   type WorkspaceSource,
 } from "@/lib/workspace-load";
-import { pageContainer, pageHeader, headerActions } from "@/components/layout";
+import { pageContainer, pageHeader, headerActions, toolbar } from "@/components/layout";
 
 const readSidebarCollapsed = () => localStorage.getItem("admin-sidebar") === "collapsed";
 function subscribeSidebar(onChange: () => void) {
@@ -1450,7 +1450,7 @@ function ContentWorkspace({
           </p>
         </div>
       </div>
-      <div className="admin-toolbar content-toolbar">
+      <div className={`${toolbar} content-toolbar`}>
         <label className="admin-check-inline">
           <Checkbox
             checked={showArchived}

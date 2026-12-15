@@ -6,6 +6,7 @@ import { ActionDialog, Badge, ListFooter, Plain, perform, stamp, useNotice, useP
 import { forumQuery, forumReportStatuses, reportReasonText } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumReport, ForumReportGroup } from "@/lib/request/forum";
+import { actions } from "@/components/layout";
 
 /** One row per reported comment. Dismiss the reports, or remove the comment; each takes a reason. */
 function Reports({ ctx, commentId }: { ctx: ForumCtx; commentId: number }) {
@@ -88,7 +89,7 @@ export function ReportsTab({ ctx }: { ctx: ForumCtx }) {
             <Plain text={group.comment.body} empty="No text." />
             <Reports ctx={ctx} commentId={group.comment.id} />
             {group.status === "open" && (
-              <div className="admin-actions">
+              <div className={actions}>
                 <Button onClick={() => setAsk({ kind: "dismiss", group })}>Dismiss reports</Button>
                 {(group.comment.state === "visible" || group.comment.state === "pending") && (
                   <Button onClick={() => setAsk({ kind: "remove", group })}>Remove comment</Button>

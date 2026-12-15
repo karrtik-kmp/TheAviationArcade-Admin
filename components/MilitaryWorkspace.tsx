@@ -39,7 +39,7 @@ import {
   type PrepStage,
 } from "@/lib/military-prep";
 import { LinkedPhoto, usePublishedPhotos } from "@/components/PhotoLink";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, toolbar, actions } from "@/components/layout";
 
 const badge: Record<PrepStage, string> = {
   missing_photo: "",
@@ -223,7 +223,7 @@ export function MilitaryWorkspace({
 
           <ReleasePanel desk={desk} items={items} busy={busy} onRelease={onRelease} />
 
-          <div className="admin-toolbar content-toolbar">
+          <div className={`${toolbar} content-toolbar`}>
             <select aria-label="Filter by stage" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
               <option value="all">All stages</option>
               {prepStages.map((s) => (
@@ -422,7 +422,7 @@ export function MilitaryWorkspace({
                 )}
 
                 {!retired && (
-                  <div className="admin-actions editor-actions">
+                  <div className={`${actions} editor-actions`}>
                     {!locked && (
                       <Button disabled={busy} onClick={() => void save(stage)}>
                         {busy ? "Saving…" : stale ? "Save and prepare again" : "Save"}
@@ -579,7 +579,7 @@ function ReleasePanel({
         </p>
       )}
 
-      <div className="admin-actions">
+      <div className={actions}>
         <Button icon={<Package size={16} />} disabled={!chosen.length} aria-expanded={showTrips} onClick={() => setShowTrips(!showTrips)}>
           {showTrips ? "Hide sample Trips" : "Preview sample Trips"}
         </Button>

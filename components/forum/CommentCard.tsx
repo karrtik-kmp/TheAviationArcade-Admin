@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { ForumComment } from "@/lib/request/forum";
 import { forumApi } from "@/lib/forum-source";
 import { ActionDialog, Badge, Plain, perform, stamp, who, type ForumCtx } from "@/components/forum/shared";
+import { actions } from "@/components/layout";
 
 /**
  * One comment in any state, as plain text, with the actions its state allows (approve a waiting one; remove a waiting or
@@ -50,7 +51,7 @@ export function CommentCard({
           <Plain text={comment.removalReason ?? ""} empty="No reason recorded." />
         </div>
       )}
-      <div className="admin-actions">
+      <div className={actions}>
         {comment.state === "pending" && (
           <Button appearance="primary" disabled={busy} onClick={() => void approve()}>
             Approve

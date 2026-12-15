@@ -34,7 +34,7 @@ import {
   type CommunityState,
 } from "@/lib/community-desk";
 import { faqHostKind, movedText, normaliseFaqText, type FaqHost, type FaqResult } from "@/lib/faq-desk";
-import { pageHeader, headerActions } from "@/components/layout";
+import { pageHeader, headerActions, actions } from "@/components/layout";
 
 /**
  * The Aviation Community desk: staff keep the website's directory of partner sites as a draft of entries, one operation
@@ -388,7 +388,7 @@ export function CommunityDesk({
           <fieldset className="admin-field full">
             <legend>Links (up to {communityLimits.links}, https only)</legend>
             {form.links.map((link, n) => (
-              <div key={n} className="admin-actions" role="group" aria-label={`Link ${n + 1}`}>
+              <div key={n} className={actions} role="group" aria-label={`Link ${n + 1}`}>
                 <div>
                   <label htmlFor={`${uid}-link-${n}-label`}>
                     <span>Link {n + 1} label</span>
@@ -443,7 +443,7 @@ export function CommunityDesk({
             </Button>
           </fieldset>
           <Checkbox checked={form.featured} label="Featured" onChange={(_, data) => setForm({ ...form, featured: data.checked === true })} />
-          <div className="admin-actions">
+          <div className={actions}>
             <Button appearance="primary" disabled={busy} onClick={() => void save()}>
               {busy ? "Saving…" : "Save to the draft"}
             </Button>
@@ -480,7 +480,7 @@ export function CommunityDesk({
     );
   else if (!state)
     body = (
-      <div className="admin-actions">
+      <div className={actions}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -522,7 +522,7 @@ export function CommunityDesk({
                   {communityCategoryLabel(entry.category)}
                   {entry.featured ? " · Featured" : ""} · {entry.links.length} link{entry.links.length === 1 ? "" : "s"}
                 </p>
-                <div className="admin-actions">
+                <div className={actions}>
                   <Button size="small" data-focus={`entry:${entry.id}:edit`} disabled={locked} aria-label={`Edit: ${entry.name}`} onClick={() => { setErrors({ links: [] }); setForm(fromEntry(entry)); }}>
                     Edit
                   </Button>
@@ -540,7 +540,7 @@ export function CommunityDesk({
         {form && (form.id === null || !entries.some((entry) => entry.id === form.id)) ? (
           renderForm()
         ) : (
-          <div className="admin-actions">
+          <div className={actions}>
             <Button data-focus="new-entry" disabled={locked || !canAddCommunityEntry(state.draft)} onClick={() => { setErrors({ links: [] }); setForm(blank()); }}>
               New entry
             </Button>
@@ -595,7 +595,7 @@ export function CommunityDesk({
       </div>
 
       {!readOnly && source && state && (
-        <div className="admin-actions faq-desk-toolbar">
+        <div className={`${actions} faq-desk-toolbar`}>
           <Button appearance="primary" data-focus="publish" disabled={locked || changes.length === 0 || entries.length === 0} onClick={() => setAsk({ kind: "publish", changes, opener: "publish" })}>
             Publish
           </Button>

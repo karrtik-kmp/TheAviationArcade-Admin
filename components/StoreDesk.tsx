@@ -36,7 +36,7 @@ import {
 import { whenLabel as when, type Reply } from "@/lib/store-view";
 import { StorePlayer } from "@/components/StorePlayer";
 import { StorePurchases } from "@/components/StorePurchases";
-import { pageHeader, headerActions } from "@/components/layout";
+import { pageHeader, headerActions, actions } from "@/components/layout";
 
 /**
  * Store desk (openapi 0.22.0), staff only, three views. Products: the catalog the game app can offer,
@@ -517,7 +517,7 @@ function ProductsView({
             )}
           </div>
         </fieldset>
-        <div className="admin-actions">
+        <div className={actions}>
           <Button type="submit" appearance="primary" disabled={busy}>
             {busy ? "Saving…" : editing ? "Save changes" : "Create product"}
           </Button>

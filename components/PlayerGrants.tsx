@@ -19,6 +19,7 @@ import { ranks } from "@/lib/catalog";
 import { grantFailureText, grantReasonMax, passEndsAt, reasonLength, reasonProblem } from "@/lib/player-grants";
 import { blockStatusOf } from "@/lib/store-form";
 import { whenLabel, type Reply } from "@/lib/store-view";
+import { actions } from "@/components/layout";
 
 /**
  * Staff grants for one looked-up player (Backend API 0.43.0): a rank (credits Status Points) or a First Class
@@ -227,7 +228,7 @@ export function PlayerGrants({
             <Textarea ref={rankReasonRef} value={rankReason} rows={3} onChange={(_, data) => setRankReason(data.value)} />
           </Field>
           {formAlert("rank")}
-          <div className="admin-actions">
+          <div className={actions}>
             <Button ref={rankOpener} type="submit" appearance="primary">
               Review rank grant
             </Button>
@@ -249,7 +250,7 @@ export function PlayerGrants({
             <Textarea ref={passReasonRef} value={passReason} rows={3} onChange={(_, data) => setPassReason(data.value)} />
           </Field>
           {formAlert("pass")}
-          <div className="admin-actions">
+          <div className={actions}>
             <Button ref={passOpener} type="submit" appearance="primary">
               Review Pass grant
             </Button>

@@ -6,6 +6,7 @@ import { ActionDialog, ListFooter, Plain, perform, stamp, useNotice, usePaged, w
 import { forumQuery } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumQueueRow } from "@/lib/request/forum";
+import { actions } from "@/components/layout";
 
 /** Members' first comments, oldest first. Approve publishes; Reject removes with a reason the member reads. */
 export function QueueTab({ ctx }: { ctx: ForumCtx }) {
@@ -55,7 +56,7 @@ export function QueueTab({ ctx }: { ctx: ForumCtx }) {
               {row.memberHistory.activeSanction ? ` · ${row.memberHistory.activeSanction.kind} in force` : ""}
             </p>
             <Plain text={row.body} />
-            <div className="admin-actions">
+            <div className={actions}>
               <Button appearance="primary" disabled={busy !== null} onClick={() => void approve(row)}>
                 Approve
               </Button>

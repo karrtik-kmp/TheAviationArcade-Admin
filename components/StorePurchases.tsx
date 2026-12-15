@@ -21,6 +21,7 @@ import {
   type PurchaseFilters,
   type Reply,
 } from "@/lib/store-view";
+import { actions } from "@/components/layout";
 
 /**
  * Store purchases (openapi 0.21.0): the purchase records the game backend holds, newest first. Read only,
@@ -227,7 +228,7 @@ export function StorePurchases({
               </fieldset>
             </div>
           </fieldset>
-          <div className="admin-actions">
+          <div className={actions}>
             <Button type="submit" appearance="primary" disabled={busy}>
               {load === "loading" ? "Searching…" : "Search"}
             </Button>
@@ -308,7 +309,7 @@ export function StorePurchases({
               </table>
             </div>
             {nextCursor && (
-              <div className="admin-actions store-more">
+              <div className={`${actions} store-more`}>
                 <Button disabled={busy} onClick={() => void run(applied, nextCursor)}>
                   {load === "more" ? "Loading…" : "Load more"}
                 </Button>

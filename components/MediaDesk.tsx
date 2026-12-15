@@ -47,7 +47,7 @@ import {
 } from "@/lib/media-form";
 import { sitePath } from "@/lib/paths";
 import type { MediaDetail, MediaItem, MediaLicence, MediaList, MediaVersion } from "@/lib/request/media";
-import { pageHeader, headerActions } from "@/components/layout";
+import { pageHeader, headerActions, actions } from "@/components/layout";
 
 /**
  * The admin Media section (MEDIA_PLAN.md, M3): every photo the backend holds, with its licence,
@@ -586,7 +586,7 @@ function DeskDetail({
             <b>Loading this photo…</b>
           </div>
         ) : (
-          <div className="admin-actions">
+          <div className={actions}>
             <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload(true)}>
               Try again
             </Button>
@@ -613,7 +613,7 @@ function DeskDetail({
       {heading}
       <NoticeBar notice={notice} onClose={() => setNotice(null)} noticeRef={noticeRef} />
       {review?.afterPublish && justPublished && item?.id === justPublished.id && item.state === "published" && (
-        <div className="media-desk-after admin-actions" role="group" aria-label={`Use ${justPublished.id}`}>
+        <div className={`${actions} media-desk-after`} role="group" aria-label={`Use ${justPublished.id}`}>
           {review.afterPublish(justPublished)}
         </div>
       )}
@@ -746,7 +746,7 @@ function DeskDetail({
             </div>
           </div>
         </fieldset>
-        <div className="admin-actions">
+        <div className={actions}>
           <Button type="submit" appearance="primary" disabled={busy || confirm !== null}>
             {busy ? "Working…" : "Save licence details"}
           </Button>
@@ -849,7 +849,7 @@ function DeskDetail({
                 )}
               </div>
             )}
-            <div className="admin-actions">
+            <div className={actions}>
               <Button appearance="primary" disabled={busy} onClick={() => void decideReview()}>
                 {busy ? "Working…" : reviewAsk.decision === null ? "Withdraw the decision" : "Send the decision"}
               </Button>
@@ -869,7 +869,7 @@ function DeskDetail({
             </div>
           </div>
         ) : (
-          <div className="admin-actions" ref={reviewButtonsRef}>
+          <div className={actions} ref={reviewButtonsRef}>
             {reviewActions(item).map((action) => (
               <Button
                 key={`${action.decision}`}
@@ -949,7 +949,7 @@ function DeskDetail({
                     ? "Only the photographer can set them again."
                   : "Only the photographer can turn this back on."}
               </p>
-              <div className="admin-actions">
+              <div className={actions}>
                 <Button appearance="primary" disabled={busy} onClick={() => void removeDetail(clearAsk)}>
                   {busy ? "Working…" : "Confirm removal"}
                 </Button>
@@ -959,7 +959,7 @@ function DeskDetail({
               </div>
             </div>
           ) : (
-            <div className="admin-actions">
+            <div className={actions}>
               {submission.fullName && (
                 <Button disabled={busy || confirm !== null} onClick={() => setClearAsk("name")}>
                   Remove full name
@@ -1075,7 +1075,7 @@ function DeskDetail({
                 ))}
               </ul>
             )}
-            <div className="admin-actions">
+            <div className={actions}>
               <Button
                 ref={publishRef}
                 appearance="primary"
@@ -1099,7 +1099,7 @@ function DeskDetail({
           </p>
         )}
         {item.state === "published" && (
-          <div className="admin-actions">
+          <div className={actions}>
             <Button ref={withdrawRef} disabled={busy || confirm !== null} onClick={() => setConfirm("withdraw")}>
               Withdraw
             </Button>
@@ -1139,7 +1139,7 @@ function DeskDetail({
                 </>
               )}
             </p>
-            <div className="admin-actions">
+            <div className={actions}>
               <Button appearance="primary" disabled={busy} onClick={() => void act(confirm)}>
                 {busy ? "Working…" : confirm === "publish" ? "Confirm publish" : "Confirm withdraw"}
               </Button>
@@ -1277,7 +1277,7 @@ function UploadPanel({ sessionKey, onBlocked, onUploaded }: { sessionKey: string
       </div>
       <Checkbox checked={consent} disabled={busy} label={RIGHTS_STATEMENT.consent} onChange={(_, data) => setConsent(!!data.checked)} />
       <NoticeBar notice={notice} onClose={() => setNotice(null)} noticeRef={noticeRef} />
-      <div className="admin-actions">
+      <div className={actions}>
         <Button appearance="primary" disabledFocusable={busy} onClick={() => void send()}>
           {busy ? "Uploading…" : "Upload photo"}
         </Button>

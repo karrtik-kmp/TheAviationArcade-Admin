@@ -11,7 +11,7 @@ import {
   photoPartners,
   type IdentifierItem,
 } from "@/lib/identifier-desk";
-import { pageHeader } from "@/components/layout";
+import { pageHeader, toolbar, actions } from "@/components/layout";
 
 export type IdentifierChange =
   | { kind: "edit"; rank: RankId }
@@ -115,7 +115,7 @@ export function IdentifierDesk({
         </section>
       ) : (
         <>
-          <div className="admin-toolbar content-toolbar">
+          <div className={`${toolbar} content-toolbar`}>
             <select aria-label="Filter questions" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
               <option value="all">All questions</option>
               <option value="no-photo">No photo linked</option>
@@ -228,7 +228,7 @@ export function IdentifierDesk({
                     <p className="field-hint">Answers come from Josh&apos;s sheet. Fix them there and re-import.</p>
                   </div>
                 </fieldset>
-                <div className="admin-actions editor-actions">
+                <div className={`${actions} editor-actions`}>
                   <Button
                     appearance="primary"
                     disabled={busy || !dirty}
@@ -276,7 +276,7 @@ export function IdentifierDesk({
                   </label>
                   {photo && <LinkedPhoto mediaId={photo} sessionKey={sessionKey} onBlocked={onBlocked} use="players" />}
                 </div>
-                <div className="admin-actions editor-actions">
+                <div className={`${actions} editor-actions`}>
                   <Button disabled={busy || photo === open.mediaId} onClick={() => void send({ kind: "media", mediaId: photo })}>
                     {photo ? (open.mediaId ? "Change the linked photo" : "Link this photo") : "Unlink the photo"}
                   </Button>
@@ -288,7 +288,7 @@ export function IdentifierDesk({
                 </div>
 
                 <h3 className="military-legend">Status</h3>
-                <div className="admin-actions editor-actions">
+                <div className={`${actions} editor-actions`}>
                   {retired ? (
                     <Button disabled={busy} onClick={() => void send({ kind: "restore" })}>
                       Restore question

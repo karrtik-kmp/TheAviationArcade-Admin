@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import { forumLimits, forumParagraphs, forumReasonProblem, forumReasonWarning, nfcLength } from "@/lib/forum-desk";
 import { forumBlocked, forumFailureText, listOf, type ForumCall } from "@/lib/forum-source";
 import type { Reply } from "@/lib/store-view";
+import { actions } from "@/components/layout";
 
 /** What every tab gets: the one call, the workspace's account fence, and a way to refresh the tab counts. */
 export type ForumCtx = { call: ForumCall; onBlocked: (status: number) => void; refreshSummary: () => void };
@@ -158,7 +159,7 @@ export function ListFooter({ list, empty }: { list: PagedView; empty: string }) 
         </div>
       )}
       {list.more && list.state === "ready" && (
-        <div className="admin-actions">
+        <div className={actions}>
           <Button appearance="secondary" onClick={list.loadMore}>
             Show more
           </Button>

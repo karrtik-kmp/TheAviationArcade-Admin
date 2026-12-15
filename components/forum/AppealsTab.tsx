@@ -6,6 +6,7 @@ import { ActionDialog, Badge, ListFooter, Plain, perform, stamp, useNotice, useP
 import { forumAppealStatuses, forumQuery } from "@/lib/forum-desk";
 import { forumApi } from "@/lib/forum-source";
 import type { ForumAppeal } from "@/lib/request/forum";
+import { actions } from "@/components/layout";
 
 /** What an appeal is about: the sanction, or the removed comment with the reason the member was given. */
 export function AppealTarget({ appeal }: { appeal: ForumAppeal }) {
@@ -37,7 +38,7 @@ export function AppealCard({ appeal, onDecide }: { appeal: ForumAppeal; onDecide
         </p>
       )}
       {onDecide && appeal.status === "open" && (
-        <div className="admin-actions">
+        <div className={actions}>
           <Button appearance="primary" onClick={() => onDecide("accept")}>
             Accept
           </Button>

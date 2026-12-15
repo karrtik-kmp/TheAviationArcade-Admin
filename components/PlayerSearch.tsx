@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import type { AdminPlayerPage, AdminPlayerRow } from "@/lib/request/players";
 import { blockStatusOf } from "@/lib/store-form";
 import { readFailureText, whenLabel, type Reply } from "@/lib/store-view";
+import { actions } from "@/components/layout";
 
 /**
  * Find a player by Callsign prefix or player id (Backend API 0.47.0). Searches as you type after a pause, only from 3
@@ -112,7 +113,7 @@ export function PlayerSearch({
             </span>
           )}
         </div>
-        <div className="admin-actions">
+        <div className={actions}>
           <Button type="submit" appearance="secondary" disabled={busy}>
             Search
           </Button>
@@ -134,7 +135,7 @@ export function PlayerSearch({
         </ul>
       )}
       {cursor && (
-        <div className="admin-actions">
+        <div className={actions}>
           <Button appearance="secondary" disabled={busy} onClick={() => void run(searched.current, cursor)}>
             Show more
           </Button>
