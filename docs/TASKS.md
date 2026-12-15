@@ -937,7 +937,8 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
 
 These come from Kmphitech's proposal, numbered in the root SRS. **Blocked** means waiting on the open issue named, so
 don't build it. **Backlog** has no order yet. The status after each ID was checked against this repo's code on `main` at
-`11a7fcf`, not copied from the SRS.
+`11a7fcf`, not copied from the SRS. **Refreshed 2026-12-15 (T54)** against `../docs/SRS.md` (rows of 12-15) and this
+repo's code at `5db2675`; `lib/srs-areas.ts` carries the same statuses.
 
 **Scope final (2026-12-01).** The user decided every remaining open issue
 (`../docs/briefs/scope-final-2026-12-01.md`, "Shared" and "Admin"; root `PROJECT_STATE.md` §3, 12-01 rows). No item
@@ -1005,27 +1006,28 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [x] AD-POD-01 Upload aircraft images. Built 2026-12-11 (T48a, `docs/POTD_UPLOAD_PLAN.md`): a staff-only "Upload a
       photo" panel in the Media section (`MediaDesk` `staffUpload`), JPEG/PNG to `POST /api/media` with rights v1 and the
       consent, then reviewed and published in Submissions like a photographer's photo. Not yet walked on `dev.admin.`.
-- [ ] AD-POD-03 Manage photographer details. Partial. The PotD entry holds the photographer and Instagram text that staff
+- [x] AD-POD-03 Manage photographer details. Built per OI-26 (credit text only). The PotD entry holds the photographer and Instagram text that staff
       type. The photo's private submission details can only be removed by an admin (0.29.0); only the photographer can
       set them. **Ruled 12-01 (B8, OI-26):** staff edit only the entry's credit text; see the scope-final list above.
-- [ ] AD-POD-04 Manage photographer social media links. Partial: one Instagram handle only. Other networks need a
-      Backend schema change.
-- [ ] AD-POD-05 Manage aircraft information. Partial: the PotD entry has a single `aircraft` text field. Separate make,
-      model and variant (MG-POD-04) need Backend fields first.
-- [ ] AD-POD-06 Preview a scheduled entry. Backlog: the PotD desk shows no preview of the entry. Only the Media desk
-      previews the photo.
+- [ ] AD-POD-04 Manage photographer social media links. Partial: one Instagram handle only. Which other networks is
+      Josh's call; then a Backend schema change.
+- [x] AD-POD-05 Manage aircraft information. Built (T48b, API 0.58.0): make, model and variant follow the photographer
+      or take staff text on the entry. Not walked on dev.
+- [x] AD-POD-06 Preview a scheduled entry. Built (SRS wave 12-08): an approximate preview of the saved entry, public
+      fields only.
 - [ ] AD-POD-07 Publish and unpublish entries. Partial: the PotD statuses are draft, scheduled, published and archived. Walk
       unpublish (published → archived) against the real Backend.
-- [ ] AD-POD-08 *Optional:* reorder the recent gallery. Backlog; needs a Backend order field.
+- [x] AD-POD-08 *Optional:* reorder the recent gallery. Built (T48b, API 0.58.0): gallery order on the entry. Not
+      walked on dev.
 - [ ] MG-POD-12 / MG-ADS-05 A sponsor on the Plane of the Day. Backlog. No sponsors are supplied; needs a Backend
       sponsor model.
 
 ### §4.2 Gallery (AD-GAL)
 
-- [ ] AD-GAL-01 Manage archived images. Backlog. **Ruled 12-01 (B9, OI-27):** the archive is PotD entries past their
-      date, not withdrawn photos.
-- [ ] AD-GAL-02 Set gallery order. Backlog; needs Backend support (with AD-POD-08).
-- [ ] AD-GAL-03 Mark featured images. Backlog: the Admin has no "featured" flag (the website's one was D1-era).
+- [x] AD-GAL-01 Manage archived images. Built: the PotD desk's Archive filter. **Ruled 12-01 (B9, OI-27):** the
+      archive is PotD entries past their date, not withdrawn photos.
+- [x] AD-GAL-02 Set gallery order. Built with AD-POD-08 (T48b). Not walked on dev.
+- [x] AD-GAL-03 Mark featured images. Built (T48b): a featured flag on the PotD entry. Not walked on dev.
 
 ### §4.3 Photographer submissions (AD-SUB)
 
@@ -1048,14 +1050,16 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     (brief `../docs/briefs/client-answers-2026-11-25.md` §2.1 finding 1). The Backend session has been asked to hide
     it until a real B-1B photo arrives; the C-17 row is re-pointed only after Josh confirms. The Admin follows the
     Backend; no local fix.
-- [ ] AD-CNT-02 Airport database. Backlog; no client data supplied (rule 5).
-- [ ] AD-CNT-03 Aircraft database. Backlog; waits for Josh's attribute grid.
+- [ ] AD-CNT-02 Airport database. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
+- [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
+      waits on Josh.
 - [ ] AD-CNT-04 Call sign database. Backlog; no client data.
-- [ ] AD-CNT-05 Tail identifier database. Backlog; no client data.
-- [ ] AD-CNT-06 Runway layouts. Backlog; no client data.
-- [ ] AD-CNT-07 Code Search data. Backlog; waits for the Backend import.
-- [ ] AD-CNT-08 Import and export client sheets. Partial in the Admin: Military releases can be uploaded, made live and
-      restored. The xlsx import itself (rules Q1–Q9) runs in the Backend; the Admin has no xlsx import or export screen.
+- [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
+- [ ] AD-CNT-06 Runway layouts. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
+- [x] AD-CNT-07 Code Search data. Built (by ruling): import and export in Content sheets; no per-board editing, because
+      answers are client content (OI-10).
+- [x] AD-CNT-08 Import and export client sheets. Built: the Content sheets desk (12-08) imports (dry run, confirm, apply)
+      and exports the importable modules; Military is dry-run only on `dev.admin.` (ruling 12-02).
 
 ### §4.5 Progression (AD-PRG): read-only at launch (B3, OI-09 ruled 12-01)
 
@@ -1065,22 +1069,24 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 
 ### §4.6 First Class Pass (AD-FCP)
 
-- [ ] AD-FCP-01 Subscription benefits. Backlog.
+- [ ] AD-FCP-01 Subscription benefits. Backlog; waits on Josh (prices and benefits).
 - [ ] AD-FCP-02 Premium downloadable content. Backlog. **OI-17 decided by the client (2026-11-25, CQ-6; brief
       `../docs/briefs/client-answers-2026-11-25.md` §1, §1.2):** the downloads are Josh's own photos only, no
       photographer-submitted photos. They are wallpapers in desktop and phone sizes, downloaded as a collection per
       aircraft type (his examples: 737, 747, A320). So the desk manages **collections, not single photos**: one
       collection per aircraft type, each holding Josh's photos in both sizes. Needs Backend tables (SH-11). Which types
       and the photos and sizes wait on Josh Q6; none supplied yet.
-- [ ] AD-FCP-03 Exclusive member content. Backlog.
+- [ ] AD-FCP-03 Exclusive member content. Backlog; waits on Josh.
 - [ ] AD-FCP-04 Partner discount offers. Backlog; stays "coming soon" until a partner offers one (waits on Josh Q19).
 - [ ] AD-FCP-05 In-app premium benefits. Read-only with the economy view (B3); the +50% multiplier and the ad rules
       (OI-11, settled) stay in code.
-- [ ] AD-FCP-06 *Future-ready:* membership tiers. Backlog.
+- [ ] AD-FCP-06 *Future-ready:* membership tiers. Backlog; waits on Josh.
 
 ### §4.7 Marketplace (AD-MKT): in scope, affiliate links out (OI-02 decided 2026-11-26)
 
 - [ ] AD-MKT-01 … AD-MKT-07 (categories, products, rich text, images, affiliate links, featured, publish).
+  - **Status 2026-12-15 (T54):** 01, 02, 04, 05, 06, 07 built (01/02/05 by T52 under ruling M7, API 0.60.0; not walked
+    on dev); 03 backlog (text stays the client's, M5 still stands for it).
   - **Marketplace desk built 2026-12-05 (Backend API 0.38.0, local only).** `components/MarketplaceDesk.tsx`,
     `lib/request/marketplace{,-routes}.ts`: import Josh's Bookshop sheet (dry run, then apply with its `planHash`; a
     `plan_changed` 409 drops the report), category filter with published/total counts, paged product list, publish /
@@ -1121,13 +1127,14 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 
 ### §4.8 Users (AD-USR)
 
-- [ ] AD-USR-01 Find and view players. Partial: the Store desk's player view and the Users desk (roles only).
-- [ ] AD-USR-02 Manage a player's rank. Backlog. **Ruled 12-01 (B5, OI-25):** a grant with a required reason, audited,
-      never an edit in place.
-- [ ] AD-USR-03 Monitor achievements. Backlog; needs a Backend read.
-- [ ] AD-USR-04 Statistics dashboard. Backlog; the metrics are still not specified (B12 set only website targets).
-- [ ] AD-USR-05 First Class Pass memberships. Partial: entitlements are read-only in the Store player view. Manual grants
-      are grants with a reason and an end date (B5, OI-25 ruled 12-01).
+- [x] AD-USR-01 Find and view players. Built: player search by Callsign prefix and a player view in the Store desk (API
+      0.47.0); the Users desk for roles. No email search (ruling).
+- [x] AD-USR-02 Manage a player's rank. Built: a grant with a required reason, audited, never an edit in place (B5,
+      OI-25; API 0.43.0).
+- [x] AD-USR-03 Monitor achievements. Built: a player's awards in the Store player view (API 0.47.0).
+- [ ] AD-USR-04 Statistics dashboard. Backlog; the metrics are still not specified (OI-22; B12 set only website targets).
+- [x] AD-USR-05 First Class Pass memberships. Built: entitlements in the Store player view and a Pass grant with a reason
+      and an end date (B5, OI-25; API 0.43.0).
 - [x] AD-USR-06 Grant and revoke staff and photographer roles: the Users desk and role requests (with
       `ROLES_SOURCE=backend`).
 
