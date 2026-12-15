@@ -2,6 +2,7 @@
 
 import { ClockCounterClockwise } from "@phosphor-icons/react";
 import { actionText, actorKind, eventWaivers, type AuditEvent } from "@/lib/audit-desk";
+import { pageHeader } from "@/components/layout";
 
 const actorLabel = {
   account: "Account",
@@ -25,7 +26,7 @@ function eventTime(value: string) {
 export function ActivityDesk({ events }: { events: AuditEvent[] }) {
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">AUDIT LOG</p>
           <h1>Activity</h1>

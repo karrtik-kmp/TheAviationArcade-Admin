@@ -8,6 +8,7 @@ import { ranks } from "@/lib/catalog";
 import { sitePath } from "@/lib/paths";
 import type { EconomySettings } from "@/lib/request/economy";
 import { blockStatusOf, waitText } from "@/lib/store-form";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Economy desk (AD-PRG-01…05, AD-FCP-05, openapi 0.42.0), staff only and read only (OI-09): the numbers come from the game
@@ -98,15 +99,15 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
 
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME ECONOMY</p>
           <h1>Progression</h1>
         </div>
       </div>
-      <div className="admin-heading store-view-heading">
+      <div className={`${pageHeader} store-view-heading`}>
         <p>The economy numbers the game awards by. They come from the game backend&apos;s code and are not editable here.</p>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button
             icon={<ArrowClockwise />}
             disabled={load === "loading"}

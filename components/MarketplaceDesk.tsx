@@ -10,6 +10,7 @@ import { sitePath } from "@/lib/paths";
 import type { MarketplaceCategories, MarketplaceImportReport, MarketplaceProduct } from "@/lib/request/marketplace";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import { whenLabel as when, type Reply } from "@/lib/store-view";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Marketplace desk (AD-MKT, openapi 0.38.0), staff only. Products come from the client's Bookshop sheet: a dry run shows
@@ -214,18 +215,18 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
 
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
           <h1>Marketplace</h1>
         </div>
       </div>
-      <div className="admin-heading store-view-heading">
+      <div className={`${pageHeader} store-view-heading`}>
         <p>
           Affiliate products the website lists, from the client&apos;s Bookshop sheet. Titles, authors, links and descriptions
           change only by importing the sheet again. New products start unpublished. The website sells nothing here.
         </p>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={busy || load === "loading"} onClick={() => void refresh()}>
             Reload
           </Button>
@@ -355,7 +356,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
                 </ul>
               </details>
             )}
-            <div className="admin-heading-actions">
+            <div className={headerActions}>
               <Button appearance="primary" disabled={busy || toApply === 0} onClick={() => void runImport(true)}>
                 {busy ? "Applying…" : toApply === 0 ? "Nothing to apply" : `Apply ${toApply} ${toApply === 1 ? "change" : "changes"}`}
               </Button>
@@ -523,7 +524,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
           </div>
         )}
         {pages > 1 && (
-          <div className="admin-heading-actions marketplace-pages">
+          <div className={`${headerActions} marketplace-pages`}>
             <Button disabled={busy || load === "loading" || page <= 1} onClick={() => {
                 setLoad("loading");
                 setPage(page - 1);
@@ -584,7 +585,7 @@ function ProductDetails({
           A sheet re-import overwrites it; the import&apos;s dry run lists it first.
         </p>
       )}
-      <div className="admin-heading-actions">
+      <div className={headerActions}>
         <Button disabled={busy || !product.isbn || !url || url.length > 2048 || url === product.affiliateUrl} onClick={() => onLink(url)}>
           Save link
         </Button>
@@ -612,7 +613,7 @@ function ProductDetails({
         ))}
       </select>
       {photos.error && <p className="marketplace-warning">{photos.error}</p>}
-      <div className="admin-heading-actions">
+      <div className={headerActions}>
         <Button disabled={busy || !choice || choice === product.imageMediaId} onClick={() => onImage(choice, `${product.title} uses ${choice}.`)}>
           Use this photo
         </Button>
@@ -657,7 +658,7 @@ function AddCategory({ categories, busy, send }: { categories: Category[]; busy:
         </Select>
       </Field>
       {confirming ? (
-        <div className="admin-heading-actions" role="group" aria-label="Confirm the new category">
+        <div className={headerActions} role="group" aria-label="Confirm the new category">
           <span>
             Create {parent ? "a subcategory" : "a category"} with the permanent slug <b>{slug}</b>?
           </span>

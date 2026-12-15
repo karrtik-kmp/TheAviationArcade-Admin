@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { accountHeaders } from "@/lib/account";
 import { sitePath } from "@/lib/paths";
 import type { AdminRoleRow, RoleAction, RoleState } from "@/lib/request/roles";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Users and roles, as the game backend records them (openapi 0.15.0; 0.32.0: a verified account turns photo
@@ -276,13 +277,13 @@ export function UsersDesk({
   const view = views.find((v) => v.state === state)!;
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">ACCOUNTS</p>
           <h1>Users and roles</h1>
           <p>Who holds which role, as the game backend records it. Remove or block roles here; photographers turn photo submission on themselves.</p>
         </div>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={load === "loading" || busy} onClick={() => void reload()}>
             Reload
           </Button>

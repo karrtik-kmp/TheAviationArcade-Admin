@@ -77,17 +77,8 @@
   align-items: center;
   gap: 10px;
 }
-.admin-content {
-  padding: 32px;
-  max-width: 1500px;
-  margin: auto;
-}
-.admin-heading {
-  display: flex;
-  gap: 20px;
-  justify-content: space-between;
-  margin-bottom: 28px;
-}
+/* .admin-content, .admin-heading and .admin-heading-actions get their layout from
+   components/layout.ts (Tailwind); only typography stays here. */
 .admin-heading h1 {
   font-size: 44px;
 }
@@ -319,9 +310,6 @@
   .admin-sidebar {
     padding: 24px 14px;
   }
-  .admin-content {
-    padding: 24px;
-  }
 }
 @media (max-width: 900px) {
   .admin-sidebar .brand {
@@ -371,10 +359,6 @@
   .admin-topbar {
     height: 56px;
     font-size: 11px;
-  }
-  .admin-heading {
-    flex-direction: column;
-    gap: 16px;
   }
   .admin-heading h1 {
     font-size: 39px;
@@ -524,21 +508,6 @@
   white-space: nowrap;
   color: var(--muted, #68757b);
   font-size: 11px;
-}
-.admin-content {
-  width: 100%;
-}
-.admin-heading {
-  align-items: flex-end;
-}
-.admin-heading > div:first-child {
-  min-width: 0;
-}
-.admin-heading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 9px;
 }
 .admin-heading .eyebrow {
   margin: 0 0 8px;
@@ -1425,15 +1394,6 @@
   }
   .admin-identity > span:last-child {
     display: none;
-  }
-  .admin-content {
-    padding: 20px 14px;
-  }
-  .admin-heading {
-    align-items: stretch;
-  }
-  .admin-heading-actions {
-    justify-content: flex-start;
   }
   .admin-heading-actions .fui-Button {
     flex: 1 1 145px;
@@ -2664,17 +2624,8 @@
   font-size: 11px;
 }
 
-.admin-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  max-width: 1440px;
-  padding: 32px 40px 56px;
-}
+/* Sections are spaced by the page grid's gap; this cancels the bottom margins some of them still carry. */
 .admin-content > * {
-  margin-bottom: 0;
-}
-.admin-heading {
   margin-bottom: 0;
 }
 .admin-heading h1 {
@@ -3016,9 +2967,6 @@
   .admin-layout {
     grid-template-columns: 232px minmax(0, 1fr);
   }
-  .admin-content {
-    padding: 24px 28px 48px;
-  }
   .srs-page {
     grid-template-columns: 1fr;
   }
@@ -3089,10 +3037,6 @@
   .admin-topbar .admin-breadcrumb,
   .admin-topbar-icon {
     display: none;
-  }
-  .admin-content {
-    padding: 20px 16px 40px;
-    gap: 20px;
   }
   .srs-requirements li {
     grid-template-columns: minmax(0, 1fr) auto;

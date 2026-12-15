@@ -89,6 +89,7 @@ import {
   type SourceStates,
   type WorkspaceSource,
 } from "@/lib/workspace-load";
+import { pageContainer, pageHeader, headerActions } from "@/components/layout";
 
 const readSidebarCollapsed = () => localStorage.getItem("admin-sidebar") === "collapsed";
 function subscribeSidebar(onChange: () => void) {
@@ -967,7 +968,7 @@ export function AdminApp({
                 <AccountControl />
               </div>
             </header>
-            <div className="admin-content">
+            <div className={pageContainer}>
               {notice && (
                 <div
                   className={`admin-message ${notice.kind}`}
@@ -1207,7 +1208,7 @@ function Overview({
   };
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">{readOnly ? "DEMO PREVIEW · VIEW ONLY" : "EDITORIAL OPERATIONS"}</p>
           <h1>{readOnly ? "Sample editorial drafts" : "Photos, game content and the website"}</h1>
@@ -1218,7 +1219,7 @@ function Overview({
           </p>
         </div>
         {reviews && (
-          <div className="admin-heading-actions">
+          <div className={headerActions}>
             <Button appearance="primary" onClick={() => onNavigate("Submissions")} icon={<ClipboardText size={17} />}>
               Review photos
             </Button>
@@ -1438,7 +1439,7 @@ function ContentWorkspace({
   };
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">PROTOTYPE CONTENT</p>
           <h1>{title}</h1>

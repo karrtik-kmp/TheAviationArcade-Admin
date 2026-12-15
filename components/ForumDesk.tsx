@@ -10,6 +10,7 @@ import { TopicsTab } from "@/components/forum/TopicsTab";
 import type { ForumCtx } from "@/components/forum/shared";
 import { createForumCall, forumApi, forumBlocked } from "@/lib/forum-source";
 import type { ForumSummary } from "@/lib/request/forum";
+import { pageHeader } from "@/components/layout";
 
 /**
  * The Forum desk (AD-COM-01, API 0.53.0), admins only. The Backend holds the rules; this desk shows what members wrote as
@@ -68,7 +69,7 @@ export function ForumDesk({ sessionKey, onBlocked }: { sessionKey: string; onBlo
 
   return (
     <div className="forum-desk">
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
           <h1>Forum</h1>

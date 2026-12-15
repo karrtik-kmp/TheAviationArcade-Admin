@@ -44,6 +44,7 @@ import {
   type Section,
   type SrsArea,
 } from "@/lib/srs-areas";
+import { pageHeader } from "@/components/layout";
 
 export const sectionIcons: Record<Section, Icon> = {
   Overview: SquaresFour,
@@ -187,7 +188,7 @@ export function PlannedArea({
   const desks = area.desks.filter(canOpen);
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">SRS {area.ref} · NOT BUILT YET</p>
           <h1>{section}</h1>

@@ -39,6 +39,7 @@ import {
   type PrepStage,
 } from "@/lib/military-prep";
 import { LinkedPhoto, usePublishedPhotos } from "@/components/PhotoLink";
+import { pageHeader } from "@/components/layout";
 
 const badge: Record<PrepStage, string> = {
   missing_photo: "",
@@ -143,7 +144,7 @@ export function MilitaryWorkspace({
 
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">LAUNCH PREPARATION</p>
           <h1>Military readiness</h1>

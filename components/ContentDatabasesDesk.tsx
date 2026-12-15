@@ -10,6 +10,7 @@ import type { AirportList, RunwayItemList } from "@/lib/request/airports";
 import { srsAreas } from "@/lib/srs-areas";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
+import { pageHeader } from "@/components/layout";
 
 /**
  * Content databases desk (AD-CNT-02, AD-CNT-06; openapi 0.61.0 planned, API 0.62.0), staff only and read only. The airport
@@ -232,7 +233,7 @@ export function ContentDatabasesDesk({ sessionKey, onBlocked }: { sessionKey: st
   const waiting = area ? { ...area, requirements: area.requirements.filter((r) => r.status !== "built") } : null;
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Content databases</h1>

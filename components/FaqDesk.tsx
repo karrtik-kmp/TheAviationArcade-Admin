@@ -37,6 +37,7 @@ import {
   type FaqState,
 } from "@/lib/faq-desk";
 import { canStartFromManual, convertFlightManual, type ManualPlan } from "@/lib/faq-manual";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * The FAQ desk (website docs/briefs/faq-cms-plan.md, "Admin"): staff edit a draft of categories and questions, one
@@ -837,7 +838,7 @@ export function FaqDesk({
 
   return (
     <div ref={rootRef}>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
           <h1 ref={headingRef} tabIndex={-1} data-focus="heading">
@@ -845,7 +846,7 @@ export function FaqDesk({
           </h1>
           <p>Questions and answers on the website&apos;s FAQ page. Edit the draft, check the preview, then publish.</p>
         </div>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button
             icon={<ArrowClockwise />}
             disabled={locked}

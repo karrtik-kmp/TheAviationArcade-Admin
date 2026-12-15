@@ -47,6 +47,7 @@ import {
 } from "@/lib/media-form";
 import { sitePath } from "@/lib/paths";
 import type { MediaDetail, MediaItem, MediaLicence, MediaList, MediaVersion } from "@/lib/request/media";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * The admin Media section (MEDIA_PLAN.md, M3): every photo the backend holds, with its licence,
@@ -1423,13 +1424,13 @@ export function MediaDesk({
 
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={load === "loading" || busy} onClick={() => void reload()}>
             Reload
           </Button>

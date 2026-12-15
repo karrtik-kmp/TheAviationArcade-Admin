@@ -24,6 +24,7 @@ import {
 } from "@/lib/request/documents";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Game documents desk (openapi 0.40.0), staff only: the drafts of Field Awards, Clipper Cards and Aircraft Tags. Staff read the
@@ -246,19 +247,19 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
 
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Game documents</h1>
         </div>
       </div>
-      <div className="admin-heading store-view-heading">
+      <div className={`${pageHeader} store-view-heading`}>
         <p>
           The game documents players are served: Field Awards, Clipper Cards and Aircraft Tags. Review the pending changes, then
           publish or discard them. Nothing reaches players until you publish. Field Award targets are the client&apos;s and are
           never typed here.
         </p>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={busy || load === "loading"} onClick={refresh}>
             Reload
           </Button>
@@ -375,7 +376,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
               </ul>
             </div>
           )}
-          <div className="admin-heading-actions">
+          <div className={headerActions}>
             <Button appearance="primary" disabled={!canAct || rulingBlocks} onClick={(e) => openAsk("publish", e)}>
               Publish
             </Button>
@@ -458,7 +459,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
                 );
               })()}
               {plan && (
-                <div className="admin-heading-actions">
+                <div className={headerActions}>
                   <Button
                     appearance="primary"
                     disabled={busy || !plan.requiresConfirm}

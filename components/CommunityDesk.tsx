@@ -34,6 +34,7 @@ import {
   type CommunityState,
 } from "@/lib/community-desk";
 import { faqHostKind, movedText, normaliseFaqText, type FaqHost, type FaqResult } from "@/lib/faq-desk";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * The Aviation Community desk: staff keep the website's directory of partner sites as a draft of entries, one operation
@@ -561,7 +562,7 @@ export function CommunityDesk({
 
   return (
     <div ref={rootRef}>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
           <h1 ref={headingRef} tabIndex={-1} data-focus="heading">
@@ -569,7 +570,7 @@ export function CommunityDesk({
           </h1>
           <p>The directory of partner sites on the website. Edit the draft, then publish.</p>
         </div>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={locked} onClick={() => void reload()}>
             Reload
           </Button>

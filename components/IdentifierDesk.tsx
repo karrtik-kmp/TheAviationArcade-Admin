@@ -11,6 +11,7 @@ import {
   photoPartners,
   type IdentifierItem,
 } from "@/lib/identifier-desk";
+import { pageHeader } from "@/components/layout";
 
 export type IdentifierChange =
   | { kind: "edit"; rank: RankId }
@@ -92,7 +93,7 @@ export function IdentifierDesk({
 
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Aircraft Identifier</h1>

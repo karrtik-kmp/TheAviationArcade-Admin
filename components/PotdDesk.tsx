@@ -27,6 +27,7 @@ import {
   type PotdItem,
   type PotdStatus,
 } from "@/lib/potd-desk";
+import { pageHeader } from "@/components/layout";
 
 const statuses = Object.keys(potdStatusLabel) as PotdStatus[];
 const statusClass: Record<PotdStatus, string> = {
@@ -188,7 +189,7 @@ export function PotdDesk({
 
   return (
     <>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">DAILY EXPERIENCE</p>
           <h1>Plane of the Day</h1>

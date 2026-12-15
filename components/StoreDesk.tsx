@@ -36,6 +36,7 @@ import {
 import { whenLabel as when, type Reply } from "@/lib/store-view";
 import { StorePlayer } from "@/components/StorePlayer";
 import { StorePurchases } from "@/components/StorePurchases";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Store desk (openapi 0.22.0), staff only, three views. Products: the catalog the game app can offer,
@@ -533,12 +534,12 @@ function ProductsView({
 
   return (
     <div ref={rootRef}>
-      <div className="admin-heading store-view-heading">
+      <div className={`${pageHeader} store-view-heading`}>
         <p>
           Products the game app can offer, as the game backend records them. Prices are set in App Store Connect and
           Google Play, not here; this website sells nothing.
         </p>
-        <div className="admin-heading-actions">
+        <div className={headerActions}>
           <Button data-opener="new" icon={<Plus />} disabled={locked || load === "loading"} onClick={openCreate}>
             New product
           </Button>
@@ -752,7 +753,7 @@ function StoreShell({
 
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">MONETIZATION</p>
           <h1>Store</h1>

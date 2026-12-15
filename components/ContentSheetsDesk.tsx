@@ -10,6 +10,7 @@ import { contentSheetModules, type ContentSheetModule } from "@/lib/content-shee
 import type { ImportDryRun, ImportDryRunReplay, ImportIssue } from "@/lib/request/content-sheet";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
+import { pageHeader, headerActions } from "@/components/layout";
 
 /**
  * Content sheets desk (AD-CNT-08, AD-CNT-07, openapi 0.40.0), staff only. The client's content spreadsheet for one module is
@@ -246,13 +247,13 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
 
   return (
     <div>
-      <div className="admin-heading">
+      <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Content sheets</h1>
         </div>
       </div>
-      <div className="admin-heading store-view-heading">
+      <div className={`${pageHeader} store-view-heading`}>
         <p>
           The client&apos;s content spreadsheets for the games that take one. Check a sheet first: nothing is written until you
           apply the check you reviewed. The export gives the stored items as a sheet to edit and import again.
@@ -391,7 +392,7 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
               </details>
             )}
             {devLocked && <p className="marketplace-warning">{militaryNote}</p>}
-            <div className="admin-heading-actions">
+            <div className={headerActions}>
               {plan && (
                 <Button
                   ref={applyRef}
