@@ -219,13 +219,11 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
         <div>
           <p className="eyebrow">WEBSITE</p>
           <h1>Marketplace</h1>
+          <p>
+            Affiliate products the website lists, from the client&apos;s Bookshop sheet. Titles, authors, links and descriptions
+            change only by importing the sheet again. New products start unpublished. The website sells nothing here.
+          </p>
         </div>
-      </div>
-      <div className={`${pageHeader} store-view-heading`}>
-        <p>
-          Affiliate products the website lists, from the client&apos;s Bookshop sheet. Titles, authors, links and descriptions
-          change only by importing the sheet again. New products start unpublished. The website sells nothing here.
-        </p>
         <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={busy || load === "loading"} onClick={() => void refresh()}>
             Reload

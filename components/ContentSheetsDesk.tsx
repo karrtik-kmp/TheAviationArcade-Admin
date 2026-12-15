@@ -251,13 +251,11 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Content sheets</h1>
+          <p>
+            The client&apos;s content spreadsheets for the games that take one. Check a sheet first: nothing is written until you
+            apply the check you reviewed. The export gives the stored items as a sheet to edit and import again.
+          </p>
         </div>
-      </div>
-      <div className={`${pageHeader} store-view-heading`}>
-        <p>
-          The client&apos;s content spreadsheets for the games that take one. Check a sheet first: nothing is written until you
-          apply the check you reviewed. The export gives the stored items as a sheet to edit and import again.
-        </p>
       </div>
 
       {notice && (

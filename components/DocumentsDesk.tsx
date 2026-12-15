@@ -251,14 +251,12 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Game documents</h1>
+          <p>
+            The game documents players are served: Field Awards, Clipper Cards and Aircraft Tags. Review the pending changes, then
+            publish or discard them. Nothing reaches players until you publish. Field Award targets are the client&apos;s and are
+            never typed here.
+          </p>
         </div>
-      </div>
-      <div className={`${pageHeader} store-view-heading`}>
-        <p>
-          The game documents players are served: Field Awards, Clipper Cards and Aircraft Tags. Review the pending changes, then
-          publish or discard them. Nothing reaches players until you publish. Field Award targets are the client&apos;s and are
-          never typed here.
-        </p>
         <div className={headerActions}>
           <Button icon={<ArrowClockwise />} disabled={busy || load === "loading"} onClick={refresh}>
             Reload

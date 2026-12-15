@@ -11,7 +11,7 @@ export const pageContainer =
 export const pageHeader = "admin-heading flex flex-col gap-4 [&>div:first-child]:min-w-0 md:flex-row md:items-end md:justify-between md:gap-6";
 
 /** A cluster of buttons: wraps, left-aligned on phones, right-aligned from 768px. */
-export const headerActions = "admin-heading-actions flex flex-wrap gap-2 md:justify-end";
+export const headerActions = "admin-heading-actions flex flex-wrap gap-2 md:shrink-0 md:justify-end";
 
 /** A row of filters and controls above a list: wraps, 8px gap on phones, 12px from 768px. */
 export const toolbar = "admin-toolbar flex min-w-0 flex-wrap items-center gap-2 md:gap-3";
