@@ -37,7 +37,7 @@ import {
   type FaqState,
 } from "@/lib/faq-desk";
 import { canStartFromManual, convertFlightManual, type ManualPlan } from "@/lib/faq-manual";
-import { actions, formField, headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { actions, deskStack, formField, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * The FAQ desk (website docs/briefs/faq-cms-plan.md, "Admin"): staff edit a draft of categories and questions, one
@@ -573,7 +573,7 @@ export function FaqDesk({
     );
   else if (!state)
     body = (
-      <div className={`${actions} mt-4`}>
+      <div className={actions}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -691,7 +691,7 @@ export function FaqDesk({
           (editing?.kind === "category" && editing.id === null ? (
             <section className="admin-panel faq-desk-category">{renderCategoryEditor()}</section>
           ) : (
-            <div className={`${actions} mt-4`}>
+            <div className={actions}>
               <Button data-focus="add-category" disabled={locked || !canAddCategory(state.draft)} onClick={() => setEditing({ kind: "category", id: null, title: "", seen: null })}>
                 Add a category
               </Button>
@@ -837,7 +837,7 @@ export function FaqDesk({
               : "Load the FAQ from dev into the draft?";
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
@@ -866,7 +866,7 @@ export function FaqDesk({
         </p>
       )}
 
-      <div ref={noticeRef} tabIndex={-1} role={notice?.kind === "error" ? "alert" : "status"}>
+      <div ref={noticeRef} tabIndex={-1} className="empty:absolute" role={notice?.kind === "error" ? "alert" : "status"}>
         {notice && (
           <MessageBar intent={notice.kind}>
             <MessageBarBody>{notice.text}</MessageBarBody>

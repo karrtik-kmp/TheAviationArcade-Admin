@@ -8,7 +8,7 @@ import { ranks } from "@/lib/catalog";
 import { sitePath } from "@/lib/paths";
 import type { EconomySettings } from "@/lib/request/economy";
 import { blockStatusOf, waitText } from "@/lib/store-form";
-import { headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { deskStack, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Economy desk (AD-PRG-01…05, AD-FCP-05, openapi 0.42.0), staff only and read only (OI-09): the numbers come from the game
@@ -98,7 +98,7 @@ export function EconomyDesk({ sessionKey, onBlocked }: { sessionKey: string; onB
   const rankName = (id: string) => ranks.find((r) => r.id === id)?.name ?? id;
 
   return (
-    <div>
+    <div className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME ECONOMY</p>

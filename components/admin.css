@@ -98,7 +98,6 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
-  margin-bottom: 28px;
 }
 .admin-stat {
   padding: 20px;
@@ -1142,7 +1141,6 @@
 }
 .admin-load-error {
   padding: 28px;
-  margin-bottom: 20px;
 }
 .admin-load-error p {
   overflow-wrap: anywhere;
@@ -1371,9 +1369,6 @@
   .admin-heading-actions .fui-Button {
     flex: 1 1 145px;
   }
-  .admin-stats {
-    margin-bottom: 20px;
-  }
   .admin-stat {
     padding: 12px;
   }
@@ -1503,7 +1498,6 @@
 }
 /* Military readiness */
 .military-report {
-  margin-bottom: 20px;
   overflow: hidden;
 }
 .military-report > .admin-panel-header {
@@ -1621,7 +1615,6 @@
 .military-release {
   display: grid;
   gap: 12px;
-  margin-bottom: 18px;
   padding: 16px;
 }
 .military-release > .admin-panel-header {
@@ -1735,7 +1728,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 14px;
 }
 .users-view {
   min-height: 38px;
@@ -1874,7 +1866,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 14px;
 }
 .media-desk-view {
   min-height: 38px;
@@ -2357,7 +2348,6 @@
 
 /* The FAQ desk (website docs/briefs/faq-cms-plan.md). */
 .faq-desk-host {
-  margin: 0 0 16px;
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-left-width: 4px;
@@ -2367,9 +2357,6 @@
 .faq-desk-host-live {
   border-left-color: var(--error);
   font-weight: 600;
-}
-.faq-desk-toolbar {
-  margin: 0 0 16px;
 }
 .faq-desk-muted {
   margin: 0 0 12px;
@@ -2570,6 +2557,10 @@
 .admin-content > * {
   margin-block: 0;
 }
+/* The same for the sections of a desk wrapper (deskStack in components/layout.ts, display: contents). */
+.admin-app .admin-stack > * {
+  margin-block: 0;
+}
 .admin-heading h1 {
   font-size: clamp(34px, 3.4vw, 46px);
   line-height: 1.05;
@@ -2581,9 +2572,6 @@
 .admin-heading p {
   font-size: 15px;
   max-width: 720px;
-}
-.admin-stats {
-  margin-bottom: 0;
 }
 .admin-stat {
   padding: 20px 22px;
@@ -3257,9 +3245,6 @@ div.marketplace-warning p {
 /* A list footer holding only its empty live region (kept in the page for screen readers) takes no space and no gap. */
 .forum-desk .admin-panel > :empty {
   display: none;
-}
-.forum-desk .store-view-intro:empty {
-  margin: 0;
 }
 .forum-desk .admin-panel > div:has(> p:empty:only-child) {
   margin-top: -16px;

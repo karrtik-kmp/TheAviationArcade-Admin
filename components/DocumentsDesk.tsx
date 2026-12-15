@@ -24,7 +24,7 @@ import {
 } from "@/lib/request/documents";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
-import { headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { deskStack, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Game documents desk (openapi 0.40.0), staff only: the drafts of Field Awards, Clipper Cards and Aircraft Tags. Staff read the
@@ -246,7 +246,7 @@ export function DocumentsDesk({ sessionKey, onBlocked }: { sessionKey: string; o
   const canAct = !busy && load === "ready" && !!detail && detail.name === openName;
 
   return (
-    <div>
+    <div className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>

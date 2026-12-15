@@ -36,7 +36,7 @@ import {
 import { whenLabel as when, type Reply } from "@/lib/store-view";
 import { StorePlayer } from "@/components/StorePlayer";
 import { StorePurchases } from "@/components/StorePurchases";
-import { actions, formField, formGrid, headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { actions, deskStack, formField, formGrid, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Store desk (openapi 0.22.0), staff only, three views. Products: the catalog the game app can offer,
@@ -752,7 +752,7 @@ function StoreShell({
   }, []);
 
   return (
-    <div>
+    <div className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">MONETIZATION</p>

@@ -10,7 +10,7 @@ import { sitePath } from "@/lib/paths";
 import type { MarketplaceCategories, MarketplaceImportReport, MarketplaceProduct } from "@/lib/request/marketplace";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import { whenLabel as when, type Reply } from "@/lib/store-view";
-import { headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { deskStack, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Marketplace desk (AD-MKT, openapi 0.38.0), staff only. Products come from the client's Bookshop sheet: a dry run shows
@@ -214,7 +214,7 @@ export function MarketplaceDesk({ sessionKey, onBlocked }: { sessionKey: string;
   const toApply = report ? report.counts.added + report.counts.changed : 0;
 
   return (
-    <div>
+    <div className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>

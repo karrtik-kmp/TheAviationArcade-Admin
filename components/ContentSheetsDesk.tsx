@@ -10,7 +10,7 @@ import { contentSheetModules, type ContentSheetModule } from "@/lib/content-shee
 import type { ImportDryRun, ImportDryRunReplay, ImportIssue } from "@/lib/request/content-sheet";
 import { blockStatusOf, waitText } from "@/lib/store-form";
 import type { Reply } from "@/lib/store-view";
-import { headerActions, pageHeader, panelHeader } from "@/components/layout";
+import { deskStack, headerActions, pageHeader, panelHeader } from "@/components/layout";
 
 /**
  * Content sheets desk (AD-CNT-08, AD-CNT-07, openapi 0.40.0), staff only. The client's content spreadsheet for one module is
@@ -246,7 +246,7 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
   const warnings = result?.kind === "invalid" ? result.issues.filter((i) => i.level === "warning") : (plan?.warnings ?? []);
 
   return (
-    <div>
+    <div className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">GAME CONTENT</p>

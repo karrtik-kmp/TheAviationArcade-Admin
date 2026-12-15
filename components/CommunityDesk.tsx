@@ -34,7 +34,7 @@ import {
   type CommunityState,
 } from "@/lib/community-desk";
 import { faqHostKind, movedText, normaliseFaqText, type FaqHost, type FaqResult } from "@/lib/faq-desk";
-import { actions, formField, headerActions, pageHeader } from "@/components/layout";
+import { actions, deskStack, formField, headerActions, pageHeader } from "@/components/layout";
 
 /**
  * The Aviation Community desk: staff keep the website's directory of partner sites as a draft of entries, one operation
@@ -480,7 +480,7 @@ export function CommunityDesk({
     );
   else if (!state)
     body = (
-      <div className={`${actions} mt-4`}>
+      <div className={actions}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -511,7 +511,7 @@ export function CommunityDesk({
           <p className="faq-desk-muted">Someone else removed this entry. Your typing is kept below; save to add it back, or cancel.</p>
         )}
 
-        <ol className="faq-desk-entries" aria-label="Entries, in the order the website shows them">
+        <ol className="faq-desk-entries empty:hidden" aria-label="Entries, in the order the website shows them">
           {entries.map((entry, n) =>
             form && form.id === entry.id ? (
               <li key={entry.id}>{renderForm()}</li>
@@ -540,7 +540,7 @@ export function CommunityDesk({
         {form && (form.id === null || !entries.some((entry) => entry.id === form.id)) ? (
           renderForm()
         ) : (
-          <div className={`${actions} mt-4`}>
+          <div className={actions}>
             <Button data-focus="new-entry" disabled={locked || !canAddCommunityEntry(state.draft)} onClick={() => { setErrors({ links: [] }); setForm(blank()); }}>
               New entry
             </Button>
@@ -561,7 +561,7 @@ export function CommunityDesk({
           : "Load the Aviation Community from dev into the draft?";
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={deskStack}>
       <div className={pageHeader}>
         <div>
           <p className="eyebrow">WEBSITE</p>
@@ -583,7 +583,7 @@ export function CommunityDesk({
         </p>
       )}
 
-      <div ref={noticeRef} tabIndex={-1} role={notice?.kind === "error" ? "alert" : "status"}>
+      <div ref={noticeRef} tabIndex={-1} className="empty:absolute" role={notice?.kind === "error" ? "alert" : "status"}>
         {notice && (
           <MessageBar intent={notice.kind}>
             <MessageBarBody>{notice.text}</MessageBarBody>

@@ -19,6 +19,9 @@ export const toolbar = "admin-toolbar flex min-w-0 flex-wrap items-center gap-2 
 /** Button row. Spacing above it comes from the parent's gap, or `mt-4` at the call site in a block parent. */
 export const actions = "admin-actions flex flex-wrap items-stretch gap-2 md:items-center";
 /** Two-column form below md collapses to one; a `.full` child spans both (admin.css). */
+/** A desk's own wrapper drops out of layout, so its sections join the page grid and its gap; their vertical
+    margins are cancelled (admin.css). For a plain <div> only: `contents` hides an element's own role. */
+export const deskStack = "admin-stack contents";
 export const formGrid = "form-grid grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2";
 /** One form row: label text, control, hint/error, 8px apart. */
 export const formField = "admin-field grid min-w-0 gap-2";
