@@ -1,5 +1,6 @@
 /**
- * The Content databases desk's two reads on the game backend (AD-CNT-02, AD-CNT-06; openapi 0.61.0 PLANNED, built at 0.62.0):
+ * The Content databases desk's two reads on the game backend (AD-CNT-02, AD-CNT-06): the Runway items (built in API 0.62.0) and
+ * the airport list (still PLANNED in 0.62.0: it waits on the OurAirports download, so no version number can promise it):
  * `GET /v1/admin/airports` and the Runway Identifier items. Read only, admins only. A 404 from the backend means it does not
  * serve them yet (AIRPORTS_NOT_BUILT). Only with `ROLES_SOURCE=backend`: on a mock deployment every route is 404
  * AIRPORTS_UNAVAILABLE and no backend call is made. Relative imports only.
@@ -30,7 +31,7 @@ function gate(ctx: Ctx) {
   if (!ctx.principal.staff) throw new HttpError(403, "This is available to admins only.", codes.FORBIDDEN);
 }
 
-export function airportsFailure(error: unknown, what: string): never {
+export function airportsFailure(error: unknown, notBuilt: string): never {
   if (error instanceof BackendNotConnected) throw notConnected();
   if (error instanceof BackendError) {
     const { status } = error;
@@ -39,7 +40,7 @@ export function airportsFailure(error: unknown, what: string): never {
     if (status === 403)
       throw new HttpError(403, "The game backend refused this. It needs an active admin role and a verified email.", codes.FORBIDDEN);
     if (status === 404)
-      throw new HttpError(404, `This game backend does not offer ${what} yet. It needs API 0.62.0.`, codes.AIRPORTS_NOT_BUILT);
+      throw new HttpError(404, notBuilt, codes.AIRPORTS_NOT_BUILT);
     if (status === 429)
       throw new HttpError(
         429,
@@ -54,14 +55,14 @@ export function airportsFailure(error: unknown, what: string): never {
   throw error;
 }
 
-async function read<T>(ctx: Ctx, schema: ZodType<T, ZodTypeDef, unknown>, path: string, what: string) {
+async function read<T>(ctx: Ctx, schema: ZodType<T, ZodTypeDef, unknown>, path: string, notBuilt: string) {
   gate(ctx);
   noQuery(ctx);
   let answer: unknown;
   try {
     answer = await ctx.backend(ctx.principal.bearer).getJson(path);
   } catch (error) {
-    airportsFailure(error, what);
+    airportsFailure(error, notBuilt);
   }
   const parsed = schema.safeParse(answer);
   if (!parsed.success) throw backendContract(parsed.error);
@@ -73,12 +74,13 @@ export const airportRoutes = [
     method: "GET",
     path: "admin/airports",
     audience: "staff",
-    run: (ctx) => read(ctx, airportListSchema, "/v1/admin/airports", "the airport list"),
+    run: (ctx) => read(ctx, airportListSchema, "/v1/admin/airports", "Airport names aren't available on this game backend yet."),
   }),
   route({
     method: "GET",
     path: "admin/runway/items",
     audience: "staff",
-    run: (ctx) => read(ctx, runwayItemListSchema, `/v1/admin/content/${runwayModule}/items`, "the Runway Identifier content"),
+    run: (ctx) =>
+      read(ctx, runwayItemListSchema, `/v1/admin/content/${runwayModule}/items`, "This game backend does not offer the Runway Identifier content yet. It needs API 0.62.0."),
   }),
 ];

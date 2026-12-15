@@ -55,11 +55,13 @@ test("a planned page reads nothing, so it never waits on or fails with a backend
   for (const section of plannedSections) assert.deepEqual(sectionView(section, failing), { view: "ready", unavailable: [] });
 });
 
-test("Content databases is a desk, not a planned page, and what still waits is the client's", () => {
+test("Content databases is a desk, not a planned page, and what still waits is listed", () => {
   assert.ok(!isPlanned("Content databases"));
   const area = srsAreas.find((a) => a.id === "content");
   assert.ok(area.desks.includes("Content databases"));
   assert.ok(!area.planned);
-  assert.deepEqual(area.requirements.filter((r) => r.status !== "built").map((r) => r.id), ["AD-CNT-03", "AD-CNT-05"]);
-  for (const id of ["AD-CNT-02", "AD-CNT-06"]) assert.equal(area.requirements.find((r) => r.id === id).status, "built");
+  // AD-CNT-02 waits on the backend's airport read (still planned in 0.62.0); Runway is built against 0.62.0.
+  assert.deepEqual(area.requirements.filter((r) => r.status !== "built").map((r) => r.id), ["AD-CNT-02", "AD-CNT-03", "AD-CNT-05"]);
+  assert.equal(area.requirements.find((r) => r.id === "AD-CNT-02").status, "partial");
+  assert.equal(area.requirements.find((r) => r.id === "AD-CNT-06").status, "built");
 });

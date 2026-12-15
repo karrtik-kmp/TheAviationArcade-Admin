@@ -104,11 +104,11 @@ test("the desk's modules are exactly the contract's importable ones, matching in
   const { readFileSync } = await import("node:fs");
   const { contentSheetModules } = await import("../lib/content-sheet-desk.ts");
   const yaml = readFileSync(new URL("../contracts/openapi.yaml", import.meta.url), "utf8");
-  const served = /Only modules with an import mapping are served \(today ([^;)]*)(?:; planned, T56: also ([^;)]*?)(?:, see[^)]*)?)?\)/.exec(yaml);
+  // API 0.62.0 built Runway, so the "today" list holds all seven (the text may end with ", see `importContent`").
+  const served = /Only modules with an import mapping are served \(today ([^)]*)\)/.exec(yaml);
   assert.ok(served, "module list in the contract");
-  const ids = (text) => [...(text ?? "").matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
-  assert.deepEqual(ids(served[2]), ["runway-identifier"], "the planned addition");
-  assert.deepEqual([...ids(served[1]), ...ids(served[2])].sort(), [...contentSheetModules].sort());
+  const ids = [...served[1].replace(/, see `[^`]*`/, "").matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
+  assert.deepEqual(ids.sort(), [...contentSheetModules].sort());
   for (const id of ["atc-match", "call-sign-match", "runway-identifier"]) {
     const h = harness({ reply: () => plan() });
     const res = await h.call("POST", `${imports(id)}?dryRun=true`, sheet, xlsx);

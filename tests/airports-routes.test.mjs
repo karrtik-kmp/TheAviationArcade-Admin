@@ -137,12 +137,14 @@ test("the gate: mock roles are 404 AIRPORTS_UNAVAILABLE with no call, a photogra
   assert.equal((await get(harness(airportRoutes), "admin/airports?x=1")).status, 400);
 });
 
-test("a backend 404 means it needs API 0.62.0; other refusals map as usual", async () => {
-  for (const [path, what] of [["admin/airports", "the airport list"], ["admin/runway/items", "Runway Identifier content"]]) {
+test("a backend 404 is a note: Runway needs API 0.62.0, airport names promise no version; other refusals map as usual", async () => {
+  for (const [path, text] of [
+    ["admin/airports", "Airport names aren't available on this game backend yet."],
+    ["admin/runway/items", "This game backend does not offer the Runway Identifier content yet. It needs API 0.62.0."],
+  ]) {
     const h = harness(airportRoutes, { reply: () => { throw new BackendError(404, "not_found"); } });
     const res = await get(h, path);
-    assert.deepEqual([res.status, res.body.code], [404, "AIRPORTS_NOT_BUILT"]);
-    assert.match(res.body.error, new RegExp(`does not offer .*${what}.* yet\\. It needs API 0\\.62\\.0\\.`));
+    assert.deepEqual([res.status, res.body.code, res.body.error], [404, "AIRPORTS_NOT_BUILT", text]);
   }
   for (const [error, expected] of [
     [new BackendError(401, "unauthorized"), [401, "SIGNED_OUT"]],
