@@ -692,6 +692,22 @@
     after a grant (it reloads with the lookup); backend 503 "content not seeded" and an outage show one message.
   - Checks: typecheck clean; `npm test` 481 pass; build completes; eslint clean on the changed files.
   - **Not walked in a browser**: needs Backend 0.47.0 on `dev.api.`.
+- 2026-12-15: Layout system: page layout on Tailwind recipes (user-approved plan, approach (a)). Commits
+  `484a3a8`, `8870ec7`, `d63852d`, `4f1e79d`, `ef7a6a3`, `555f693`.
+  - `components/layout.ts` holds class-string recipes that keep the old semantic class first: `pageContainer`,
+    `pageHeader`, `headerActions`, `toolbar`, `actions`, `formGrid`, `formField`, `panelHeader`. Scale: page inset
+    16/32px, section gap 24/32px, cluster gap 8px, form gap 16px, field gap 8px. The layout properties those recipes
+    set were deleted from `admin.css` (unlayered CSS beats Tailwind's utilities layer, so they can't live in both).
+  - `admin.css` breakpoints collapsed to Tailwind's (639/767/1023/1279 max, 768/1280 min); the 380/390px rules are
+    phone type sizes only. Unused global `.form-grid` removed; ContentSheets inline style and the sidebar `<br>` gone.
+  - Checks: typecheck clean; `npm test` 597 pass; build completes; lint on `components app lib tests` 34 findings
+    before and after (pre-existing). Browser: every desk compared with `e8f4f3a` against the local backend and auth
+    emulator at 375/768/1280: only the planned spacing changes, no horizontal scroll (the Marketplace 768px scroll
+    while the "backend busy" banner shows is pre-existing). Light and dark share the layout (theme rules are colors only).
+  - Left: the `actions` recipe still carries `mt-4` (most parents don't space children with a gap yet); off-grid
+    margins inside components (147 margin declarations, mostly typography) untouched; `.review-panel`'s
+    `calc(100dvh - 120px)` cap kept on purpose (it scrolls beside the queue); editors opened only for Store's
+    New product form, so the other editors' forms were not walked.
 
 ## Priority (2026-12-08)
 
