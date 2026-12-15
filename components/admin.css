@@ -1624,6 +1624,10 @@
   margin-bottom: 18px;
   padding: 16px;
 }
+/* The panel's grid gap spaces the button row; drop the recipe's mt-4. */
+.military-release > .admin-actions {
+  margin-top: 0;
+}
 .military-release > .admin-panel-header {
   flex-wrap: wrap;
   padding: 0;
@@ -1714,7 +1718,6 @@
 }
 .military-release-scope {
   max-width: 420px;
-  margin: 12px 0;
 }
 .military-trip li > span {
   display: grid;
@@ -2573,9 +2576,9 @@
   font-size: 11px;
 }
 
-/* Sections are spaced by the page grid's gap; this cancels the bottom margins some of them still carry. */
+/* Sections are spaced by the page grid's gap; this cancels the margins some of them still carry. */
 .admin-content > * {
-  margin-bottom: 0;
+  margin-block: 0;
 }
 .admin-heading h1 {
   font-size: clamp(34px, 3.4vw, 46px);
