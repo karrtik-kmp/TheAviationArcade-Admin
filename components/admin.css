@@ -1999,8 +1999,14 @@
   min-height: 44px;
   align-items: center;
 }
-.media-desk-submission h3 {
-  margin: 0 0 4px;
+/* Review decision and Photographer's details: heading, note, facts, reason and buttons on one 12px gap. */
+.media-desk-submission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.media-desk-detail .media-desk-submission > * {
+  margin-block: 0;
 }
 .media-desk-reason {
   margin: 0 0 12px;
