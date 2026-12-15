@@ -1050,13 +1050,15 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     (brief `../docs/briefs/client-answers-2026-11-25.md` §2.1 finding 1). The Backend session has been asked to hide
     it until a real B-1B photo arrives; the C-17 row is re-pointed only after Josh confirms. The Admin follows the
     Backend; no local fix.
-- [ ] AD-CNT-02 Airport database. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
+- [ ] AD-CNT-02 Airport database. Backlog; assigned 12-15 (Backend T56, then Admin T57): a staff airport list, with
+      OurAirports names allowed for airport names only (user ruling 12-15).
 - [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
       waits on Josh.
 - [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets
       desk, import and export of the client's masters (API 0.54.0). Answers stay the client's (OI-10). Not walked on dev.
 - [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
-- [ ] AD-CNT-06 Runway layouts. Backlog; waits on a user ruling on the Runway importer (asked 12-15).
+- [ ] AD-CNT-06 Runway layouts. Backlog; assigned 12-15 (Backend T56 importer, then Admin T57). Rows without a photo
+      are skipped (ruling), so about 22 rows import until Josh sends the images.
 - [x] AD-CNT-07 Code Search data. Built (by ruling): import and export in Content sheets; no per-board editing, because
       answers are client content (OI-10).
 - [x] AD-CNT-08 Import and export client sheets. Built: the Content sheets desk (12-08) imports (dry run, confirm, apply)
