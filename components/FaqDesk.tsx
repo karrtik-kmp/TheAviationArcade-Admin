@@ -573,7 +573,7 @@ export function FaqDesk({
     );
   else if (!state)
     body = (
-      <div className={actions}>
+      <div className={`${actions} mt-4`}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -658,7 +658,7 @@ export function FaqDesk({
                             <AnswerPreview text={entry.answer} />
                           </div>
                           {view === "draft" && (
-                            <div className={actions}>
+                            <div className={`${actions} mt-4`}>
                               <Button size="small" data-focus={`entry:${entry.id}:edit`} disabled={locked} onClick={() => setEditing({ kind: "entry", categoryId: category.id, id: entry.id, question: entry.question, answer: entry.answer, seen: { question: entry.question, answer: entry.answer } })} aria-label={`Edit: ${entry.question}`}>
                                 Edit
                               </Button>
@@ -691,7 +691,7 @@ export function FaqDesk({
           (editing?.kind === "category" && editing.id === null ? (
             <section className="admin-panel faq-desk-category">{renderCategoryEditor()}</section>
           ) : (
-            <div className={actions}>
+            <div className={`${actions} mt-4`}>
               <Button data-focus="add-category" disabled={locked || !canAddCategory(state.draft)} onClick={() => setEditing({ kind: "category", id: null, title: "", seen: null })}>
                 Add a category
               </Button>

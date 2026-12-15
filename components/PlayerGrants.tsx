@@ -228,7 +228,7 @@ export function PlayerGrants({
             <Textarea ref={rankReasonRef} value={rankReason} rows={3} onChange={(_, data) => setRankReason(data.value)} />
           </Field>
           {formAlert("rank")}
-          <div className={actions}>
+          <div className={`${actions} mt-4`}>
             <Button ref={rankOpener} type="submit" appearance="primary">
               Review rank grant
             </Button>
@@ -250,7 +250,7 @@ export function PlayerGrants({
             <Textarea ref={passReasonRef} value={passReason} rows={3} onChange={(_, data) => setPassReason(data.value)} />
           </Field>
           {formAlert("pass")}
-          <div className={actions}>
+          <div className={`${actions} mt-4`}>
             <Button ref={passOpener} type="submit" appearance="primary">
               Review Pass grant
             </Button>

@@ -1624,10 +1624,6 @@
   margin-bottom: 18px;
   padding: 16px;
 }
-/* The panel's grid gap spaces the button row; drop the recipe's mt-4. */
-.military-release > .admin-actions {
-  margin-top: 0;
-}
 .military-release > .admin-panel-header {
   flex-wrap: wrap;
   padding: 0;
@@ -2353,16 +2349,10 @@
   gap: 16px;
   padding: 24px;
 }
-.potd-create .admin-actions {
-  margin-top: 0;
-}
 .media-upload {
   display: grid;
   gap: 16px;
   padding: 20px;
-}
-.media-upload .admin-actions {
-  margin-top: 0;
 }
 
 /* The FAQ desk (website docs/briefs/faq-cms-plan.md). */

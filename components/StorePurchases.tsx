@@ -309,7 +309,7 @@ export function StorePurchases({
               </table>
             </div>
             {nextCursor && (
-              <div className={`${actions} store-more`}>
+              <div className={`${actions} mt-4 store-more`}>
                 <Button disabled={busy} onClick={() => void run(applied, nextCursor)}>
                   {load === "more" ? "Loading…" : "Load more"}
                 </Button>

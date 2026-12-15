@@ -480,7 +480,7 @@ export function CommunityDesk({
     );
   else if (!state)
     body = (
-      <div className={actions}>
+      <div className={`${actions} mt-4`}>
         <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload()}>
           Try again
         </Button>
@@ -522,7 +522,7 @@ export function CommunityDesk({
                   {communityCategoryLabel(entry.category)}
                   {entry.featured ? " · Featured" : ""} · {entry.links.length} link{entry.links.length === 1 ? "" : "s"}
                 </p>
-                <div className={actions}>
+                <div className={`${actions} mt-4`}>
                   <Button size="small" data-focus={`entry:${entry.id}:edit`} disabled={locked} aria-label={`Edit: ${entry.name}`} onClick={() => { setErrors({ links: [] }); setForm(fromEntry(entry)); }}>
                     Edit
                   </Button>
@@ -540,7 +540,7 @@ export function CommunityDesk({
         {form && (form.id === null || !entries.some((entry) => entry.id === form.id)) ? (
           renderForm()
         ) : (
-          <div className={actions}>
+          <div className={`${actions} mt-4`}>
             <Button data-focus="new-entry" disabled={locked || !canAddCommunityEntry(state.draft)} onClick={() => { setErrors({ links: [] }); setForm(blank()); }}>
               New entry
             </Button>

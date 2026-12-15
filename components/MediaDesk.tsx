@@ -586,7 +586,7 @@ function DeskDetail({
             <b>Loading this photo…</b>
           </div>
         ) : (
-          <div className={actions}>
+          <div className={`${actions} mt-4`}>
             <Button appearance="primary" icon={<ArrowClockwise />} onClick={() => void reload(true)}>
               Try again
             </Button>
@@ -746,7 +746,7 @@ function DeskDetail({
             </div>
           </div>
         </fieldset>
-        <div className={actions}>
+        <div className={`${actions} mt-4`}>
           <Button type="submit" appearance="primary" disabled={busy || confirm !== null}>
             {busy ? "Working…" : "Save licence details"}
           </Button>
@@ -849,7 +849,7 @@ function DeskDetail({
                 )}
               </div>
             )}
-            <div className={actions}>
+            <div className={`${actions} mt-4`}>
               <Button appearance="primary" disabled={busy} onClick={() => void decideReview()}>
                 {busy ? "Working…" : reviewAsk.decision === null ? "Withdraw the decision" : "Send the decision"}
               </Button>
@@ -869,7 +869,7 @@ function DeskDetail({
             </div>
           </div>
         ) : (
-          <div className={actions} ref={reviewButtonsRef}>
+          <div className={`${actions} mt-4`} ref={reviewButtonsRef}>
             {reviewActions(item).map((action) => (
               <Button
                 key={`${action.decision}`}
@@ -949,7 +949,7 @@ function DeskDetail({
                     ? "Only the photographer can set them again."
                   : "Only the photographer can turn this back on."}
               </p>
-              <div className={actions}>
+              <div className={`${actions} mt-4`}>
                 <Button appearance="primary" disabled={busy} onClick={() => void removeDetail(clearAsk)}>
                   {busy ? "Working…" : "Confirm removal"}
                 </Button>
@@ -959,7 +959,7 @@ function DeskDetail({
               </div>
             </div>
           ) : (
-            <div className={actions}>
+            <div className={`${actions} mt-4`}>
               {submission.fullName && (
                 <Button disabled={busy || confirm !== null} onClick={() => setClearAsk("name")}>
                   Remove full name
@@ -1075,7 +1075,7 @@ function DeskDetail({
                 ))}
               </ul>
             )}
-            <div className={actions}>
+            <div className={`${actions} mt-4`}>
               <Button
                 ref={publishRef}
                 appearance="primary"
@@ -1099,7 +1099,7 @@ function DeskDetail({
           </p>
         )}
         {item.state === "published" && (
-          <div className={actions}>
+          <div className={`${actions} mt-4`}>
             <Button ref={withdrawRef} disabled={busy || confirm !== null} onClick={() => setConfirm("withdraw")}>
               Withdraw
             </Button>
@@ -1139,7 +1139,7 @@ function DeskDetail({
                 </>
               )}
             </p>
-            <div className={actions}>
+            <div className={`${actions} mt-4`}>
               <Button appearance="primary" disabled={busy} onClick={() => void act(confirm)}>
                 {busy ? "Working…" : confirm === "publish" ? "Confirm publish" : "Confirm withdraw"}
               </Button>

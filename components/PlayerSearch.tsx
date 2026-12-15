@@ -135,7 +135,7 @@ export function PlayerSearch({
         </ul>
       )}
       {cursor && (
-        <div className={actions}>
+        <div className={`${actions} mt-4`}>
           <Button appearance="secondary" disabled={busy} onClick={() => void run(searched.current, cursor)}>
             Show more
           </Button>

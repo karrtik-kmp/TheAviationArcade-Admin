@@ -16,10 +16,8 @@ export const headerActions = "admin-heading-actions flex flex-wrap gap-2 md:just
 /** A row of filters and controls above a list: wraps, 8px gap on phones, 12px from 768px. */
 export const toolbar = "admin-toolbar flex min-w-0 flex-wrap items-center gap-2 md:gap-3";
 
-/** The buttons that close a form or card. Buttons stretch to equal height on phones.
-    shortcut: mt-4 still separates the row from the fields above; drop it once each parent spaces its
-    children with gap (some parents zero it in admin.css already). */
-export const actions = "admin-actions mt-4 flex flex-wrap items-stretch gap-2 md:items-center";
+/** Button row. Spacing above it comes from the parent's gap, or `mt-4` at the call site in a block parent. */
+export const actions = "admin-actions flex flex-wrap items-stretch gap-2 md:items-center";
 /** Two-column form below md collapses to one; a `.full` child spans both (admin.css). */
 export const formGrid = "form-grid grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2";
 /** One form row: label text, control, hint/error, 8px apart. */
