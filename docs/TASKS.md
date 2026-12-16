@@ -1066,8 +1066,8 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       or take staff text on the entry. Not walked on dev.
 - [x] AD-POD-06 Preview a scheduled entry. Built (SRS wave 12-08): an approximate preview of the saved entry, public
       fields only.
-- [ ] AD-POD-07 Publish and unpublish entries. Partial: the PotD statuses are draft, scheduled, published and archived. Walk
-      unpublish (published → archived) against the real Backend.
+- [x] AD-POD-07 Publish and unpublish entries. Built: the PotD statuses are draft, scheduled, published and archived.
+      Unpublish walked on dev 12-10 (audit `aud-236`: `ed-2` published → archived); 12-16: the public dev page no longer shows it.
 - [x] AD-POD-08 *Optional:* reorder the recent gallery. Built (T48b, API 0.58.0): gallery order on the entry. Not
       walked on dev.
 - [ ] MG-POD-12 / MG-ADS-05 A sponsor on the Plane of the Day. Backlog. No sponsors are supplied; needs a Backend
@@ -1103,7 +1103,8 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
     Backend; no local fix.
 - [x] AD-CNT-02 Airport database. Built (T57; Backend `14bdcb8`, API 0.63.0, not on dev yet): the airport codes in use
       with OurAirports names (user ruling 12-15, names only); source and licence; search by code and filter by module,
-      both on the client (the backend refuses any query). Not walked on dev.
+      both on the client (the backend refuses any query). Walked on `dev.admin.` 12-16: 421 airports, source and licence
+      links, code search (`LH` → LHR) and the game filter (only Code Search codes are on dev).
 - [ ] AD-CNT-03 Aircraft database. Partial: aircraft tags and Clipper Card names in Game documents; the attribute grid
       waits on Josh.
 - [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets
