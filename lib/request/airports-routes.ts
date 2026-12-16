@@ -7,7 +7,11 @@
  */
 import { HttpError, backendContract, respond } from "../errors.ts";
 import { BackendError, BackendNotConnected } from "./backend.ts";
-import { airportErrorCodes as codes, airportListSchema, runwayItemListSchema, runwayModule } from "./airports.ts";
+import { airportErrorCodes as codes, airportListSchema, contentItemChangeSchema, runwayItemListSchema, runwayModule } from "./airports.ts";
+import { identifierFailure } from "./identifier-routes.ts";
+import { identifierMediaRequestSchema } from "./identifier.ts";
+import { jsonBody } from "./military-routes.ts";
+import { isPhotoModule } from "../photo-link.ts";
 import { route, type RouteContext } from "./router.ts";
 import { noQuery } from "./store-routes.ts";
 import type { ZodType, ZodTypeDef } from "zod";
@@ -69,6 +73,34 @@ async function read<T>(ctx: Ctx, schema: ZodType<T, ZodTypeDef, unknown>, path: 
   return respond(parsed.data);
 }
 
+const itemIdPattern = /^[a-z][a-z0-9-]{0,63}$/;
+
+/**
+ * Bulk photo linking (wave 12-18): links (or with `mediaId: null` unlinks) one photo on one item of a photo module, on the
+ * item's version (`expectedVersion`); never retried here. 409 VERSION_CONFLICT means the item changed since it was read.
+ */
+async function linkMedia(ctx: Ctx) {
+  gate(ctx);
+  noQuery(ctx);
+  const { module, id } = ctx.params;
+  if (!isPhotoModule(module) || !itemIdPattern.test(id)) throw new HttpError(404, "That item was not found.", codes.NOT_FOUND);
+  const parsed = identifierMediaRequestSchema.safeParse(await jsonBody(ctx));
+  if (!parsed.success) throw new HttpError(400, "Send the photo to link (or none) and the item's version.", codes.INVALID_REQUEST);
+  let answer: unknown;
+  try {
+    answer = await ctx.backend(ctx.principal.bearer).send("PUT", `/v1/admin/content/${module}/items/${id}/media`, parsed.data);
+  } catch (error) {
+    // Item wording here; the rest maps as on the Identifier desk.
+    if (error instanceof BackendError && error.status === 404) throw new HttpError(404, "That item was not found.", codes.NOT_FOUND);
+    if (error instanceof BackendError && error.status === 409 && error.code !== "import_in_progress")
+      throw new HttpError(409, "This item changed since it was read.", codes.VERSION_CONFLICT);
+    identifierFailure(error, "media");
+  }
+  const result = contentItemChangeSchema.safeParse(answer);
+  if (!result.success) throw backendContract(result.error);
+  return respond(result.data);
+}
+
 export const airportRoutes = [
   route({
     method: "GET",
@@ -83,4 +115,5 @@ export const airportRoutes = [
     run: (ctx) =>
       read(ctx, runwayItemListSchema, `/v1/admin/content/${runwayModule}/items`, "This game backend does not offer the Runway Identifier content yet. It needs API 0.62.0."),
   }),
+  route({ method: "PUT", path: "admin/content-items/:module/:id/media", audience: "staff", mutation: true, run: linkMedia }),
 ];

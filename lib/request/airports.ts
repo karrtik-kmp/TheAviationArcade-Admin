@@ -22,6 +22,7 @@ export const airportErrorCodes = {
   SIGNED_OUT: "SIGNED_OUT",
   INVALID_REQUEST: "INVALID_REQUEST",
   NOT_FOUND: "NOT_FOUND",
+  VERSION_CONFLICT: "VERSION_CONFLICT",
   RATE_LIMITED: "RATE_LIMITED",
 } as const;
 
@@ -55,6 +56,9 @@ export const runwayDataSchema = z.object({
   size: z.string(),
 });
 export type RunwayData = z.infer<typeof runwayDataSchema>;
+
+/** openapi `ContentItemChange` for any photo module: the item after a media link (its `data` is not read here). */
+export const contentItemChangeSchema = z.object({ changed: z.boolean(), item: contentItemSchema(z.object({ sourceFile: z.string() })) });
 
 export const runwayItemListSchema = z.object({ items: z.array(contentItemSchema(runwayDataSchema)).max(2000) });
 export type RunwayItemList = z.infer<typeof runwayItemListSchema>;

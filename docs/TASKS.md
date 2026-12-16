@@ -852,6 +852,16 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
   - 2026-12-15: Backend built the airport list (`14bdcb8`, API 0.63.0, no migration, not deployed; any query is 400).
     Contract re-vendored byte-identical; pins bumped to 0.63.0. The Admin never sends a query (the route refuses one, a
     test checks no backend call is made). The airport 404 now reads "… They need API 0.63.0." AD-CNT-02 built.
+  - 2026-12-16: Bulk photo linking (wave 12-18; no backend change, Backend can't match by upload name). Runway layouts
+    gets "Link photos from a folder": staff pick the client's folder, files match items by `sourceFile` exactly, with
+    or without `.jpg`/`.jpeg`/`.png` (no rename, trim or case folding: misspelt names, RI-1, stay unmatched); preview of
+    to link, already linked, unmatched files, ambiguous files, unmatched items. On confirm, one at a time: staff upload
+    (`POST /api/media`, one rights statement and consent for the run, one Idempotency-Key per file and statement so a
+    re-run replays instead of uploading twice), then the new generic `PUT /api/admin/content-items/:module/:id/media`
+    on the item's version. Items with a photo are skipped; 409 VERSION_CONFLICT is shown as stale, never retried; 429 and
+    a busy module wait `Retry-After` and resend the same request (at most 5 times). Photo modules: identifier,
+    runway-identifier (`lib/photo-link.ts`; Military left out, its prepared items take only published photos; a file several items share is ambiguous). Linked photos still need licence, credit and review in
+    Submissions before players see them. Runway list shows each item's photo id.
 
 ## Next
 
@@ -1100,7 +1110,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       desk, import and export of the client's masters (API 0.54.0). Answers stay the client's (OI-10). Not walked on dev.
 - [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
 - [x] AD-CNT-06 Runway layouts. Built 2026-12-15 (T57; Backend importer `3cc2438`, API 0.62.0, not on dev yet): `runway-identifier` import and export in
-      Content sheets, and a read-only Runway list in Content databases. Rows without a photo are skipped (ruling), so
+      Content sheets, a Runway list in Content databases, and bulk photo linking from a folder (2026-12-16). Rows without a photo are skipped (ruling), so
       about 22 rows import until Josh sends the images. Not dealt to players yet (no deal policy). Not walked on dev.
 - [x] AD-CNT-07 Code Search data. Built (by ruling): import and export in Content sheets; no per-board editing, because
       answers are client content (OI-10).

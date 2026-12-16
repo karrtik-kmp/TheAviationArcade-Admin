@@ -97,8 +97,11 @@ test("the parsers' keys match the contract", async () => {
 });
 
 test("the airport routes are registered staff reads", () => {
-  assert.equal(airportRoutes.length, 2);
-  for (const r of airportRoutes) assert.deepEqual([r.method, r.audience, !!r.mutation, routes.includes(r)], ["GET", "staff", false, true], r.path);
+  // The third route is the photo link (tests/photo-link.test.mjs).
+  const reads = airportRoutes.filter((r) => r.method === "GET");
+  assert.equal(reads.length, 2);
+  assert.equal(airportRoutes.length, 3);
+  for (const r of reads) assert.deepEqual([r.method, r.audience, !!r.mutation, routes.includes(r)], ["GET", "staff", false, true], r.path);
 });
 
 test("the airport list passes through, with unknown keys dropped", async () => {

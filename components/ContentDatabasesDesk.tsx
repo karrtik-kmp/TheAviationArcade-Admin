@@ -6,6 +6,7 @@ import { RequirementList } from "@/components/WorkspaceMap";
 import { accountHeaders } from "@/lib/account";
 import { games, ranks } from "@/lib/catalog";
 import { sitePath } from "@/lib/paths";
+import { PhotoLinkPanel } from "@/components/PhotoLinkPanel";
 import type { AirportList, RunwayItemList } from "@/lib/request/airports";
 import { srsAreas } from "@/lib/srs-areas";
 import { blockStatusOf, waitText } from "@/lib/store-form";
@@ -15,7 +16,7 @@ import { deskStack, pageHeader, panelHeader } from "@/components/layout";
 /**
  * Content databases desk (AD-CNT-02, AD-CNT-06; openapi 0.61.0 planned, API 0.62.0), staff only and read only. The airport
  * codes the games use with their OurAirports names (reference data, names only), and the Runway Identifier layouts as the
- * client's sheet gave them. Nothing is edited here. A backend older than 0.62.0 answers 404, shown as a note, not an error.
+ * client's sheet gave them. Answers are not edited here; the one write is linking photos to Runway items. A backend older than 0.62.0 answers 404, shown as a note, not an error.
  */
 
 type Load<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "needs"; text: string } | { state: "error"; text: string };
@@ -48,7 +49,7 @@ function failureText(reply: Reply) {
 }
 
 /** One read: a 404 from a backend that predates API 0.62.0 is a note; the account-block replies go to the workspace. */
-function useRead<T>(sessionKey: string, path: string, key: string, onBlocked: (status: number) => void): Load<T> {
+function useRead<T>(sessionKey: string, path: string, key: string, onBlocked: (status: number) => void, round = 0): Load<T> {
   const [load, setLoad] = useState<Load<T>>({ state: "loading" });
   const generation = useRef(0);
   const blocked = useCallback(
@@ -73,7 +74,7 @@ function useRead<T>(sessionKey: string, path: string, key: string, onBlocked: (s
     return () => {
       generation.current += 1;
     };
-  }, [sessionKey, path, key, blocked]);
+  }, [sessionKey, path, key, blocked, round]);
   return load;
 }
 
@@ -175,8 +176,9 @@ function AirportPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked
 
 function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked: (status: number) => void }) {
   const uid = useId().replace(/:/g, "");
-  const load = useRead<RunwayItemList>(sessionKey, `${api}/runway/items`, "items", onBlocked);
-  const items = load.state === "ready" ? load.data.items : [];
+  const [round, setRound] = useState(0);
+  const load = useRead<RunwayItemList>(sessionKey, `${api}/runway/items`, "items", onBlocked, round);
+  const items = useMemo(() => (load.state === "ready" ? load.data.items : []), [load]);
   return (
     <section className="admin-panel admin-table-wrap" aria-labelledby={`${uid}-heading`} aria-busy={load.state === "loading"}>
       <div className={panelHeader}>
@@ -203,6 +205,7 @@ function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked:
                   <th>Wrong codes</th>
                   <th>Rank</th>
                   <th>Status</th>
+                  <th>Photo</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,11 +220,13 @@ function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked:
                     <td data-label="Wrong codes">{item.data.wrong.join(", ")}</td>
                     <td data-label="Rank">{rankName(item.rank)}</td>
                     <td data-label="Status">{item.status === "approved" ? "Approved" : "Retired"}</td>
+                    <td data-label="Photo">{item.mediaId ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <PhotoLinkPanel module="runway-identifier" items={items} sessionKey={sessionKey} onBlocked={onBlocked} onDone={() => setRound((n) => n + 1)} />
         </>
       )}
     </section>
@@ -237,7 +242,7 @@ export function ContentDatabasesDesk({ sessionKey, onBlocked }: { sessionKey: st
         <div>
           <p className="eyebrow">GAME CONTENT</p>
           <h1>Content databases</h1>
-          <p>Reference lists behind the games. Read only: answers change only through the client&apos;s sheets.</p>
+          <p>Reference lists behind the games. Answers change only through the client&apos;s sheets; Runway items can take their photos here.</p>
         </div>
       </div>
       <div className="databases-stack">
