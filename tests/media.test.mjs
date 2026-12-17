@@ -580,7 +580,9 @@ test("backend failures map to website codes, and nothing is retried", async () =
         },
       });
       const res = await call(method, path, opts);
-      assert.deepEqual([res.status, res.body.code], [want, wantCode], `${status} ${code} ${method} ${path}`);
+      // 0.66.0: a create's 404 means the caller's account was deleted (NFR-07).
+      const expectCode = status === 404 && method === "POST" && path === "media" ? "MEDIA_ACCOUNT_DELETED" : wantCode;
+      assert.deepEqual([res.status, res.body.code], [want, expectCode], `${status} ${code} ${method} ${path}`);
       assert.equal(backend.calls.length, 1, "never retried");
     }
   const refused = mediaHarness({
@@ -982,6 +984,22 @@ test("NFR-07 B: a deleted account's photo is a clear 409, not \"someone changed 
     assert.deepEqual([res.status, res.body.code], [409, "MEDIA_ACCOUNT_DELETED"], path);
     assert.match(res.body.error, /deleted account/);
   }
+  const coded = mediaHarness({
+    reply: () => {
+      throw new BackendError(409, "account_deleted", undefined, [], "This photo belongs to a deleted account.");
+    },
+  });
+  for (const [method, path, body] of [["PATCH", "media/med-7", edit], ["POST", "media/med-7/publish", { revision: 3 }]]) {
+    const res = await coded.call(method, path, { as: "staff", body });
+    assert.deepEqual([res.status, res.body.code], [409, "MEDIA_ACCOUNT_DELETED"], path);
+  }
+  const deleted = mediaHarness({
+    reply: () => {
+      throw new BackendError(404, "not_found");
+    },
+  });
+  const refused = await deleted.call("POST", "media", upload());
+  assert.deepEqual([refused.status, refused.body.code], [404, "MEDIA_ACCOUNT_DELETED"]);
   const stale = mediaHarness({
     reply: () => {
       throw new BackendError(409, "version_conflict", undefined, [], "Stale revision.");

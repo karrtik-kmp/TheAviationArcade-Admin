@@ -875,6 +875,13 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       still refused (ruling 12-02) and needs a ruling if the 11-24 import goes through the Admin.
     - Checks: `npm run typecheck` clean, `npm test` 612 pass. Build not run (no build or server change). **Not walked on dev:** waits on the user's dev import. The walk list is in the
       coordinator notes, `admin-wave-12-20.md`.
+    - Backend API 0.66.0 (`24a1de5`, NFR-07 slice 1, not deployed): contract re-vendored byte-identical, pins bumped to 0.66.0.
+      409 `account_deleted` now maps to `MEDIA_ACCOUNT_DELETED`. The `version_conflict` plus "deleted account" text match stays
+      until dev runs 0.66.0 (a `shortcut:` comment marks it). A new-photo 404 now reads "This account can't upload photos: it
+      was deleted." A photo-link 422 `media_invalid` also names an unpublished photo of a deleted account. The audit list
+      knows `account_media_erasure`, shown as "account media erasure" by actor System (`system:media_erasure`). Checks:
+      typecheck clean, `npm test` 612 pass. The website's copy of `lib/request/media-routes.ts` needs the same create-404
+      and 409 mapping (left for the Website session).
 
 ## Next
 

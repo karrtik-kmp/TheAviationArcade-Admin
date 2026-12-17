@@ -80,8 +80,9 @@ function backendFailure(error: unknown, who: Who, ownerOnly?: string): never {
       // Never the reason: it is read from the item's `review`.
       if (code === "media_declined")
         throw new HttpError(409, "This photo was declined, so it can't be changed. Reload it to see the decision.", codes.MEDIA_DECLINED);
-      // NFR-07 option B: a deleted account's photo is view-only; Backend sends only this message to tell it apart.
-      if (code === "version_conflict" && /deleted account/i.test(error.detail))
+      // NFR-07 (API 0.66.0): a deleted account's photo is view-only. shortcut: the message match covers a pre-0.66.0
+      // backend; drop it once dev runs 0.66.0.
+      if (code === "account_deleted" || (code === "version_conflict" && /deleted account/i.test(error.detail)))
         throw new HttpError(409, "This photo belongs to a deleted account. Staff can view it, but it can't be published, reviewed or changed.", codes.MEDIA_ACCOUNT_DELETED);
       throw new HttpError(409, "Someone changed this photo first. Reload it and try again.", codes.VERSION_CONFLICT);
     }
@@ -283,6 +284,9 @@ async function upload(ctx: Ctx, versionOf?: string) {
         timeoutMs: UPLOAD_TIMEOUT_MS,
       });
   } catch (error) {
+    // 0.66.0: a new photo is 404 only when this account owns photos of a deleted account (NFR-07).
+    if (!versionOf && error instanceof BackendError && error.status === 404)
+      throw new HttpError(404, "This account can't upload photos: it was deleted. Sign out and sign in with an active account.", codes.MEDIA_ACCOUNT_DELETED);
     // New versions are owner only: an admin who is not the owner gets 403, a photographer 404.
     backendFailure(error, "photographer", versionOf && ctx.principal.staff ? ownerOnlyVersions : undefined);
   }
