@@ -56,6 +56,8 @@ export const mediaErrorCodes = {
   MEDIA_DECLINED: "MEDIA_DECLINED",
   // 0.32.0: 20 photos already waiting for review; retrying won't help until some are reviewed.
   SUBMISSION_LIMIT: "SUBMISSION_LIMIT",
+  // NFR-07 option B: the owner's account was deleted; reloading won't help.
+  MEDIA_ACCOUNT_DELETED: "MEDIA_ACCOUNT_DELETED",
 } as const;
 export type MediaErrorCode = (typeof mediaErrorCodes)[keyof typeof mediaErrorCodes];
 

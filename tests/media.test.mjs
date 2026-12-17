@@ -971,6 +971,25 @@ test("0.30.0: media_declined is 409 MEDIA_DECLINED without the reason; decidedBy
   assert.equal("decidedBy" in (await call("GET", "media")).body.items[0].review, false);
 });
 
+test("NFR-07 B: a deleted account's photo is a clear 409, not \"someone changed it\"", async () => {
+  const held = mediaHarness({
+    reply: () => {
+      throw new BackendError(409, "version_conflict", undefined, [], "This photo belongs to a deleted account.");
+    },
+  });
+  for (const [path, body] of [["media/med-7/publish", { revision: 3 }], ["media/med-7/review", { revision: 3, decision: null }]]) {
+    const res = await held.call("POST", path, { as: "staff", body });
+    assert.deepEqual([res.status, res.body.code], [409, "MEDIA_ACCOUNT_DELETED"], path);
+    assert.match(res.body.error, /deleted account/);
+  }
+  const stale = mediaHarness({
+    reply: () => {
+      throw new BackendError(409, "version_conflict", undefined, [], "Stale revision.");
+    },
+  });
+  assert.equal((await stale.call("POST", "media/med-7/publish", { as: "staff", body: { revision: 3 } })).body.code, "VERSION_CONFLICT");
+});
+
 test("licence and edit note limits count code points, not UTF-16 units", () => {
   const plane = "\u{1F6E9}";
   const lic = (attributionText) => media.mediaLicenceUpdateSchema.safeParse({ attributionText });

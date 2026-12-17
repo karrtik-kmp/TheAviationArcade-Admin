@@ -80,6 +80,9 @@ function backendFailure(error: unknown, who: Who, ownerOnly?: string): never {
       // Never the reason: it is read from the item's `review`.
       if (code === "media_declined")
         throw new HttpError(409, "This photo was declined, so it can't be changed. Reload it to see the decision.", codes.MEDIA_DECLINED);
+      // NFR-07 option B: a deleted account's photo is view-only; Backend sends only this message to tell it apart.
+      if (code === "version_conflict" && /deleted account/i.test(error.detail))
+        throw new HttpError(409, "This photo belongs to a deleted account. Staff can view it, but it can't be published, reviewed or changed.", codes.MEDIA_ACCOUNT_DELETED);
       throw new HttpError(409, "Someone changed this photo first. Reload it and try again.", codes.VERSION_CONFLICT);
     }
     if (status === 413) throw new HttpError(413, "Keep each photo under 5 MB.", codes.TOO_LARGE);
