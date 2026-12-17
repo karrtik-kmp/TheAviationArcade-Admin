@@ -121,7 +121,7 @@ export const srsAreas: SrsArea[] = [
       { id: "AD-CNT-05", text: "Tail identifier database", status: "blocked", note: "Waits on Josh's Tail content (Q7)." },
       { id: "AD-CNT-06", text: "Runway layouts", status: "built", note: "Runway sheet import/export in Content sheets and a read-only list; about 22 rows import until Josh sends the photos (photo-less rows skipped, ruling). Not dealt yet (no deal policy). Built against API 0.62.0 (Backend 3cc2438); not on dev yet, not walked." },
       { id: "AD-CNT-07", text: "Code Search data", status: "built", note: "Built (by ruling): import and export in Content sheets. No per-board editing, because answers are client content (OI-10)." },
-      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for seven modules (Military dry run only on dev.admin.); Field Awards in Game documents." },
+      { id: "AD-CNT-08", text: "Import and export client sheets", status: "built", note: "Content sheets: dry run, confirm, apply and export for seven modules (Military applies on dev.admin. too, ruling 12-17); Field Awards in Game documents." },
     ],
   },
   {

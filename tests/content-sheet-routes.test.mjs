@@ -264,14 +264,13 @@ test("an export with an odd disposition gets a safe name; a wrong type or an emp
   assert.equal(query.status, 400);
 });
 
-test("on the dev Admin a Military apply is refused before any backend call; a dry run still goes through", async () => {
-  const at = "https://dev.admin.playairplanegames.com";
-  const h = harness({ at, reply: () => plan() });
-  const apply = await h.call("POST", `${imports("aircraft-identifier-military")}?confirm=${hash}`, sheet, xlsx);
-  assert.equal(apply.status, 409);
-  assert.equal(h.calls.length, 0);
-  const dry = await h.call("POST", `${imports("aircraft-identifier-military")}?dryRun=true`, sheet, xlsx);
-  assert.equal(dry.status, 200);
-  const other = await h.call("POST", `${imports("identifier")}?confirm=${hash}`, sheet, xlsx);
-  assert.notEqual(other.status, 409);
+test("ruling 2026-12-17: the dev Admin applies a Military sheet (hosted dev moves to the 11-24 sheet)", async () => {
+  for (const at of ["https://dev.admin.playairplanegames.com", "https://admin.playairplanegames.com"]) {
+    const h = harness({ at, reply: () => plan() });
+    const apply = await h.call("POST", `${imports("aircraft-identifier-military")}?confirm=${hash}`, sheet, xlsx);
+    assert.notEqual(apply.status, 409, at);
+    assert.equal(h.calls.length, 1, at);
+    const dry = await h.call("POST", `${imports("aircraft-identifier-military")}?dryRun=true`, sheet, xlsx);
+    assert.equal(dry.status, 200, at);
+  }
 });

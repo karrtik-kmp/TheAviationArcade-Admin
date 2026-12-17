@@ -99,9 +99,7 @@ async function importSheet(ctx: Ctx) {
   );
   const dryRun = q.get("dryRun") === "true";
   if (dryRun && q.has("confirm")) throw invalid("A dry run does not take a plan to apply.");
-  // Hosted dev stays on the 10-26 Military content (ruling 2026-12-02): dry runs only on the dev Admin.
-  if (!dryRun && id === "aircraft-identifier-military" && new URL(ctx.request.url).hostname.startsWith("dev.admin."))
-    throw new HttpError(409, "Hosted dev stays on the 10-26 Military content (ruling 2026-12-02); dry runs only here.", codes.INVALID_REQUEST);
+  // Military applies on every host: the 12-17 ruling moved hosted dev to the 11-24 sheet (lifts 12-02's dev-only refusal).
   const { bytes, fileName } = await readXlsxUpload(ctx, "the content sheet", codes);
   let answer: { status: number; body: unknown };
   try {

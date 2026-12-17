@@ -882,6 +882,11 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       knows `account_media_erasure`, shown as "account media erasure" by actor System (`system:media_erasure`). Checks:
       typecheck clean, `npm test` 612 pass. The website's copy of `lib/request/media-routes.ts` needs the same create-404
       and 409 mapping (left for the Website session).
+    - Ruling 2026-12-17 (user, via the coordinator): hosted dev moves to the 11-24 Military sheet, lifting the 12-02 "hosted dev
+      stays on the 10-26 content" rule. The dev-only refusal of a Military apply (`lib/request/content-sheet-routes.ts`) and
+      the desk's note and disabled Apply (`components/ContentSheetsDesk.tsx`) are removed, so dev.admin. can dry-run and apply.
+      Production is unchanged because the refusal never applied there. AD-CNT-08 note updated. typecheck clean, `npm test` 612
+      pass, eslint clean on the changed files.
 
 ## Next
 

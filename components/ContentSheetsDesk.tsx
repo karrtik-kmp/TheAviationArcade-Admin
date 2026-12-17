@@ -2,7 +2,7 @@
 
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, MessageBar, MessageBarBody } from "@fluentui/react-components";
 import { DownloadSimple } from "@phosphor-icons/react";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { accountHeaders } from "@/lib/account";
 import { games } from "@/lib/catalog";
 import { sitePath } from "@/lib/paths";
@@ -27,7 +27,6 @@ type Result =
   | { kind: "invalid"; module: ContentSheetModule; issues: ImportIssue[] };
 const api = "/api/admin/content-sheets";
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const militaryNote = "Hosted dev stays on the 10-26 Military content (ruling 2026-12-02); dry runs only here.";
 
 const fallbackNames: Record<ContentSheetModule, string> = {
   identifier: "Aircraft Identifier",
@@ -98,11 +97,6 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
   const [announce, setAnnounce] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const devHost = useSyncExternalStore(
-    () => () => {},
-    () => window.location.hostname.startsWith("dev.admin."),
-    () => false,
-  );
   const writeGeneration = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -240,7 +234,6 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
   const plan = result?.kind === "plan" ? result.plan : null;
   const toApply = plan ? plan.counts.created + plan.counts.updated + plan.counts.retired : 0;
   const retiring = plan ? Math.max(plan.counts.retired, plan.retirements.length) : 0;
-  const devLocked = devHost && result?.module === "aircraft-identifier-military";
   const changes = plan ? plan.rows.filter((r) => r.action !== "unchanged") : [];
   const rowErrors = result?.kind === "invalid" ? result.issues.filter((i) => i.level !== "warning") : [];
   const warnings = result?.kind === "invalid" ? result.issues.filter((i) => i.level === "warning") : (plan?.warnings ?? []);
@@ -389,13 +382,12 @@ export function ContentSheetsDesk({ sessionKey, onBlocked }: { sessionKey: strin
                 <IssueList issues={warnings} />
               </details>
             )}
-            {devLocked && <p className="marketplace-warning">{militaryNote}</p>}
             <div className={headerActions}>
               {plan && (
                 <Button
                   ref={applyRef}
                   appearance="primary"
-                  disabled={busy || toApply === 0 || devLocked}
+                  disabled={busy || toApply === 0}
                   onClick={() => (retiring > 0 ? setConfirmOpen(true) : void runImport(true))}
                 >
                   {busy ? "Applying…" : toApply === 0 ? "Nothing to apply" : `Apply ${plural(toApply, "change")}`}
