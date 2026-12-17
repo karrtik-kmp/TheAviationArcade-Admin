@@ -862,6 +862,19 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
     a busy module wait `Retry-After` and resend the same request (at most 5 times). Photo modules: identifier,
     runway-identifier (`lib/photo-link.ts`; Military left out, its prepared items take only published photos; a file several items share is ambiguous). Linked photos still need licence, credit and review in
     Submissions before players see them. Runway list shows each item's photo id.
+  - 2026-12-17: Wave 12-20, Admin slice (`../docs/ideas/wave-12-20.md`).
+    - Scope chart: rows waiting on Josh or an open issue are now **blocked**, not backlog: AD-CNT-05, AD-FCP-01/02/03/04/06,
+      AD-USR-04. Overview reads 36 of 54 built, 8 partial, 7 blocked. A test keeps a "waits on" or open-OI note out of backlog.
+    - NFR-07 option B: Backend's 409 `version_conflict` "This photo belongs to a deleted account." becomes
+      `MEDIA_ACCOUNT_DELETED` with its own message on publish, review and edit. The desk shows it instead of "someone changed
+      this photo" and doesn't treat it as stale. Matched on the message text (Backend has no separate code). Media create's new 404
+      still reads "That photo was not found." (only a deleted admin's own upload could hit it).
+    - Content and release desks against the contract: content routes are unchanged from 0.63.0 to 0.65.0 (leaderboards only),
+      and the contract is not re-vendored. The new Identifier columns are not in the contract yet. Desks drop unknown keys, so
+      they won't break, and the columns show once Backend documents them (read-only, OI-10). Military apply on dev.admin. is
+      still refused (ruling 12-02) and needs a ruling if the 11-24 import goes through the Admin.
+    - Checks: `npm run typecheck` clean, `npm test` 612 pass. Build not run (no build or server change). **Not walked on dev:** waits on the user's dev import. The walk list is in the
+      coordinator notes, `admin-wave-12-20.md`.
 
 ## Next
 
