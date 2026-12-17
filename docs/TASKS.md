@@ -887,6 +887,16 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
       the desk's note and disabled Apply (`components/ContentSheetsDesk.tsx`) are removed, so dev.admin. can dry-run and apply.
       Production is unchanged because the refusal never applied there. AD-CNT-08 note updated. typecheck clean, `npm test` 612
       pass, eslint clean on the changed files.
+    - Backend API 0.67.0 (`8ff07fb`, Josh's 12-17 snapshot, migration 0053, not deployed): contract re-vendored byte-identical,
+      pins bumped to 0.67.0. Identifier and Military read 3 to 5 wrong answers (Airport Spotter stays at 3). The Identifier
+      desk shows family, body type, engine count (an integer or empty) and category read-only. They are optional because
+      items in the old shape stay readable. Runway reads 4 wrong codes with `names` keyed by code. State and Size are
+      gone from the list, and a legacy item (3 wrong answers, `state`, `size`) still reads. Tail Identifier joins Content
+      sheets for import and export only (not dealt, no photo link). `content_purge_module` joins the audit actions. Export
+      columns need no change because the Admin passes the backend's file through. The rank-only save is unchanged: 0.67.0
+      doesn't re-validate unchanged `data`, and the Admin never sends `data`. typecheck clean, `npm test` 615 pass, eslint
+      clean on the changed files. **Deploy order:** dev.admin. must run this with or before the dev import. The old parsers
+      refuse 4–5 wrong answers and a Runway item without `state`, and would fail those lists with 502.
 
 ## Next
 

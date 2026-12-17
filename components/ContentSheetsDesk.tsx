@@ -31,6 +31,7 @@ const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 const fallbackNames: Record<ContentSheetModule, string> = {
   identifier: "Aircraft Identifier",
   "aircraft-identifier-military": "Military Aircraft Identifier",
+  "tail-identifier": "Tail Identifier",
   "airport-spotter": "Airport Spotter",
   "code-search": "Code Search",
   "atc-match": "ATC Match",

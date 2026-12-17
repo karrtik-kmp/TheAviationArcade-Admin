@@ -33,9 +33,19 @@ export const identifierErrorCodes = {
 } as const;
 
 const answer = z.string().refine((s) => codePoints(s) <= 500);
-/** The Identifier payload: `{ answer, wrong[3], sourceFile }`, all strings (no photographer: the credit is the photo's). */
-export const identifierDataSchema = z
-  .object({ answer, wrong: z.array(answer).length(3), sourceFile: z.string().refine((s) => codePoints(s) <= 500) });
+/**
+ * The Identifier payload (API 0.67.0): `{ answer, wrong[3..5], sourceFile, family, bodyType, engineCount, category }`. The four
+ * sheet columns are optional because items stored in the older `{ answer, wrong[3], sourceFile }` shape stay readable.
+ */
+export const identifierDataSchema = z.object({
+  answer,
+  wrong: z.array(answer).min(3).max(5),
+  sourceFile: z.string().refine((s) => codePoints(s) <= 500),
+  family: answer.optional(),
+  bodyType: answer.optional(),
+  engineCount: z.number().int().min(0).max(1000).nullable().optional(),
+  category: answer.optional(),
+});
 export type IdentifierData = z.infer<typeof identifierDataSchema>;
 
 /** openapi `ContentItem` for this module. */

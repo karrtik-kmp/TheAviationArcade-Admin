@@ -36,7 +36,7 @@ test("the Identifier parsers list the contract's keys", () => {
   assert.deepEqual(properties(block("ContentItemEditRequest")).filter((key) => key !== "data"), keys(identifier.identifierEditRequestSchema));
   assert.deepEqual(list(block("ContentItemVersionRequest"), "required"), keys(identifier.identifierVersionRequestSchema));
   assert.deepEqual(list(block("ContentItemMediaRequest"), "required"), keys(identifier.identifierMediaRequestSchema));
-  assert.match(block("ContentItemEditRequest"), /Airport Spotter and Identifier are `\{ answer, wrong\[3\], sourceFile \}`/);
+  assert.match(block("ContentItemEditRequest"), /Identifier is `\{ answer, wrong\[3\.\.5\], sourceFile, family, bodyType, engineCount, category \}`/);
 });
 
 // ===== Routes =====
@@ -249,4 +249,14 @@ test("identifier data limits count code points, not UTF-16 units", () => {
   const data = (answer) => ({ answer, wrong: ["a", "b", "c"], sourceFile: "" });
   assert.ok(identifier.identifierDataSchema.safeParse(data(plane.repeat(500))).success);
   assert.ok(!identifier.identifierDataSchema.safeParse(data(plane.repeat(501))).success);
+});
+
+test("0.67.0: 3 to 5 wrong answers and the read-only sheet columns; a legacy item still reads", () => {
+  const base = item().data;
+  const full = { ...base, wrong: [...base.wrong, "Boeing 737-800", "Boeing 737 MAX 8"], family: "A320 family", bodyType: "Narrow-body", engineCount: 2, category: "" };
+  assert.deepEqual(identifier.identifierDataSchema.parse(full), full);
+  assert.deepEqual(identifier.identifierDataSchema.parse({ ...full, engineCount: null }).engineCount, null);
+  assert.deepEqual(identifier.identifierDataSchema.parse(base), base);
+  for (const wrong of [base.wrong.slice(0, 2), [...full.wrong, "Extra"]]) assert.throws(() => identifier.identifierDataSchema.parse({ ...base, wrong }));
+  assert.throws(() => identifier.identifierDataSchema.parse({ ...full, engineCount: 1.5 }));
 });

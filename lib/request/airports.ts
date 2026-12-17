@@ -46,14 +46,15 @@ export const airportListSchema = z.object({
 });
 export type AirportList = z.infer<typeof airportListSchema>;
 
-/** The Runway payload (openapi `ContentItem.data`, planned): `{ answer, wrong[3], sourceFile, names, state, size }`. */
+/**
+ * The Runway payload (API 0.67.0): `{ answer, wrong[4], sourceFile, names }`, `names` keyed by code. An item stored in the older
+ * shape (3 wrong answers, plus `state` and `size`, which are dropped here) stays readable.
+ */
 export const runwayDataSchema = z.object({
   answer: z.string(),
-  wrong: z.array(z.string()).length(3),
+  wrong: z.array(z.string()).min(3).max(4),
   sourceFile: z.string(),
   names: z.record(z.string(), z.string()),
-  state: z.string(),
-  size: z.string(),
 });
 export type RunwayData = z.infer<typeof runwayDataSchema>;
 

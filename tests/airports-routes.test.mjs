@@ -93,7 +93,17 @@ test("the parsers' keys match the contract", async () => {
   assert.ok(at > 0);
   assert.match(yaml.slice(at, at + 3000), /required: \[code, name, municipality, country, modules\]/);
   assert.deepEqual(Object.keys(airportListSchema.shape.airports.element.shape).sort(), ["code", "country", "modules", "municipality", "name"]);
-  assert.match(yaml, /Runway Identifier is `\{ answer, wrong\[3\], sourceFile, names, state, size \}`/);
+  assert.match(yaml, /Runway Identifier is `\{ answer, wrong\[4\], sourceFile, names \}`/);
+});
+
+test("0.67.0: Runway reads 4 wrong codes with names, and a legacy item (3 wrong, state, size) still reads", () => {
+  const now = { ...item().data, wrong: ["JFK", "LAX", "ORD", "DEN"], names: { ...item().data.names, DEN: "Denver" } };
+  delete now.state;
+  delete now.size;
+  const parsed = runwayItemListSchema.parse({ items: [item({ data: now }), item()] });
+  assert.equal(parsed.items[0].data.wrong.length, 4);
+  assert.equal(parsed.items[1].data.state, undefined, "state and size are dropped");
+  assert.throws(() => runwayItemListSchema.parse({ items: [item({ data: { ...now, wrong: [...now.wrong, "SEA"] } })] }));
 });
 
 test("the airport routes are registered staff reads", () => {

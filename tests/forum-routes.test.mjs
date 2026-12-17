@@ -31,7 +31,7 @@ const enumOf = (name) => block(name).match(/enum: \[([^\]]*)\]/)[1].split(",").m
 const keys = (schema) => Object.keys(schema.shape).sort();
 
 test("the Forum parsers list the contract's keys", () => {
-  assert.match(yaml, /\n  version: 0.66.0\n/);
+  assert.match(yaml, /\n  version: 0.67.0\n/);
   const pairs = {
     ForumAdminAuthor: forum.forumAuthorSchema,
     ForumAdminCategory: forum.forumCategorySchema,

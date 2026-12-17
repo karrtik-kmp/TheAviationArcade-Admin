@@ -62,11 +62,11 @@ const prepEvidenceRequestSchema = prepEvidenceSchema.extend({ checklist: checkli
 /** openapi `ContentItemPreparation`. */
 const preparationSchema = z.object({ stage: z.enum(prepStages), evidence: prepEvidenceSchema, stale: z.boolean() });
 
-/** The Military payload (`ContentItem.data` for this module): `{ answer, wrong[3], sourceFile, photographer }`, all strings. */
+/** The Military payload (`ContentItem.data` for this module): `{ answer, wrong[3..5], sourceFile, photographer }` (API 0.67.0). */
 const militaryDataSchema = z
   .object({
     answer: z.string().refine((s) => codePoints(s) <= 500),
-    wrong: z.array(z.string().refine((s) => codePoints(s) <= 500)).length(3),
+    wrong: z.array(z.string().refine((s) => codePoints(s) <= 500)).min(3).max(5),
     sourceFile: z.string().refine((s) => codePoints(s) <= 500),
     photographer: z.string().refine((s) => codePoints(s) <= 500),
   });

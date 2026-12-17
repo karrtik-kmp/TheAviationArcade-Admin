@@ -62,6 +62,7 @@ export const auditActions = [
   "forum_action",
   "store_refund",
   "account_media_erasure",
+  "content_purge_module",
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 

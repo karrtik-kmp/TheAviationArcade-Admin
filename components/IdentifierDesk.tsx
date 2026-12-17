@@ -224,6 +224,14 @@ export function IdentifierDesk({
                       <dd>{open.data.answer}</dd>
                       <dt>Wrong answers</dt>
                       <dd>{open.data.wrong.join(" · ")}</dd>
+                      <dt>Aircraft family</dt>
+                      <dd>{open.data.family || "Not supplied"}</dd>
+                      <dt>Body type</dt>
+                      <dd>{open.data.bodyType || "Not supplied"}</dd>
+                      <dt>Engine count</dt>
+                      <dd>{open.data.engineCount ?? "Not supplied"}</dd>
+                      <dt>Category</dt>
+                      <dd>{open.data.category || "Not supplied"}</dd>
                     </dl>
                     <p className="field-hint">Answers come from Josh&apos;s sheet. Fix them there and re-import.</p>
                   </div>

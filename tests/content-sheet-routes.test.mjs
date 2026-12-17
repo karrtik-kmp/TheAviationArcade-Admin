@@ -94,8 +94,8 @@ test("with mock roles every route says why and makes no backend call", async () 
 
 test("an unknown module is 404 and no backend call is made", async () => {
   const h = harness();
-  const a = await h.call("POST", `${imports("tail-identifier")}?dryRun=true`, sheet, xlsx);
-  const b = await h.call("GET", "admin/content-sheets/tail-identifier/export");
+  const a = await h.call("POST", `${imports("plane-of-the-day")}?dryRun=true`, sheet, xlsx);
+  const b = await h.call("GET", "admin/content-sheets/plane-of-the-day/export");
   assert.deepEqual([a.status, a.body.code, b.status, b.body.code], [404, "NOT_FOUND", 404, "NOT_FOUND"]);
   assert.equal(h.calls.length, 0);
 });
@@ -109,7 +109,7 @@ test("the desk's modules are exactly the contract's importable ones, matching in
   assert.ok(served, "module list in the contract");
   const ids = [...served[1].replace(/, see `[^`]*`/, "").matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), [...contentSheetModules].sort());
-  for (const id of ["atc-match", "call-sign-match", "runway-identifier"]) {
+  for (const id of ["atc-match", "call-sign-match", "runway-identifier", "tail-identifier"]) {
     const h = harness({ reply: () => plan() });
     const res = await h.call("POST", `${imports(id)}?dryRun=true`, sheet, xlsx);
     assert.equal(res.status, 200, id);

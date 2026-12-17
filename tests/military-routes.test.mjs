@@ -180,6 +180,15 @@ test("extra keys in an answer are tolerated and stripped", async () => {
   assert.deepEqual(res.body.items, [item()]);
 });
 
+test("0.67.0: a Military item reads 3 to 5 wrong answers, not 2 or 6", async () => {
+  const wrong = (n) => ["A", "B", "C", "D", "E", "F"].slice(0, n);
+  for (const [n, status] of [[3, 200], [5, 200], [2, 502], [6, 502]]) {
+    const items = [item({ data: { ...item().data, wrong: wrong(n) } })];
+    const { call } = harness({ reply: (_m, path) => (path.endsWith("/items") ? { items } : releaseList) });
+    assert.equal((await call("GET", "admin/military")).status, status, `${n} wrong`);
+  }
+});
+
 test("a preparation goes to the item's backend route as sent, with the base version", async () => {
   const saved = item({ version: 4 });
   const { call, calls } = harness({ reply: () => ({ changed: true, item: saved }) });

@@ -200,8 +200,6 @@ function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked:
                 <tr>
                   <th>Id</th>
                   <th>Airport</th>
-                  <th>State</th>
-                  <th>Size</th>
                   <th>Wrong codes</th>
                   <th>Rank</th>
                   <th>Status</th>
@@ -215,9 +213,7 @@ function RunwayPanel({ sessionKey, onBlocked }: { sessionKey: string; onBlocked:
                     <td data-label="Airport">
                       <b>{item.data.answer}</b> <small>{item.data.names[item.data.answer] ?? ""}</small>
                     </td>
-                    <td data-label="State">{item.data.state || "—"}</td>
-                    <td data-label="Size">{item.data.size || "—"}</td>
-                    <td data-label="Wrong codes">{item.data.wrong.join(", ")}</td>
+                    <td data-label="Wrong codes">{item.data.wrong.map((code) => (item.data.names[code] ? `${code} (${item.data.names[code]})` : code)).join(", ")}</td>
                     <td data-label="Rank">{rankName(item.rank)}</td>
                     <td data-label="Status">{item.status === "approved" ? "Approved" : "Retired"}</td>
                     <td data-label="Photo">{item.mediaId ?? "—"}</td>
