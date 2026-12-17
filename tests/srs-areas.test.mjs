@@ -64,3 +64,14 @@ test("Content databases is a desk, not a planned page, and what still waits is l
   assert.deepEqual(area.requirements.filter((r) => r.status !== "built").map((r) => r.id), ["AD-CNT-03", "AD-CNT-05"]);
   for (const id of ["AD-CNT-02", "AD-CNT-06"]) assert.equal(area.requirements.find((r) => r.id === id).status, "built");
 });
+
+// Wave 12-20: the scope chart counted 0 blocked while AD-FCP-02 (OI-17) and AD-FCP-04 (OI-18) waited on Josh.
+const waitsOnClientOrIssue = (note = "") => /\bwaits? on\b/i.test(note) || (/\bOI-\d+/.test(note) && !/\brul(ed|ing)\b/i.test(note));
+
+test("a not-started row that waits on client content or an open issue counts as blocked", () => {
+  const all = srsAreas.flatMap((area) => area.requirements);
+  for (const r of all.filter((item) => item.status === "backlog")) assert.ok(!waitsOnClientOrIssue(r.note), `${r.id} should be blocked`);
+  for (const r of all.filter((item) => item.status === "blocked")) assert.ok(waitsOnClientOrIssue(r.note), `${r.id} must say what it waits on`);
+  for (const id of ["AD-FCP-02", "AD-FCP-04"]) assert.equal(all.find((r) => r.id === id).status, "blocked");
+  assert.ok(coverage(all).blocked > 0);
+});

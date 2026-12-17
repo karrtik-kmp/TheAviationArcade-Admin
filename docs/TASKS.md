@@ -986,8 +986,8 @@ Ranked after the SRS wave. "Admin" = this repo can do it now; the rest waits on 
 
 ## SRS requirements owned by the Admin (from `../docs/SRS.md`, 2026-11-26; scope final 2026-12-01)
 
-These come from Kmphitech's proposal, numbered in the root SRS. **Blocked** means waiting on the open issue named, so
-don't build it. **Backlog** has no order yet. The status after each ID was checked against this repo's code on `main` at
+These come from Kmphitech's proposal, numbered in the root SRS. **Blocked** means waiting on an open issue or on content only Josh can supply
+(wave 12-20: the scope chart counts these), so don't build it. **Backlog** has no order yet. The status after each ID was checked against this repo's code on `main` at
 `11a7fcf`, not copied from the SRS. **Refreshed 2026-12-15 (T54)** against `../docs/SRS.md` (rows of 12-15) and this
 repo's code at `5db2675`; `lib/srs-areas.ts` carries the same statuses.
 
@@ -1109,7 +1109,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
       waits on Josh.
 - [x] AD-CNT-04 Call sign database. Built (T55, 2026-12-15): `call-sign-match` (and `atc-match`) in the Content sheets
       desk, import and export of the client's masters (API 0.54.0). Answers stay the client's (OI-10). Not walked on dev.
-- [ ] AD-CNT-05 Tail identifier database. Backlog; waits on Josh's Tail content (Q7).
+- [ ] AD-CNT-05 Tail identifier database. Blocked; waits on Josh's Tail content (Q7).
 - [x] AD-CNT-06 Runway layouts. Built 2026-12-15 (T57; Backend importer `3cc2438`, API 0.62.0, not on dev yet): `runway-identifier` import and export in
       Content sheets, a Runway list in Content databases, and bulk photo linking from a folder (2026-12-16). Rows without a photo are skipped (ruling), so
       about 22 rows import until Josh sends the images. Not dealt to players yet (no deal policy). Not walked on dev.
@@ -1127,18 +1127,18 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 
 ### §4.6 First Class Pass (AD-FCP)
 
-- [ ] AD-FCP-01 Subscription benefits. Backlog; waits on Josh (prices and benefits).
-- [ ] AD-FCP-02 Premium downloadable content. Backlog. **OI-17 decided by the client (2026-11-25, CQ-6; brief
+- [ ] AD-FCP-01 Subscription benefits. Blocked; waits on Josh (prices and benefits).
+- [ ] AD-FCP-02 Premium downloadable content. Blocked. **OI-17 decided by the client (2026-11-25, CQ-6; brief
       `../docs/briefs/client-answers-2026-11-25.md` §1, §1.2):** the downloads are Josh's own photos only, no
       photographer-submitted photos. They are wallpapers in desktop and phone sizes, downloaded as a collection per
       aircraft type (his examples: 737, 747, A320). So the desk manages **collections, not single photos**: one
       collection per aircraft type, each holding Josh's photos in both sizes. Needs Backend tables (SH-11). Which types
       and the photos and sizes wait on Josh Q6; none supplied yet.
-- [ ] AD-FCP-03 Exclusive member content. Backlog; waits on Josh.
-- [ ] AD-FCP-04 Partner discount offers. Backlog; stays "coming soon" until a partner offers one (waits on Josh Q19).
+- [ ] AD-FCP-03 Exclusive member content. Blocked; waits on Josh.
+- [ ] AD-FCP-04 Partner discount offers. Blocked; stays "coming soon" until a partner offers one (waits on Josh Q19).
 - [ ] AD-FCP-05 In-app premium benefits. Read-only with the economy view (B3); the +50% multiplier and the ad rules
       (OI-11, settled) stay in code.
-- [ ] AD-FCP-06 *Future-ready:* membership tiers. Backlog; waits on Josh.
+- [ ] AD-FCP-06 *Future-ready:* membership tiers. Blocked; waits on Josh.
 
 ### §4.7 Marketplace (AD-MKT): in scope, affiliate links out (OI-02 decided 2026-11-26)
 
@@ -1190,7 +1190,7 @@ marked "waits on Josh Qn". The Admin's six items, each built through the normal 
 - [x] AD-USR-02 Manage a player's rank. Built: a grant with a required reason, audited, never an edit in place (B5,
       OI-25; API 0.43.0).
 - [x] AD-USR-03 Monitor achievements. Built: a player's awards in the Store player view (API 0.47.0).
-- [ ] AD-USR-04 Statistics dashboard. Backlog; the metrics are still not specified (OI-22; B12 set only website targets).
+- [ ] AD-USR-04 Statistics dashboard. Blocked; the metrics are still not specified (OI-22; B12 set only website targets).
 - [x] AD-USR-05 First Class Pass memberships. Built: entitlements in the Store player view and a Pass grant with a reason
       and an end date (B5, OI-25; API 0.43.0).
 - [x] AD-USR-06 Grant and revoke staff and photographer roles: the Users desk and role requests (with
